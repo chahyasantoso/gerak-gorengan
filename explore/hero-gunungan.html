@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gunungan hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#17110c;--cream:#f4e9d2;--paper:#f9f1e1;--chili:#d7261e;--wa:#25d366}
+  *{box-sizing:border-box;margin:0}
+  body{background:#2b2b2b;color:#eee;font-family:"DM Sans",sans-serif;padding:20px 16px 60px}
+  .bar{max-width:1440px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .bar p{color:#bbb;font-size:15px;line-height:1.5}
+  .bar button{font:700 15px "DM Sans";padding:10px 18px;border-radius:999px;border:0;background:var(--cream);color:var(--ink);cursor:pointer;white-space:nowrap}
+  .wrap{max-width:1440px;margin:0 auto;aspect-ratio:1440/900;position:relative;overflow:hidden;border-radius:6px}
+  .stage{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;overflow:hidden;isolation:isolate;
+    background:radial-gradient(70% 60% at 50% 100%,#5a2a10 0%,#22120a 55%,#120b06 100%)}
+  .abs{position:absolute}
+  .h{left:0;width:1440px;text-align:center;white-space:nowrap;top:300px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;text-transform:uppercase;
+    font-size:124px;line-height:.9;letter-spacing:-.03em;color:var(--cream);z-index:1;will-change:transform}
+  #fx{position:absolute;left:0;top:0;width:1440px;height:900px;z-index:1;pointer-events:none}
+  .h.gl{opacity:0}   /* text is drawn by the shader; the DOM copy stays for screen readers */
+  .ctas{left:0;width:1440px;top:552px;display:flex;justify-content:center;gap:14px;z-index:800;will-change:transform}
+  .btn{display:inline-flex;align-items:center;padding:16px 28px;border-radius:999px;font:700 17px "DM Sans";white-space:nowrap}
+  .pri{background:var(--chili);color:var(--cream)}
+  .ghost{border:2px solid var(--cream);color:var(--cream);background:rgba(18,11,6,.85)}
+  #pile{position:absolute;inset:0;z-index:2}
+  .p{position:absolute;will-change:transform}
+  .p img{display:block;width:100%;cursor:pointer}
+  .chili{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
+  #chiliBack{position:absolute;inset:0;z-index:0}
+  #chiliFront{position:absolute;inset:0;z-index:700;pointer-events:none}
+  .tag{position:absolute;z-index:850;transform:translate(-50%,-100%);background:var(--cream);color:var(--ink);border-radius:14px;padding:10px 16px;
+    font:700 18px "DM Sans";white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.4);pointer-events:none;transition:opacity .3s,transform .3s}
+  .tag small{display:block;font:500 15px "DM Sans";color:var(--chili)}
+  .tag.out{opacity:0;transform:translate(-50%,-130%)}
+  .nav{position:absolute;left:20px;top:20px;right:20px;height:72px;border-radius:999px;background:rgba(244,233,210,.92);display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 28px;color:var(--ink);box-shadow:0 8px 24px rgba(23,17,12,.18);z-index:900}
+  .logo{font:800 30px "Bricolage Grotesque";letter-spacing:-.02em}.logo b{color:var(--chili)}
+  .nav .r{display:flex;gap:28px;align-items:center;font:700 16px "DM Sans"}
+  .pill{display:flex;gap:8px;align-items:center;padding:9px 16px 9px 14px;border-radius:999px;background:rgba(23,17,12,.06);border:1px solid rgba(23,17,12,.18);font-size:15px}
+  .pill i{width:10px;height:10px;border-radius:50%;background:var(--wa)}
+  .wa{position:absolute;right:40px;bottom:40px;width:72px;height:72px;border-radius:50%;background:var(--wa);box-shadow:0 10px 24px rgba(0,0,0,.45);z-index:900}
+  .next{background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin-top:0;border-radius:0 0 6px 6px}
+  .next h2{font:800 clamp(40px,7vw,110px)/.9 "Bricolage Grotesque";letter-spacing:-.03em;text-transform:uppercase}
+  .next p{font-size:17px;color:#6b5a48}
+</style>
+</head>
+<body>
+<div class="bar">
+  <p>Gunungan concept: piles drop on load, green cabe rawit fall in and float, smoke shader warps the headline (move the cursor over the text to stir it). Hover the pile to push pieces, click a piece to lift it, scroll to toss the pile.</p>
+  <button id="replay">Replay drop</button>
+</div>
+
+<div class="wrap" id="hero"><div class="stage" id="stage">
+  <div id="chiliBack"></div>
+  <div class="abs h" id="headline">Kriuknya kedengeran<br>sampai sebelah.</div>
+  <canvas id="fx"></canvas>
+  <div class="abs ctas" id="ctas"><span class="btn pri">Pesan lewat WhatsApp</span><span class="btn ghost">Lihat menu ↓</span></div>
+  <div id="pile"></div>
+  <div id="chiliFront"></div>
+  <div class="nav"><div class="logo">gorengan<b>.</b></div><div class="r"><span class="pill"><i></i>Buka · sampai 21.00</span><span>Menu</span><span>Lokasi</span><span>Ulasan</span><span class="btn pri" style="padding:14px 24px">Pesan lewat WA</span></div></div>
+  <div class="wa"></div>
+</div></div>
+<div class="wrap next"><h2>Menu</h2><p>Next section (placeholder) — scroll back up to see the pile come back.</p></div>
+
+<script>
+  // ---------- data ----------
+  const KINDS=["pisang-goreng","tahu-isi","bakwan","mendoan","cireng","risoles"];
+  const INFO={ // placeholder prices
+    "pisang-goreng":["Pisang goreng","Rp2.500"],"tahu-isi":["Tahu isi","Rp2.000"],"bakwan":["Bakwan","Rp2.000"],
+    "mendoan":["Tempe mendoan","Rp2.000"],"cireng":["Cireng","Rp1.500"],"risoles":["Risoles","Rp3.000"]};
+  const FLOOR_Y=905, SIZE=190, STEP_X=100, STEP_Y=62;
+  const HEIGHTS=[9,8,6,5,4,3];          // rows per heap, shuffled on every drop
+  const SHORTER={mendoan:2};             // rows taken off a kind's heap
+  function rowsFor(rows){ const base=Math.min(5,Math.ceil(rows/2)+1); return Array.from({length:rows},(_,row)=>Math.max(1,Math.round(base*(1-row/rows)+0.4))); }
+  function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+  function layout(r){
+    const out=[]; let heights;
+    do{ heights=[...HEIGHTS].sort(()=>r()-.5); }while(Math.abs(heights.indexOf(HEIGHTS[0])-heights.indexOf(HEIGHTS[1]))<2);
+    KINDS.forEach((kind,k)=>{
+      const cx=125+k*238;
+      rowsFor(Math.max(3,heights[k]-(SHORTER[kind]||0))).forEach((n,row)=>{
+        const layers=row<2?[["back",n-1],["front",n]]:[["front",n]];
+        for(const [layer,count] of layers) for(let i=0;i<count;i++){
+          const back=layer==="back", s=(back?0.86:1)*(0.92+r()*0.16), w=SIZE*s;
+          const x=cx+(i-(count-1)/2)*STEP_X+(r()-.5)*22-w/2, y=FLOOR_Y-w*0.62-row*STEP_Y-(back?28:0)+(r()-.5)*10;
+          out.push({kind,x,y,w,rot:(r()-.5)*50,z:100-row*10+(back?0:5),dim:back?0.8:1,
+            delay:row*180+k*55+(back?0:60)+r()*120,
+            // where this piece goes when the hero is scrolled away
+            tossX:(x+w/2-720)*0.7+(r()-.5)*360, tossY:-(450+r()*650+row*60), tossR:(r()-.5)*540});
+        }
+      });
+    });
+    return out;
+  }
+
+  // green cabe rawit, drawn in SVG
+  const CHILI='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 44"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bdc55"/><stop offset=".45" stop-color="#3f9a2b"/><stop offset="1" stop-color="#1c5514"/></linearGradient></defs><path d="M26 14C55 6 95 9 128 30c4 3 2 6-2 5C95 30 60 32 28 32c-8 0-10-16-2-18z" fill="url(#g)"/><path d="M36 16c24-5 52-3 74 8" stroke="#e2f8c0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/><path d="M29 12c-7-3-11 2-10 11-1 8 4 11 10 9-5-4-5-14 0-20z" fill="#2c5a1a"/><path d="M20 22C12 20 6 14 4 5" stroke="#557d2c" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>`);
+  const CHILI_SPOTS=[ // x, y, width, depth (<.8 = behind the headline)
+    [170,250,120,1.15],[1190,215,130,1.2],[330,620,105,1.0],[1080,600,115,1.05],[760,190,95,0.95],
+    [560,230,70,0.6],[960,450,64,0.55],[240,470,60,0.5],[1300,470,72,0.65]];
+
+  // ---------- state ----------
+  const stage=document.getElementById('stage'), hero=document.getElementById('hero');
+  const pileEl=document.getElementById('pile'), head=document.getElementById('headline'), ctas=document.getElementById('ctas');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pieces=[], chilies=[], t0=0, dropEnd=0;
+  const mouse={x:-9999,y:-9999,nx:0,ny:0,sx:0,sy:0};
+  let scale=1, scrollP=0;
+
+  function drop(){
+    const r=rng(Math.floor(Math.random()*1e9));
+    pileEl.replaceChildren(); pieces=[];
+    for(const p of layout(r)){
+      const el=document.createElement('div'); el.className='p';
+      Object.assign(el.style,{left:p.x+'px',top:p.y+'px',width:p.w+'px',zIndex:p.z});
+      const img=new Image(); img.src=`img/${p.kind}.png`; img.alt=INFO[p.kind][0];
+      Object.assign(img.style,{transform:`rotate(${p.rot}deg)`,filter:`drop-shadow(0 12px 10px rgba(0,0,0,.55)) brightness(${p.dim})`});
+      el.appendChild(img); pileEl.appendChild(el);
+      Object.assign(p,{el,ox:0,oy:0,vx:0,vy:0,hop:-1});
+      pieces.push(p);
+      if(!reduce){
+        const fall=p.y+SIZE+120, rest=`rotate(${p.rot}deg)`;
+        img.animate([
+          {transform:`translateY(${-fall}px) rotate(${p.rot+60}deg)`,easing:'cubic-bezier(.55,0,1,.45)'},
+          {transform:`translateY(0) ${rest}`,offset:.72,easing:'cubic-bezier(.2,.7,.3,1)'},
+          {transform:`translateY(-16px) rotate(${p.rot-4}deg)`,offset:.86,easing:'cubic-bezier(.5,0,.8,.3)'},
+          {transform:`translateY(0) ${rest}`}
+        ],{duration:820,delay:350+p.delay,fill:'backwards'});
+      }
+    }
+    t0=performance.now();
+    dropEnd=350+Math.max(...pieces.map(p=>p.delay))+820;
+    makeChilies(r);
+  }
+
+  function makeChilies(r){
+    const back=document.getElementById('chiliBack'), front=document.getElementById('chiliFront');
+    back.replaceChildren(); front.replaceChildren(); chilies=[];
+    CHILI_SPOTS.forEach(([x,y,w,d],i)=>{
+      const img=new Image(); img.src=CHILI; img.className='chili'; img.alt='';
+      img.style.width=w+'px';
+      if(d<0.8) img.style.filter='blur(1.6px) brightness(.7)';
+      else img.style.filter='drop-shadow(0 14px 12px rgba(0,0,0,.5))';
+      (d<0.8?back:front).appendChild(img);
+      chilies.push({img,x:x+(r()-.5)*40,y:y+(r()-.5)*30,w,d,rot:(r()-.5)*120,phase:r()*6.28,speed:.6+r()*.5,
+        delay:dropEnd-500+i*90});
+    });
+  }
+
+  // ---------- input ----------
+  stage.addEventListener('pointermove',e=>{
+    const b=stage.getBoundingClientRect();
+    mouse.x=(e.clientX-b.left)/scale; mouse.y=(e.clientY-b.top)/scale;
+    mouse.nx=mouse.x/720-1; mouse.ny=mouse.y/450-1;
+  });
+  stage.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9999;mouse.nx=mouse.ny=0;});
+  pileEl.addEventListener('click',e=>{
+    const el=e.target.closest('.p'); if(!el) return;
+    const p=pieces.find(q=>q.el===el); p.hop=performance.now();
+    showTag(p);
+  });
+  function showTag(p){
+    const tag=document.createElement('div'); tag.className='tag out';
+    tag.innerHTML=`${INFO[p.kind][0]}<small>${INFO[p.kind][1]} / pcs</small>`;
+    tag.style.left=(p.x+p.w/2)+'px'; tag.style.top=(p.y-40)+'px';
+    stage.appendChild(tag);
+    requestAnimationFrame(()=>tag.classList.remove('out'));
+    setTimeout(()=>tag.classList.add('out'),1600); setTimeout(()=>tag.remove(),2000);
+  }
+
+  // ---------- frame loop ----------
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const backOut=t=>1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2);
+  function frame(now){
+    const b=hero.getBoundingClientRect();
+    scrollP=clamp(-b.top/(b.height*0.75),0,1);
+    const e=scrollP*scrollP*(3-2*scrollP);          // smoothstep
+    mouse.sx+=(mouse.nx-mouse.sx)*0.06; mouse.sy+=(mouse.ny-mouse.sy)*0.06;
+
+    if(fx) fx.render(now/1000,e);
+    else{ head.style.transform=`translateY(${e*240}px) scale(${1-e*.12})`; head.style.opacity=1-e*.7; }
+    ctas.style.transform=`translateY(${e*240}px)`; ctas.style.opacity=1-e*1.4;
+
+    for(const p of pieces){
+      // push away from the cursor, then spring back
+      const cx=p.x+p.w/2, cy=p.y+p.w/2, dx=cx-mouse.x, dy=cy-mouse.y, d=Math.hypot(dx,dy), R=150;
+      let tx=0,ty=0;
+      if(d<R&&d>0){const f=(1-d/R)*38; tx=dx/d*f; ty=dy/d*f;}
+      p.vx=(p.vx+(tx-p.ox)*0.18)*0.72; p.vy=(p.vy+(ty-p.oy)*0.18)*0.72;
+      p.ox+=p.vx; p.oy+=p.vy;
+      // click hop
+      let hy=0,hr=0;
+      if(p.hop>0){const k=(now-p.hop)/650; if(k<1){hy=-Math.sin(Math.PI*k)*110; hr=Math.sin(Math.PI*k)*25;} else p.hop=-1;}
+      const lift=hy<0?1000:0;
+      p.el.style.zIndex=p.z+lift;
+      p.el.style.transform=`translate(${p.ox+p.tossX*e}px,${p.oy+hy+p.tossY*e}px) rotate(${hr+p.tossR*e}deg)`;
+    }
+
+    const t=now-t0;
+    for(const c of chilies){
+      const k=clamp((t-c.delay)/900,0,1);
+      if(k===0){c.img.style.opacity=0;continue;}
+      c.img.style.opacity=1;
+      const intro=backOut(k), fromY=-220;   // falls in from above the hero
+      const bob=Math.sin(now/1000*c.speed+c.phase)*14, sway=Math.sin(now/1300*c.speed+c.phase)*10;
+      const x=c.x+mouse.sx*-30*c.d;
+      const y=fromY+(c.y-fromY)*intro+bob*k+mouse.sy*-20*c.d-e*800*c.d;
+      const rot=c.rot+(1-intro)*160+sway+e*260*c.d;
+      c.img.style.transform=`translate(${x}px,${y}px) rotate(${rot}deg)`;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- smoke shader: headline drawn into a texture, warped by rising noise ----------
+  let fx=null;
+  async function makeFx(){
+    const cv=document.getElementById('fx');
+    const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true});
+    if(!gl) return null;
+    await document.fonts.load('800 124px "Bricolage Grotesque"');
+    const VS=`attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}`;
+    const FS=`precision highp float;varying vec2 uv;
+      uniform sampler2D tx;uniform float t,yoff,alpha;uniform vec2 m;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+      void main(){
+        vec2 q=uv*vec2(1.6,1.);
+        float rise=t*.25;
+        // swirling field that drifts upward
+        vec2 w=vec2(fbm(q*2.+vec2(0.,rise)),fbm(q*2.+vec2(5.2,1.3+rise)));
+        float s=fbm(q*vec2(2.4,1.3)+(w-.5)*1.8+vec2(t*.02,t*.16));
+        float band=smoothstep(.08,.6,uv.y)*(1.-smoothstep(.97,1.,uv.y));   // thicker low, thin at the top
+        float d=smoothstep(.42,.82,s)*band;
+        vec2 mq=m*vec2(1.6,1.);
+        float md=exp(-dot(q-mq,q-mq)*14.);                                // cursor stirs the smoke
+        vec2 off=(w-.5)*(.006*band+.05*d+.06*md);
+        vec4 c=texture2D(tx,uv+off-vec2(0.,yoff))*alpha;
+        float sa=clamp(d*.22+md*d*.25,0.,1.);
+        vec3 sc=vec3(.97,.92,.84);
+        gl_FragColor=vec4(sc*sa+c.rgb*(1.-sa),sa+c.a*(1.-sa));
+      }`;
+    const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s;};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    const U=k=>gl.getUniformLocation(pr,k), uT=U('t'),uY=U('yoff'),uA=U('alpha'),uM=U('m');
+    const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    const txt=document.createElement('canvas');
+    function size(){
+      const k=Math.min(2,scale*devicePixelRatio);
+      cv.width=txt.width=Math.round(1440*k); cv.height=txt.height=Math.round(900*k);
+      const c=txt.getContext('2d'); c.setTransform(k,0,0,k,0,0); c.clearRect(0,0,1440,900);
+      c.font='800 124px "Bricolage Grotesque"'; c.letterSpacing='-3.7px'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle='#f4e9d2';
+      c.fillText('KRIUKNYA KEDENGERAN',720,300+55.8+4); c.fillText('SAMPAI SEBELAH.',720,300+167.4+4);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,txt);
+      gl.viewport(0,0,cv.width,cv.height);
+    }
+    size(); addEventListener('resize',size);
+    head.classList.add('gl');
+    return {render(time,e){
+      gl.uniform1f(uT,time);gl.uniform1f(uY,e*240/900);gl.uniform1f(uA,1-e*.7);
+      gl.uniform2f(uM,mouse.x/1440,mouse.y/900);
+      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    }};
+  }
+
+  function placeStatic(){ // reduced motion: everything at rest, no loop
+    for(const c of chilies){c.img.style.transform=`translate(${c.x}px,${c.y}px) rotate(${c.rot}deg)`;}
+  }
+
+  function fit(){document.querySelectorAll('#hero').forEach(w=>{scale=w.clientWidth/1440;w.firstElementChild.style.transform=`scale(${scale})`;});}
+  addEventListener('resize',fit); fit();
+  document.getElementById('replay').onclick=()=>{scrollTo(0,0);drop();if(reduce)placeStatic();};
+  Promise.all(KINDS.map(k=>new Promise(res=>{const i=new Image();i.onload=i.onerror=res;i.src=`img/${k}.png`;}))).then(async()=>{
+    if(!reduce){ try{ fx=await makeFx(); }catch(err){ console.error(err); fx=null; } }
+    drop();
+    if(reduce) placeStatic(); else requestAnimationFrame(frame);
+  });
+</script>
+</body>
+</html>

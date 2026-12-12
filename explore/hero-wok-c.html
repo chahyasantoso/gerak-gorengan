@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id" data-c="a" data-edge="blur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gorengan · hari ini (versi C)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/wok-oil.webp">
+<link rel="stylesheet" href="wok.css">
+<script>/* the line between sections 1 and 2 can come from the link: ?edge=wave (see wok.css) */
+  {const e=new URLSearchParams(location.search).get('edge'); if(/^(blur|wave|arc|sheet|zigzag|ribbon|ribbon-twist)$/.test(e||'')) document.documentElement.dataset.edge=e;}</script>
+</head>
+<body>
+
+<header class="appbar">
+  <a class="badge" href="#top" aria-label="Gorengan, ke atas">gorengan<b>.</b></a>
+  <div class="right">
+    <span class="pill" id="navStatus"><i></i>…</span>
+    <div class="ctrl" id="ctrl"><div id="bag" class="empty" role="button" aria-label="Kantong pesanan">
+  <div class="more"><div class="sum" id="bagSum"></div><span class="btn go" id="bagGo">Pesan →</span></div>
+  <div class="ico"><svg class="i-bag" viewBox="0 0 52 52"><path d="M10 18h32l-3 28H13z" fill="#c9a874" stroke="#3B2A20" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 18l4-8h24l4 8" fill="#e2c597" stroke="#3B2A20" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 24v-4M33 24v-4" stroke="#3B2A20" stroke-width="2.5" stroke-linecap="round"/><path d="M14 32c8 3 16 3 24 0" stroke="#d7261e" stroke-width="2" fill="none" opacity=".6"/></svg><span class="n" id="bagN">0</span></div>
+</div><button class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel"><span class="burger"><i></i><i></i><i></i></span><span class="t">Menu</span></button></div>
+  </div>
+</header>
+<div id="menuPanel">
+  <nav><a href="#top">Gorengan hari ini</a><a href="#pilih">Pilih gorengan</a><a href="#lokasi">Lokasi &amp; jam</a><a href="#ulasan">Ulasan</a><a href="#" id="menuWa">Chat WhatsApp</a></nav>
+  <div class="side"><span class="pill" id="panelStatus"><i></i>…</span><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">Google Maps</a></div>
+</div>
+
+<main id="story"><span id="top"></span>
+  <div id="flyLayer" aria-hidden="true"></div>
+  <!-- 1 · the wok -->
+  <header class="hero" id="hero">
+    <div class="copy">
+      <h1 class="h" id="headline"><span class="line"><span class="ln">Gorengan</span></span><span class="line"><span class="ln">hari ini.</span></span></h1>
+      <a class="btn pri" href="#pilih" id="heroCta">Pilih gorengan ↓</a>
+    </div>
+    <div class="wok" id="wok">
+      <img class="back" src="img/wok-oil.webp" alt="Gorengan sedang digoreng di wajan di atas api">
+      <div id="wps"></div>
+    </div>
+    <canvas id="steam"></canvas>
+    <div id="edge" aria-hidden="true"></div>
+  </header>
+
+  <!-- 2 · the piles: filled by the rain once this section is fully in view. Then held on screen while it shrinks
+       into the glass of the gerobak, which is pushed off to the left to uncover 3 -->
+  <section class="pin2" id="pilih">
+    <span class="anchor" id="lokasi"></span>
+    <div class="stage2" id="stage2">
+      <div class="s3bg" id="s3bg" aria-hidden="true"><div class="s3mask" id="s3mask"><div class="s3inner" id="s3inner">
+        <div class="s3paper" data-d=".12"></div>
+        <img src="img/g/bg-bakwan.webp" alt="" data-d=".45" style="--s:38vw;right:-8vw;top:-13%;--r:14deg">
+        <img src="img/g/bg-mendoan.webp" alt="" data-d=".3" style="--s:34vw;left:-10vw;bottom:-15%;--r:-18deg">
+        <img src="img/g/bg-pisang-goreng.webp" alt="" data-d=".6" style="--s:27vw;right:15vw;bottom:-19%;--r:8deg">
+      </div></div></div>
+      <div class="scene still" id="scene">
+        <div id="cartBack"></div>
+        <div class="view" id="view">
+          <div class="pilih" id="sec2">
+            <div class="m-paper" aria-hidden="true"></div>
+            <div class="m-head">
+              <div class="kicker">Menu hari ini</div>
+              <h2>Pilih yang kamu mau.</h2>
+              <p>Klik gorengan untuk masuk kantong. <button id="waveBtn" type="button">Coba klik</button></p>
+            </div>
+            <div id="piles"><div id="track"></div></div>
+            <button class="arrow" id="prev" aria-label="Gorengan sebelumnya">←</button>
+            <button class="arrow" id="next" aria-label="Gorengan berikutnya">→</button>
+          </div>
+        </div>
+        <!-- 3 · siapa · di mana · kapan -->
+        <div class="s3g" id="s3g">
+          <div class="g-cell g-head"><h2 class="g-h">Siapa kami<em>?</em><br>Goreng apa<em>?</em><br>Mangkal di mana<em>?</em></h2></div>
+          <div class="g-cell g-info"><span class="g-n">01</span><h3>Siapa</h3>
+            <p>Gerobak gorengan keluarga. Kami goreng sedikit-sedikit sepanjang hari, jadi yang kamu ambil selalu masih panas.</p><p class="g-ph">Teks contoh.</p></div>
+          <div class="g-cell g-info"><span class="g-n">02</span><h3>Di mana</h3>
+            <p>Jl. Contoh Raya No. 12, depan minimarket, Kota Contoh.</p><a class="g-pill" href="#">Buka Google Maps →</a><p class="g-ph">Alamat contoh.</p></div>
+          <div class="g-cell g-info"><span class="g-n">03</span><h3>Kapan</h3>
+            <ul class="hours"><li>Senin – Jumat<span>15.00 – 21.00</span></li><li>Sabtu – Minggu<span>14.00 – 22.00</span></li></ul>
+            <span class="status" id="statusB"><i></i>…</span><p class="g-ph">Jam contoh.</p></div>
+          <div class="g-cell g-stat"><b>6</b><small>jenis gorengan</small></div>
+          <div class="g-cell g-stat"><b>Rp1.500</b><small>mulai, per biji</small></div>
+          <div class="g-cell g-stat"><b>Tiap hari</b><small>digoreng baru</small></div>
+        </div>
+        <div class="cart-art" aria-hidden="true">
+          <div class="c-ground" id="cartGround"></div>
+          <div class="cart" id="cart">
+            <div class="c-shade"></div><img class="c-img" src="img/cart.webp" alt=""><img class="c-glass" src="img/cart-glass.webp" alt="">
+            <div class="c-sign">gorengan<b>.</b></div>
+            <img class="c-wheel l" src="img/cart-wheel.webp" alt=""><img class="c-wheel r" src="img/cart-wheel.webp" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="ticker" id="ticker"><div class="run" id="run"></div></div>
+
+<!-- 4 · ulasan + sosial -->
+<section class="reviews" id="ulasan">
+  <div class="rv-bg" aria-hidden="true">
+    <img src="img/g/bg-bakwan.webp" alt="" style="--s:46vw;left:-8vw;top:-6%;--r:-12deg">
+    <img src="img/g/bg-mendoan.webp" alt="" style="--s:40vw;right:-6vw;top:8%;--r:18deg">
+    <img src="img/g/bg-pisang-goreng.webp" alt="" style="--s:38vw;left:24vw;bottom:-14%;--r:6deg">
+  </div>
+  <div class="wrapx">
+    <div class="rhead">
+      <h2 class="h2 split">Kata tetangga</h2>
+      <p class="ph">Semua ulasan di bawah ini contoh — ganti dengan ulasan asli.</p>
+    </div>
+    <div class="rv-stage" id="rvStage">
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Dimas</b>Bakwannya kriuk sampai gigitan terakhir. Cabe rawitnya juga nggak pelit.</div></article>
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Sari</b>Mendoannya tipis dan masih panas waktu sampai rumah. Langganan tiap sore.</div></article>
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Rizky</b>Pesan lewat WhatsApp, pas datang sudah dibungkus. Cepat banget.</div></article>
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Ayu</b>Tahu isinya penuh sayur, bukan cuma tepung. Ini yang dicari.</div></article>
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Budi</b>Harganya masuk akal, porsinya bikin kenyang. Anak-anak suka.</div></article>
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Wulan</b>Pisang gorengnya manis, kulitnya renyah. Paling enak dimakan langsung.</div></article>
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Fajar</b>Gerobak paling ramai di jalan ini, dan memang pantas.</div></article>
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Intan</b>Minyaknya bersih, nggak bikin eneg. Beli sepuluh, habis sendiri.</div></article>
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Tono</b>Tiap pulang kerja mampir. Belum pernah kecewa.</div></article>
+      <article class="rv-card" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3l-6.3 3.7 1.6-7.1L1.9 9.1l7.2-.7z" fill="#f2c230"/></svg><div><b>Lestari</b>Pertama coba langsung jadi favorit. Bakwan sama mendoannya juara.</div></article>
+    </div>
+    <div class="socials reveal">
+      <a class="soc" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@gorengan</a>
+      <a class="soc" href="#"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3h3a4 4 0 0 0 4 4v3a7 7 0 0 1-4-1.3V15a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/></svg>@gorengan</a>
+      <a class="soc" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Tulis ulasan di Google</a>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · footer -->
+<footer class="foot">
+  <div class="wrapx">
+    <div class="top"><p class="split">Lapar? Gunungannya masih ada.</p><a class="btn pri" href="#pilih">Pilih gorengan ↑</a></div>
+    <div class="word split">gorengan<b>.</b></div>
+    <div class="small"><span>© 2026 Gorengan · Digoreng tiap hari</span><span><a href="#pilih">Menu</a><a href="#lokasi">Lokasi</a><a href="#ulasan">Ulasan</a></span></div>
+  </div>
+</footer>
+
+<div id="sheet" role="dialog" aria-label="Kantong pesanan"></div>
+
+<script src="wok.js"></script>
+</body>
+</html>
