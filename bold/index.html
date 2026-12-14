@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gorengan. · Digoreng sedikit-sedikit sepanjang sore</title>
+<link rel="preload" href="../assets/fonts/alumni-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/karantina-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/akshar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="bold.css">
+<script>
+  /* Motion starts from hidden states only when bold.js runs; if it never does, the page shows as the still. */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
+    setTimeout(function () { if (!window.boldReady) document.documentElement.classList.remove('motion'); }, 2500);
+  }
+</script>
+<script src="bold.js" defer></script>
+</head>
+<body>
+<!-- Comp-led still, desktop. Every box is measured from .impeccable/mocks/fullpage-4-bold-blocks.webp (1024 x 4096).
+     gorengan. is a concept piece: the address, names, prices, years and reviews below are EXAMPLE copy, taken word for
+     word from the approved comp, and are not real. -->
+<div class="bag" role="status" aria-label="Kantong kosong">
+  <svg viewBox="0 0 48 52" aria-hidden="true">
+    <path class="bag-body" d="M6 14h36l-2.5 34.5a3 3 0 0 1-3 2.5H11.5a3 3 0 0 1-3-2.5Z"/>
+    <path class="bag-fold" d="M6 14l3.2-6.5h29.6L42 14"/>
+    <path class="bag-handle" d="M17 21v-7a7 7 0 0 1 14 0v7" fill="none"/>
+  </svg>
+  <span class="bag-count">0</span>
+</div>
+
+<div class="page">
+
+  <header class="bar">
+    <a class="wordmark" href="#top" aria-label="gorengan., ke atas">gorengan.</a>
+    <nav class="links" aria-label="Utama">
+      <a href="#menu">Menu</a>
+      <a href="#lokasi">Lokasi</a>
+      <a href="#siapa">Tentang Kami</a>
+      <a href="#tetangga">Kata Tetangga</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <img class="plate hero-pattern" src="../assets/plates/hero-pattern.png" alt="">
+    <h1 class="hero-title" id="hero-title"><span class="goren">goren</span>gan.</h1>
+    <p class="hero-sub">Digoreng sedikit-sedikit sepanjang sore,<br>jadi selalu panas.</p>
+    <a class="hero-cta" href="#menu">Lihat menu
+      <svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 7h16M11 1.5 17 7l-6 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <img class="plate hero-bakwan" src="../assets/plates/hero-bakwan.png" alt="Dua bakwan sayur dengan cabai rawit">
+    <img class="plate hero-tempe" src="../assets/plates/hero-tempe.png" alt="Dua tempe mendoan dengan cabai rawit">
+  </section>
+
+  <section class="menu" id="menu" aria-labelledby="menu-title">
+    <div class="menu-flap"></div>
+    <h2 class="menu-title" id="menu-title">Pilih dari tumpukan</h2>
+    <span class="hatch" aria-hidden="true"></span>
+
+    <!-- The six piles are buttons: picking one brings it into focus. Descriptions are EXAMPLE copy. -->
+    <button class="pile pile-bakwan" type="button" data-name="Bakwan" data-price="Rp 1.500"
+      data-desc="Kol, wortel dan daun bawang dalam adonan tipis, digoreng sampai pinggirnya kriuk.">
+      <img class="plate" src="../assets/plates/pile-bakwan.png" alt="Bakwan"></button>
+    <button class="pile pile-tahu" type="button" data-name="Tahu isi" data-price="Rp 1.500"
+      data-desc="Tahu kopong diisi tumisan sayur dan bihun, dibalut tepung lalu digoreng renyah.">
+      <img class="plate" src="../assets/plates/pile-tahu.png" alt="Tahu isi"></button>
+    <button class="pile pile-tempe" type="button" data-name="Tempe mendoan" data-price="Rp 2.000"
+      data-desc="Tempe tipis berbalut adonan berbumbu, diangkat cepat supaya tetap lembut.">
+      <img class="plate" src="../assets/plates/pile-tempe.png" alt="Tempe mendoan"></button>
+    <button class="pile pile-pisang" type="button" data-name="Pisang goreng" data-price="Rp 2.000"
+      data-desc="Pisang kepok matang dibelah, dicelup adonan manis, digoreng sampai keemasan.">
+      <img class="plate" src="../assets/plates/pile-pisang.png" alt="Pisang goreng"></button>
+    <button class="pile pile-cireng" type="button" data-name="Cireng" data-price="Rp 1.500"
+      data-desc="Aci goreng yang garing di luar, kenyal di dalam, dengan sambal rujak di sampingnya.">
+      <img class="plate" src="../assets/plates/pile-cireng.png" alt="Cireng"></button>
+    <button class="pile pile-risoles" type="button" data-name="Risoles" data-price="Rp 2.500"
+      data-desc="Kulit dadar tipis isi ragout sayur dan ayam, dibalut tepung roti lalu digoreng.">
+      <img class="plate" src="../assets/plates/pile-risoles.png" alt="Risoles"></button>
+
+    <ul class="labels">
+      <li class="lb c1 r1"><span class="nm">Bakwan</span><span class="pr">Rp 1.500</span></li>
+      <li class="lb c2 r1"><span class="nm">Tahu isi</span><span class="pr">Rp 1.500</span></li>
+      <li class="lb c3 r1"><span class="nm">Tempe mendoan</span><span class="pr">Rp 2.000</span></li>
+      <li class="lb c1 r2"><span class="nm">Pisang goreng</span><span class="pr">Rp 2.000</span></li>
+      <li class="lb c2 r2"><span class="nm">Cireng</span><span class="pr">Rp 1.500</span></li>
+      <li class="lb c3 r2"><span class="nm">Risoles</span><span class="pr">Rp 2.500</span></li>
+    </ul>
+
+    <!-- Focus view: filled in by bold.js when a pile is picked. -->
+    <div class="focus" aria-live="polite">
+      <p class="focus-name" aria-hidden="true"></p>
+      <div class="focus-info" hidden>
+        <p class="focus-price"></p>
+        <p class="focus-desc"></p>
+        <div class="focus-actions">
+          <button class="btn btn-add" type="button">Masukkan kantong</button>
+          <button class="btn btn-back" type="button">Kembali</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <img class="plate pattern-strip" src="../assets/plates/pattern-strip.png" alt="">
+  <img class="oil" src="../assets/img/oil-stain.png" alt="">
+
+  <section class="cart" id="lokasi" aria-labelledby="cart-title">
+    <img class="plate cart-photo" src="../assets/plates/cart-photo.png" alt="Gerobak gorengan kayu di pinggir jalan kampung, sore hari">
+    <div class="cart-label">
+      <h2 class="cart-title" id="cart-title">Mangkal di sini</h2>
+      <p class="cart-address">Jl. Kebon Kacang Raya, depan<br>Warung Kelontong Pak Bambang.<br>Cari gerobak kayu berlampu kuning.</p>
+    </div>
+  </section>
+
+  <section class="info" id="siapa" aria-labelledby="info-title">
+    <h2 class="info-title" id="info-title">Siapa, Di Mana, Kapan</h2>
+    <svg class="brush info-brush" viewBox="0 0 430 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6.2C60 3.4 140 2.2 215 2.6 300 3 380 4.4 430 6.4 380 7.6 300 8 215 8 140 8 60 7.6 0 6.2Z"/></svg>
+    <div class="col k1"><h3>Siapa</h3><p>Pak Joko &amp; Mas Danu.<br>Menggoreng sejak sore<br>pertama di tahun 2018.</p></div>
+    <span class="rule r-1" aria-hidden="true"></span>
+    <div class="col k2"><h3>Di mana</h3><p>Jl. Kebon Kacang Raya No. 14,<br>Jakarta Pusat<br>(Samping Masjid Al-Ikhlas).</p></div>
+    <span class="rule r-2" aria-hidden="true"></span>
+    <div class="col k3"><h3>Kapan</h3><p>Setiap Hari · 15.00 - 22.00 WIB<br>(Atau sampai habis)</p></div>
+  </section>
+
+  <section class="voices" id="tetangga" aria-labelledby="voices-title">
+    <h2 class="voices-title" id="voices-title">Kata tetangga</h2>
+    <svg class="brush voices-brush" viewBox="0 0 430 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6.2C60 3.4 140 2.2 215 2.6 300 3 380 4.4 430 6.4 380 7.6 300 8 215 8 140 8 60 7.6 0 6.2Z"/></svg>
+    <figure class="v v1"><figcaption>Bu Sri (Jl. Melati)</figcaption><blockquote>“Bakwannya garing di luar, lembut di dalam, cabe rawitnya juara!”</blockquote></figure>
+    <figure class="v v2"><figcaption>Mas Andre (Anak Kos)</figcaption><blockquote>“Tempe mendoannya anget terus, pas buat nongkrong sore.”</blockquote></figure>
+    <figure class="v v3"><figcaption>Pak RT Bambang</figcaption><blockquote>“Langganan tiap habis ashar, tahu isinya padat dan gurih!”</blockquote></figure>
+    <figure class="v v4"><figcaption>Mbak Nia (Karyawan)</figcaption><blockquote>“Cirengnya kenyal pas, bumbunya mantap!”</blockquote></figure>
+  </section>
+
+  <footer class="end" aria-labelledby="end-title">
+    <p class="end-title" id="end-title">Habis!</p>
+    <p class="end-sub">Sampai besok sore, jam 15.00</p>
+    <span class="end-rule" aria-hidden="true"></span>
+    <p class="end-footer">gorengan. — Gerobak Gorengan Sore-Sore. Digoreng sedikit-sedikit, selalu panas.<br>© 2024 Gorengan. Jakarta, Indonesia.</p>
+  </footer>
+
+  <img class="plate end-strip" src="../assets/plates/pattern-strip.png" alt="">
+
+</div>
+</body>
+</html>

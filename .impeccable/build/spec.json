@@ -1,0 +1,3032 @@
+{
+  "tool": "comp-spec",
+  "version": 1,
+  "createdAt": "2026-12-13T12:14:31.170Z",
+  "comp": ".impeccable/mocks/fullpage-4-bold-blocks.webp",
+  "warnings": [
+    "region hero-pattern: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region menu-block: \"codeDrawn\": true set in the regions file (the painted-material refusal is overridden: code draws this region)",
+    "region menu-block: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region cart-photo: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region cart-label: \"codeDrawn\": true set in the regions file (the painted-material refusal is overridden: code draws this region)",
+    "region info-block: \"codeDrawn\": true set in the regions file (the painted-material refusal is overridden: code draws this region)",
+    "region info-block: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region info-rule-1: \"codeDrawn\": true set in the regions file (the painted-material refusal is overridden: code draws this region)",
+    "region info-rule-2: \"codeDrawn\": true set in the regions file (the painted-material refusal is overridden: code draws this region)",
+    "region end-block: \"codeDrawn\": true set in the regions file (the painted-material refusal is overridden: code draws this region)",
+    "region end-block: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region end-rule: \"codeDrawn\": true set in the regions file (the painted-material refusal is overridden: code draws this region)"
+  ],
+  "uncoveredInkCells": [],
+  "compSize": {
+    "width": 1024,
+    "height": 4096
+  },
+  "aspect": 0.25,
+  "orientation": "portrait",
+  "palette": [
+    {
+      "hex": "#f5ead7",
+      "coverage": 0.584
+    },
+    {
+      "hex": "#331916",
+      "coverage": 0.1576
+    },
+    {
+      "hex": "#376848",
+      "coverage": 0.1167
+    },
+    {
+      "hex": "#c5311c",
+      "coverage": 0.0925
+    },
+    {
+      "hex": "#e3af63",
+      "coverage": 0.0492
+    }
+  ],
+  "bands": [
+    {
+      "y": 0.0215,
+      "strength": 0.6849
+    },
+    {
+      "y": 0.0723,
+      "strength": 0.7661
+    },
+    {
+      "y": 0.1113,
+      "strength": 0.4144
+    },
+    {
+      "y": 0.1348,
+      "strength": 0.361
+    },
+    {
+      "y": 0.2441,
+      "strength": 1
+    },
+    {
+      "y": 0.2773,
+      "strength": 0.6757
+    },
+    {
+      "y": 0.3633,
+      "strength": 0.7094
+    },
+    {
+      "y": 0.4434,
+      "strength": 0.6047
+    },
+    {
+      "y": 0.4727,
+      "strength": 1
+    },
+    {
+      "y": 0.5,
+      "strength": 1
+    },
+    {
+      "y": 0.5391,
+      "strength": 0.2267
+    },
+    {
+      "y": 0.5859,
+      "strength": 0.3632
+    },
+    {
+      "y": 0.6152,
+      "strength": 0.3994
+    },
+    {
+      "y": 0.6582,
+      "strength": 0.5878
+    },
+    {
+      "y": 0.6875,
+      "strength": 0.4947
+    },
+    {
+      "y": 0.7188,
+      "strength": 0.4333
+    },
+    {
+      "y": 0.75,
+      "strength": 1
+    },
+    {
+      "y": 0.7734,
+      "strength": 0.5492
+    },
+    {
+      "y": 0.8125,
+      "strength": 0.645
+    },
+    {
+      "y": 0.8555,
+      "strength": 0.6041
+    },
+    {
+      "y": 0.8984,
+      "strength": 1
+    },
+    {
+      "y": 0.9492,
+      "strength": 0.3779
+    },
+    {
+      "y": 0.9883,
+      "strength": 0.4212
+    }
+  ],
+  "regions": [
+    {
+      "id": "nav-wordmark",
+      "kind": "text",
+      "note": "small wordmark gorengan. in dark brown condensed bold, top left",
+      "grid": null,
+      "box": {
+        "x": 0.0469,
+        "y": 0.0046,
+        "w": 0.1631,
+        "h": 0.0117
+      },
+      "px": {
+        "x": 48,
+        "y": 19,
+        "w": 167,
+        "h": 48
+      },
+      "aspect": 3.4792,
+      "palette": [
+        {
+          "hex": "#f7efe0",
+          "coverage": 0.5529
+        },
+        {
+          "hex": "#24150d",
+          "coverage": 0.3038
+        },
+        {
+          "hex": "#45362c",
+          "coverage": 0.0808
+        },
+        {
+          "hex": "#96887b",
+          "coverage": 0.0387
+        },
+        {
+          "hex": "#cec0b8",
+          "coverage": 0.0239
+        }
+      ],
+      "detail": {
+        "energy": 46.0027
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 10,
+          "capHeightPx": 29.8,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.2349,
+          "advTall": 0.2349,
+          "advX": null,
+          "gap": 0.1007,
+          "xRatio": null,
+          "stemW": 0.2293,
+          "contrast": 1.1959,
+          "serif": 1.0027,
+          "densTall": 0.888,
+          "densX": null,
+          "weight": 0.888
+        },
+        "widthClass": "compressed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "nav-links",
+      "kind": "text",
+      "note": "nav links Menu, Lokasi, Tentang Kami, Kata Tetangga in small dark sans",
+      "grid": null,
+      "box": {
+        "x": 0.5244,
+        "y": 0.0071,
+        "w": 0.4258,
+        "h": 0.0068
+      },
+      "px": {
+        "x": 537,
+        "y": 29,
+        "w": 436,
+        "h": 28
+      },
+      "aspect": 15.5714,
+      "palette": [
+        {
+          "hex": "#f7eedb",
+          "coverage": 0.8226
+        },
+        {
+          "hex": "#a89e90",
+          "coverage": 0.0663
+        },
+        {
+          "hex": "#140d08",
+          "coverage": 0.0496
+        },
+        {
+          "hex": "#756b5c",
+          "coverage": 0.0398
+        },
+        {
+          "hex": "#3b3324",
+          "coverage": 0.0216
+        }
+      ],
+      "detail": {
+        "energy": 76.1679
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 33,
+          "capHeightPx": 14.6,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.582,
+          "advTall": 0.4793,
+          "advX": 0.582,
+          "gap": 0.1027,
+          "xRatio": 0.7669,
+          "stemW": 0.1563,
+          "contrast": 1.0541,
+          "serif": 0.4898,
+          "densTall": 0.4961,
+          "densX": 0.5721,
+          "weight": 0.4961
+        },
+        "widthClass": "condensed",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "hero-pattern",
+      "kind": "image",
+      "note": "the whole hero ground: cream wrapping paper printed edge to edge with a red and green repeat of chilies, woks, fritters and the word gorengan., faint oil stains",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0,
+        "y": 0.0215,
+        "w": 1,
+        "h": 0.2231
+      },
+      "px": {
+        "x": 0,
+        "y": 88,
+        "w": 1024,
+        "h": 914
+      },
+      "aspect": 1.1204,
+      "palette": [
+        {
+          "hex": "#efe6d3",
+          "coverage": 0.6729
+        },
+        {
+          "hex": "#e2b166",
+          "coverage": 0.1679
+        },
+        {
+          "hex": "#c18436",
+          "coverage": 0.0689
+        },
+        {
+          "hex": "#c72719",
+          "coverage": 0.0493
+        },
+        {
+          "hex": "#e3cc9f",
+          "coverage": 0.041
+        }
+      ],
+      "detail": {
+        "energy": 47.1339
+      },
+      "medium": "raster",
+      "plate": "assets/plates/hero-pattern.png",
+      "text": null
+    },
+    {
+      "id": "hero-title",
+      "kind": "text",
+      "note": "huge condensed heavy headline gorengan. with goren in tomato red and gan. in dark brown",
+      "grid": null,
+      "box": {
+        "x": 0.1787,
+        "y": 0.0581,
+        "w": 0.6416,
+        "h": 0.0435
+      },
+      "px": {
+        "x": 183,
+        "y": 238,
+        "w": 657,
+        "h": 178
+      },
+      "aspect": 3.691,
+      "palette": [
+        {
+          "hex": "#f1e7d5",
+          "coverage": 0.5491
+        },
+        {
+          "hex": "#c72718",
+          "coverage": 0.2207
+        },
+        {
+          "hex": "#281712",
+          "coverage": 0.1811
+        },
+        {
+          "hex": "#a32f22",
+          "coverage": 0.0405
+        },
+        {
+          "hex": "#e6988a",
+          "coverage": 0.0085
+        }
+      ],
+      "detail": {
+        "energy": 40.3272
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 10,
+          "capHeightPx": 120.6,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.4022,
+          "advTall": 0.4022,
+          "advX": null,
+          "gap": 0.0829,
+          "xRatio": null,
+          "stemW": 0.2185,
+          "contrast": 1.3227,
+          "serif": null,
+          "densTall": 0.8318,
+          "densX": null,
+          "weight": 0.8318
+        },
+        "widthClass": "compressed",
+        "weightClass": "black",
+        "chosen": {
+          "family": "Alumni Sans",
+          "weight": 700,
+          "fontSizePx": 241,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 10,
+            "capHeightPx": 119.8,
+            "inkIsDark": true,
+            "allCaps": true,
+            "advance": 0.4259,
+            "advTall": 0.4259,
+            "advX": null,
+            "gap": 0.1336,
+            "xRatio": null,
+            "stemW": 0.2292,
+            "contrast": 1.6104,
+            "serif": 1.8746,
+            "densTall": 0.8431,
+            "densX": null,
+            "weight": 0.8431
+          },
+          "stamp": "46a2782ddd50"
+        }
+      }
+    },
+    {
+      "id": "hero-sub",
+      "kind": "text",
+      "note": "two centred lines Digoreng sedikit-sedikit sepanjang sore, jadi selalu panas. in dark brown sans",
+      "grid": null,
+      "box": {
+        "x": 0.248,
+        "y": 0.1094,
+        "w": 0.5,
+        "h": 0.0171
+      },
+      "px": {
+        "x": 254,
+        "y": 448,
+        "w": 512,
+        "h": 70
+      },
+      "aspect": 7.3143,
+      "palette": [
+        {
+          "hex": "#f0e6d6",
+          "coverage": 0.8463
+        },
+        {
+          "hex": "#180d09",
+          "coverage": 0.0752
+        },
+        {
+          "hex": "#574d43",
+          "coverage": 0.0298
+        },
+        {
+          "hex": "#b2a89c",
+          "coverage": 0.0281
+        },
+        {
+          "hex": "#372e21",
+          "coverage": 0.0206
+        }
+      ],
+      "detail": {
+        "energy": 76.2592
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 51,
+          "capHeightPx": 22.3,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.538,
+          "advTall": 0.2466,
+          "advX": 0.538,
+          "gap": 0.1345,
+          "xRatio": 0.7091,
+          "stemW": 0.134,
+          "contrast": 1.0708,
+          "serif": 0.9387,
+          "densTall": 0.6114,
+          "densX": 0.5363,
+          "weight": 0.6114
+        },
+        "widthClass": "condensed",
+        "weightClass": "bold",
+        "chosen": {
+          "family": "Akshar",
+          "weight": 400,
+          "fontSizePx": 31,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 36,
+            "capHeightPx": 22.3,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.494,
+            "advTall": 0.4042,
+            "advX": 0.5165,
+            "gap": 0.1347,
+            "xRatio": 0.7117,
+            "stemW": 0.1387,
+            "contrast": 1.078,
+            "serif": 1.0436,
+            "densTall": 0.5568,
+            "densX": 0.5638,
+            "weight": 0.5568
+          },
+          "stamp": "de88cab2ff5a"
+        }
+      }
+    },
+    {
+      "id": "hero-cta",
+      "kind": "control",
+      "note": "tomato red rounded button Lihat menu with an arrow, cream text",
+      "grid": null,
+      "box": {
+        "x": 0.3945,
+        "y": 0.1343,
+        "w": 0.2109,
+        "h": 0.0146
+      },
+      "px": {
+        "x": 404,
+        "y": 550,
+        "w": 216,
+        "h": 60
+      },
+      "aspect": 3.6,
+      "palette": [
+        {
+          "hex": "#c6291a",
+          "coverage": 0.778
+        },
+        {
+          "hex": "#f7d4c2",
+          "coverage": 0.0908
+        },
+        {
+          "hex": "#f5b2a3",
+          "coverage": 0.0525
+        },
+        {
+          "hex": "#a03222",
+          "coverage": 0.0482
+        },
+        {
+          "hex": "#984337",
+          "coverage": 0.0305
+        }
+      ],
+      "detail": {
+        "energy": 18.6597
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "hero-bakwan",
+      "kind": "plate",
+      "note": "photo cut-out of a pile of two crispy bakwan vegetable fritters with green chilies around them",
+      "grid": null,
+      "box": {
+        "x": 0.0156,
+        "y": 0.1416,
+        "w": 0.4688,
+        "h": 0.0977
+      },
+      "px": {
+        "x": 16,
+        "y": 580,
+        "w": 480,
+        "h": 400
+      },
+      "aspect": 1.2,
+      "palette": [
+        {
+          "hex": "#ebe4d0",
+          "coverage": 0.4864
+        },
+        {
+          "hex": "#e4a95b",
+          "coverage": 0.202
+        },
+        {
+          "hex": "#b56e23",
+          "coverage": 0.1847
+        },
+        {
+          "hex": "#904410",
+          "coverage": 0.0637
+        },
+        {
+          "hex": "#bc8a3b",
+          "coverage": 0.0633
+        }
+      ],
+      "detail": {
+        "energy": 39.0934
+      },
+      "medium": "raster",
+      "plate": "assets/plates/hero-bakwan.png",
+      "text": null
+    },
+    {
+      "id": "hero-tempe",
+      "kind": "plate",
+      "note": "photo cut-out of two pieces of tempe mendoan with green chilies",
+      "grid": null,
+      "box": {
+        "x": 0.5234,
+        "y": 0.1387,
+        "w": 0.459,
+        "h": 0.1038
+      },
+      "px": {
+        "x": 536,
+        "y": 568,
+        "w": 470,
+        "h": 425
+      },
+      "aspect": 1.1059,
+      "palette": [
+        {
+          "hex": "#d8ab5b",
+          "coverage": 0.3822
+        },
+        {
+          "hex": "#ece4d0",
+          "coverage": 0.3518
+        },
+        {
+          "hex": "#bc8137",
+          "coverage": 0.1372
+        },
+        {
+          "hex": "#ecc484",
+          "coverage": 0.0862
+        },
+        {
+          "hex": "#9a856c",
+          "coverage": 0.0426
+        }
+      ],
+      "detail": {
+        "energy": 31.7247
+      },
+      "medium": "raster",
+      "plate": "assets/plates/hero-tempe.png",
+      "text": null
+    },
+    {
+      "id": "menu-block",
+      "kind": "chrome",
+      "note": "solid flat tomato red block behind the menu, edge to edge",
+      "grid": null,
+      "codeDrawn": true,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0.2446,
+        "w": 1,
+        "h": 0.2407
+      },
+      "px": {
+        "x": 0,
+        "y": 1002,
+        "w": 1024,
+        "h": 986
+      },
+      "aspect": 1.0385,
+      "palette": [
+        {
+          "hex": "#f7e9d7",
+          "coverage": 0.6737
+        },
+        {
+          "hex": "#c5341d",
+          "coverage": 0.2229
+        },
+        {
+          "hex": "#e3a958",
+          "coverage": 0.0477
+        },
+        {
+          "hex": "#e2c89d",
+          "coverage": 0.0294
+        },
+        {
+          "hex": "#27180d",
+          "coverage": 0.0263
+        }
+      ],
+      "detail": {
+        "energy": 25.4264
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "menu-flap",
+      "kind": "texture",
+      "note": "creased cream paper flap with faint oil stains, the menu tray lying on the red block",
+      "grid": null,
+      "box": {
+        "x": 0.0684,
+        "y": 0.3662,
+        "w": 0.0684,
+        "h": 0.0146
+      },
+      "px": {
+        "x": 70,
+        "y": 1500,
+        "w": 70,
+        "h": 60
+      },
+      "aspect": 1.1667,
+      "palette": [
+        {
+          "hex": "#f8e9d8",
+          "coverage": 1
+        }
+      ],
+      "detail": {
+        "energy": 0.1208
+      },
+      "medium": "raster",
+      "plate": "assets/plates/menu-flap.png",
+      "text": null
+    },
+    {
+      "id": "menu-title",
+      "kind": "text",
+      "note": "condensed heavy heading PILIH DARI TUMPUKAN in dark brown with a short red hatched underline",
+      "grid": null,
+      "box": {
+        "x": 0.2949,
+        "y": 0.2737,
+        "w": 0.4111,
+        "h": 0.0166
+      },
+      "px": {
+        "x": 302,
+        "y": 1121,
+        "w": 421,
+        "h": 68
+      },
+      "aspect": 6.1912,
+      "palette": [
+        {
+          "hex": "#f7eedd",
+          "coverage": 0.5751
+        },
+        {
+          "hex": "#27160d",
+          "coverage": 0.3637
+        },
+        {
+          "hex": "#9e9084",
+          "coverage": 0.0314
+        },
+        {
+          "hex": "#524335",
+          "coverage": 0.019
+        },
+        {
+          "hex": "#cec5ba",
+          "coverage": 0.0109
+        }
+      ],
+      "detail": {
+        "energy": 79.2104
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 18,
+          "capHeightPx": 44.5,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.4723,
+          "advTall": 0.4723,
+          "advX": null,
+          "gap": 0.09,
+          "xRatio": null,
+          "stemW": 0.1902,
+          "contrast": 1.0456,
+          "serif": 0.9994,
+          "densTall": 0.8042,
+          "densX": null,
+          "weight": 0.8042
+        },
+        "widthClass": "condensed",
+        "weightClass": "black",
+        "chosen": {
+          "family": "Karantina",
+          "weight": 700,
+          "fontSizePx": 66,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 17,
+            "capHeightPx": 45,
+            "inkIsDark": true,
+            "allCaps": true,
+            "advance": 0.4888,
+            "advTall": 0.4888,
+            "advX": null,
+            "gap": 0.0889,
+            "xRatio": null,
+            "stemW": 0.1995,
+            "contrast": 1.008,
+            "serif": 1,
+            "densTall": 0.8264,
+            "densX": null,
+            "weight": 0.8264
+          },
+          "stamp": "5b11fcf13ba4"
+        }
+      }
+    },
+    {
+      "id": "pile-bakwan",
+      "kind": "plate",
+      "note": "photo cut-out of a crispy bakwan fritter",
+      "grid": null,
+      "box": {
+        "x": 0.1152,
+        "y": 0.3052,
+        "w": 0.2168,
+        "h": 0.0459
+      },
+      "px": {
+        "x": 118,
+        "y": 1250,
+        "w": 222,
+        "h": 188
+      },
+      "aspect": 1.1809,
+      "palette": [
+        {
+          "hex": "#f5e6d4",
+          "coverage": 0.4294
+        },
+        {
+          "hex": "#da9e4b",
+          "coverage": 0.2316
+        },
+        {
+          "hex": "#be7725",
+          "coverage": 0.1604
+        },
+        {
+          "hex": "#924e10",
+          "coverage": 0.0981
+        },
+        {
+          "hex": "#eabc6d",
+          "coverage": 0.0805
+        }
+      ],
+      "detail": {
+        "energy": 19.267
+      },
+      "medium": "raster",
+      "plate": "assets/plates/pile-bakwan.png",
+      "text": null
+    },
+    {
+      "id": "pile-tahu",
+      "kind": "plate",
+      "note": "photo cut-out of tahu isi stuffed tofu, one cut open, with a green chili",
+      "grid": null,
+      "box": {
+        "x": 0.3789,
+        "y": 0.3008,
+        "w": 0.2617,
+        "h": 0.0518
+      },
+      "px": {
+        "x": 388,
+        "y": 1232,
+        "w": 268,
+        "h": 212
+      },
+      "aspect": 1.2642,
+      "palette": [
+        {
+          "hex": "#f6ead7",
+          "coverage": 0.6337
+        },
+        {
+          "hex": "#e2a053",
+          "coverage": 0.1499
+        },
+        {
+          "hex": "#b9702d",
+          "coverage": 0.1256
+        },
+        {
+          "hex": "#d8b17d",
+          "coverage": 0.0488
+        },
+        {
+          "hex": "#cdbba3",
+          "coverage": 0.0419
+        }
+      ],
+      "detail": {
+        "energy": 17.1355
+      },
+      "medium": "raster",
+      "plate": "assets/plates/pile-tahu.png",
+      "text": null
+    },
+    {
+      "id": "pile-tempe",
+      "kind": "plate",
+      "note": "photo cut-out of two tempe mendoan pieces",
+      "grid": null,
+      "box": {
+        "x": 0.6543,
+        "y": 0.3052,
+        "w": 0.252,
+        "h": 0.0459
+      },
+      "px": {
+        "x": 670,
+        "y": 1250,
+        "w": 258,
+        "h": 188
+      },
+      "aspect": 1.3723,
+      "palette": [
+        {
+          "hex": "#f7e9d7",
+          "coverage": 0.4798
+        },
+        {
+          "hex": "#e1b56b",
+          "coverage": 0.321
+        },
+        {
+          "hex": "#be8b46",
+          "coverage": 0.1153
+        },
+        {
+          "hex": "#8d5a20",
+          "coverage": 0.0493
+        },
+        {
+          "hex": "#b9a589",
+          "coverage": 0.0346
+        }
+      ],
+      "detail": {
+        "energy": 17.186
+      },
+      "medium": "raster",
+      "plate": "assets/plates/pile-tempe.png",
+      "text": null
+    },
+    {
+      "id": "pile-pisang",
+      "kind": "plate",
+      "note": "photo cut-out of pisang goreng banana fritters with a green chili",
+      "grid": null,
+      "box": {
+        "x": 0.1104,
+        "y": 0.3862,
+        "w": 0.2373,
+        "h": 0.0469
+      },
+      "px": {
+        "x": 113,
+        "y": 1582,
+        "w": 243,
+        "h": 192
+      },
+      "aspect": 1.2656,
+      "palette": [
+        {
+          "hex": "#f6e8d6",
+          "coverage": 0.5627
+        },
+        {
+          "hex": "#e9b157",
+          "coverage": 0.2525
+        },
+        {
+          "hex": "#c78539",
+          "coverage": 0.112
+        },
+        {
+          "hex": "#ad611a",
+          "coverage": 0.0378
+        },
+        {
+          "hex": "#9e7d61",
+          "coverage": 0.035
+        }
+      ],
+      "detail": {
+        "energy": 12.9535
+      },
+      "medium": "raster",
+      "plate": "assets/plates/pile-pisang.png",
+      "text": null
+    },
+    {
+      "id": "pile-cireng",
+      "kind": "plate",
+      "note": "photo cut-out of white cireng with a green chili",
+      "grid": null,
+      "box": {
+        "x": 0.3896,
+        "y": 0.3867,
+        "w": 0.2344,
+        "h": 0.0459
+      },
+      "px": {
+        "x": 399,
+        "y": 1584,
+        "w": 240,
+        "h": 188
+      },
+      "aspect": 1.2766,
+      "palette": [
+        {
+          "hex": "#f5e6d2",
+          "coverage": 0.4924
+        },
+        {
+          "hex": "#d6ba8d",
+          "coverage": 0.3813
+        },
+        {
+          "hex": "#ac9676",
+          "coverage": 0.0706
+        },
+        {
+          "hex": "#b58b53",
+          "coverage": 0.0356
+        },
+        {
+          "hex": "#cbbfaa",
+          "coverage": 0.0201
+        }
+      ],
+      "detail": {
+        "energy": 11.9692
+      },
+      "medium": "raster",
+      "plate": "assets/plates/pile-cireng.png",
+      "text": null
+    },
+    {
+      "id": "pile-risoles",
+      "kind": "plate",
+      "note": "photo cut-out of two golden risoles, one cut open",
+      "grid": null,
+      "box": {
+        "x": 0.6543,
+        "y": 0.3887,
+        "w": 0.2402,
+        "h": 0.0439
+      },
+      "px": {
+        "x": 670,
+        "y": 1592,
+        "w": 246,
+        "h": 180
+      },
+      "aspect": 1.3667,
+      "palette": [
+        {
+          "hex": "#f6e7d6",
+          "coverage": 0.5368
+        },
+        {
+          "hex": "#e8a243",
+          "coverage": 0.2253
+        },
+        {
+          "hex": "#c07021",
+          "coverage": 0.1472
+        },
+        {
+          "hex": "#a34a0d",
+          "coverage": 0.0568
+        },
+        {
+          "hex": "#a98e74",
+          "coverage": 0.0338
+        }
+      ],
+      "detail": {
+        "energy": 13.9098
+      },
+      "medium": "raster",
+      "plate": "assets/plates/pile-risoles.png",
+      "text": null
+    },
+    {
+      "id": "label-bakwan",
+      "kind": "text",
+      "note": "condensed name BAKWAN over price Rp 1.500",
+      "grid": null,
+      "box": {
+        "x": 0.1631,
+        "y": 0.354,
+        "w": 0.1162,
+        "h": 0.0186
+      },
+      "px": {
+        "x": 167,
+        "y": 1450,
+        "w": 119,
+        "h": 76
+      },
+      "aspect": 1.5658,
+      "palette": [
+        {
+          "hex": "#f6ebdb",
+          "coverage": 0.6848
+        },
+        {
+          "hex": "#25170c",
+          "coverage": 0.214
+        },
+        {
+          "hex": "#998e7e",
+          "coverage": 0.0535
+        },
+        {
+          "hex": "#5c5040",
+          "coverage": 0.0389
+        },
+        {
+          "hex": "#c6baaf",
+          "coverage": 0.0088
+        }
+      ],
+      "detail": {
+        "energy": 32.4511
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 6,
+          "capHeightPx": 28.9,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.5364,
+          "advTall": 0.5364,
+          "advX": null,
+          "gap": 0.0692,
+          "xRatio": null,
+          "stemW": 0.1949,
+          "contrast": 1.0702,
+          "serif": 0.9966,
+          "densTall": 0.7648,
+          "densX": null,
+          "weight": 0.7648
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "label-tahu",
+      "kind": "text",
+      "note": "condensed name TAHU ISI over price Rp 1.500",
+      "grid": null,
+      "box": {
+        "x": 0.4473,
+        "y": 0.354,
+        "w": 0.1074,
+        "h": 0.0186
+      },
+      "px": {
+        "x": 458,
+        "y": 1450,
+        "w": 110,
+        "h": 76
+      },
+      "aspect": 1.4474,
+      "palette": [
+        {
+          "hex": "#f7eedd",
+          "coverage": 0.688
+        },
+        {
+          "hex": "#24170b",
+          "coverage": 0.2
+        },
+        {
+          "hex": "#a5998a",
+          "coverage": 0.0764
+        },
+        {
+          "hex": "#4c4030",
+          "coverage": 0.022
+        },
+        {
+          "hex": "#73695a",
+          "coverage": 0.0136
+        }
+      ],
+      "detail": {
+        "energy": 30.6371
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 7,
+          "capHeightPx": 28.5,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.4912,
+          "advTall": 0.4912,
+          "advX": null,
+          "gap": 0.0877,
+          "xRatio": null,
+          "stemW": 0.1915,
+          "contrast": 0.954,
+          "serif": 1.0067,
+          "densTall": 0.786,
+          "densX": null,
+          "weight": 0.786
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "label-tempe",
+      "kind": "text",
+      "note": "condensed name TEMPE MENDOAN over price Rp 2.000",
+      "grid": null,
+      "box": {
+        "x": 0.668,
+        "y": 0.354,
+        "w": 0.2139,
+        "h": 0.0186
+      },
+      "px": {
+        "x": 684,
+        "y": 1450,
+        "w": 219,
+        "h": 76
+      },
+      "aspect": 2.8816,
+      "palette": [
+        {
+          "hex": "#f7eddb",
+          "coverage": 0.6863
+        },
+        {
+          "hex": "#28180d",
+          "coverage": 0.2283
+        },
+        {
+          "hex": "#c2b4a5",
+          "coverage": 0.0395
+        },
+        {
+          "hex": "#7e7163",
+          "coverage": 0.0258
+        },
+        {
+          "hex": "#504133",
+          "coverage": 0.02
+        }
+      ],
+      "detail": {
+        "energy": 48.0872
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 12,
+          "capHeightPx": 29.2,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.4787,
+          "advTall": 0.4787,
+          "advX": null,
+          "gap": 0.0684,
+          "xRatio": null,
+          "stemW": 0.1907,
+          "contrast": 1.0405,
+          "serif": 0.9878,
+          "densTall": 0.7709,
+          "densX": null,
+          "weight": 0.7709
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "label-pisang",
+      "kind": "text",
+      "note": "condensed name PISANG GORENG over price Rp 2.000",
+      "grid": null,
+      "box": {
+        "x": 0.124,
+        "y": 0.4355,
+        "w": 0.1953,
+        "h": 0.0178
+      },
+      "px": {
+        "x": 127,
+        "y": 1784,
+        "w": 200,
+        "h": 73
+      },
+      "aspect": 2.7397,
+      "palette": [
+        {
+          "hex": "#f7ebdb",
+          "coverage": 0.6852
+        },
+        {
+          "hex": "#25160d",
+          "coverage": 0.2304
+        },
+        {
+          "hex": "#706354",
+          "coverage": 0.0374
+        },
+        {
+          "hex": "#beb2a5",
+          "coverage": 0.035
+        },
+        {
+          "hex": "#453c30",
+          "coverage": 0.0121
+        }
+      ],
+      "detail": {
+        "energy": 49.515
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 12,
+          "capHeightPx": 29.6,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.4737,
+          "advTall": 0.4737,
+          "advX": null,
+          "gap": 0.0677,
+          "xRatio": null,
+          "stemW": 0.1885,
+          "contrast": 0.985,
+          "serif": 0.6392,
+          "densTall": 0.7279,
+          "densX": null,
+          "weight": 0.7279
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "label-cireng",
+      "kind": "text",
+      "note": "condensed name CIRENG over price Rp 1.500",
+      "grid": null,
+      "box": {
+        "x": 0.4551,
+        "y": 0.4355,
+        "w": 0.0918,
+        "h": 0.0178
+      },
+      "px": {
+        "x": 466,
+        "y": 1784,
+        "w": 94,
+        "h": 73
+      },
+      "aspect": 1.2877,
+      "palette": [
+        {
+          "hex": "#f6ebdc",
+          "coverage": 0.6424
+        },
+        {
+          "hex": "#26160c",
+          "coverage": 0.2309
+        },
+        {
+          "hex": "#524638",
+          "coverage": 0.0452
+        },
+        {
+          "hex": "#7f7368",
+          "coverage": 0.0427
+        },
+        {
+          "hex": "#b4ab9c",
+          "coverage": 0.0389
+        }
+      ],
+      "detail": {
+        "energy": 31.6456
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 6,
+          "capHeightPx": 29.6,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.4732,
+          "advTall": 0.4732,
+          "advX": null,
+          "gap": 0.0676,
+          "xRatio": null,
+          "stemW": 0.1882,
+          "contrast": 1.0097,
+          "serif": 0.6383,
+          "densTall": 0.7666,
+          "densX": null,
+          "weight": 0.7666
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "label-risoles",
+      "kind": "text",
+      "note": "condensed name RISOLES over price Rp 2.500",
+      "grid": null,
+      "box": {
+        "x": 0.7217,
+        "y": 0.4355,
+        "w": 0.1055,
+        "h": 0.0178
+      },
+      "px": {
+        "x": 739,
+        "y": 1784,
+        "w": 108,
+        "h": 73
+      },
+      "aspect": 1.4795,
+      "palette": [
+        {
+          "hex": "#f7eede",
+          "coverage": 0.6409
+        },
+        {
+          "hex": "#24160c",
+          "coverage": 0.2177
+        },
+        {
+          "hex": "#605344",
+          "coverage": 0.073
+        },
+        {
+          "hex": "#c8baad",
+          "coverage": 0.0505
+        },
+        {
+          "hex": "#968a7d",
+          "coverage": 0.018
+        }
+      ],
+      "detail": {
+        "energy": 34.3249
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 7,
+          "capHeightPx": 29.5,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.4746,
+          "advTall": 0.4746,
+          "advX": null,
+          "gap": 0.0678,
+          "xRatio": null,
+          "stemW": 0.19,
+          "contrast": 0.9973,
+          "serif": 0.7084,
+          "densTall": 0.7175,
+          "densX": null,
+          "weight": 0.7175
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "pattern-strip",
+      "kind": "texture",
+      "note": "narrow strip of the red and green repeat pattern between the menu and the cart photo",
+      "grid": null,
+      "box": {
+        "x": 0,
+        "y": 0.4861,
+        "w": 1,
+        "h": 0.0146
+      },
+      "px": {
+        "x": 0,
+        "y": 1991,
+        "w": 1024,
+        "h": 60
+      },
+      "aspect": 17.0667,
+      "palette": [
+        {
+          "hex": "#eee4d0",
+          "coverage": 0.7245
+        },
+        {
+          "hex": "#ab3627",
+          "coverage": 0.1549
+        },
+        {
+          "hex": "#49694c",
+          "coverage": 0.0533
+        },
+        {
+          "hex": "#923b2f",
+          "coverage": 0.0356
+        },
+        {
+          "hex": "#f5c3b3",
+          "coverage": 0.0317
+        }
+      ],
+      "detail": {
+        "energy": 70.4748
+      },
+      "medium": "raster",
+      "plate": "assets/plates/pattern-strip.png",
+      "text": null
+    },
+    {
+      "id": "cart-photo",
+      "kind": "image",
+      "note": "full-width photograph of a wooden gorengan cart with a glass case on a narrow Indonesian street in late-afternoon light",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0,
+        "y": 0.5,
+        "w": 1,
+        "h": 0.158
+      },
+      "px": {
+        "x": 0,
+        "y": 2048,
+        "w": 1024,
+        "h": 647
+      },
+      "aspect": 1.5827,
+      "palette": [
+        {
+          "hex": "#332719",
+          "coverage": 0.2977
+        },
+        {
+          "hex": "#887d71",
+          "coverage": 0.2775
+        },
+        {
+          "hex": "#120f0e",
+          "coverage": 0.1466
+        },
+        {
+          "hex": "#c1b5a6",
+          "coverage": 0.1396
+        },
+        {
+          "hex": "#514941",
+          "coverage": 0.1386
+        }
+      ],
+      "detail": {
+        "energy": 42.0741
+      },
+      "medium": "raster",
+      "plate": "assets/plates/cart-photo.png",
+      "text": null
+    },
+    {
+      "id": "cart-label",
+      "kind": "chrome",
+      "note": "solid tomato red label block on the cart photo",
+      "grid": null,
+      "codeDrawn": true,
+      "box": {
+        "x": 0.0498,
+        "y": 0.5979,
+        "w": 0.3633,
+        "h": 0.0474
+      },
+      "px": {
+        "x": 51,
+        "y": 2449,
+        "w": 372,
+        "h": 194
+      },
+      "aspect": 1.9175,
+      "palette": [
+        {
+          "hex": "#c62d1b",
+          "coverage": 0.6836
+        },
+        {
+          "hex": "#f8e2d1",
+          "coverage": 0.1294
+        },
+        {
+          "hex": "#a33c2d",
+          "coverage": 0.1109
+        },
+        {
+          "hex": "#f0af9b",
+          "coverage": 0.047
+        },
+        {
+          "hex": "#bc6e5c",
+          "coverage": 0.0291
+        }
+      ],
+      "detail": {
+        "energy": 36.0976
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "cart-title",
+      "kind": "text",
+      "note": "condensed heavy MANGKAL DI SINI in cream on the red label",
+      "grid": null,
+      "box": {
+        "x": 0.0742,
+        "y": 0.6025,
+        "w": 0.3135,
+        "h": 0.0156
+      },
+      "px": {
+        "x": 76,
+        "y": 2468,
+        "w": 321,
+        "h": 64
+      },
+      "aspect": 5.0156,
+      "palette": [
+        {
+          "hex": "#c4301c",
+          "coverage": 0.4274
+        },
+        {
+          "hex": "#f8e7d6",
+          "coverage": 0.3791
+        },
+        {
+          "hex": "#9d3c2d",
+          "coverage": 0.1117
+        },
+        {
+          "hex": "#c4806e",
+          "coverage": 0.0426
+        },
+        {
+          "hex": "#f2b9a7",
+          "coverage": 0.0391
+        }
+      ],
+      "detail": {
+        "energy": 50.0014
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 13,
+          "capHeightPx": 44.3,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.4964,
+          "advTall": 0.4964,
+          "advX": null,
+          "gap": 0.079,
+          "xRatio": 0.8055,
+          "stemW": 0.1882,
+          "contrast": 0.9743,
+          "serif": 0.9993,
+          "densTall": 0.784,
+          "densX": null,
+          "weight": 0.784
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "cart-address",
+      "kind": "text",
+      "note": "three short cream lines of address and directions",
+      "grid": null,
+      "box": {
+        "x": 0.0742,
+        "y": 0.6199,
+        "w": 0.3076,
+        "h": 0.0198
+      },
+      "px": {
+        "x": 76,
+        "y": 2539,
+        "w": 315,
+        "h": 81
+      },
+      "aspect": 3.8889,
+      "palette": [
+        {
+          "hex": "#c52f1d",
+          "coverage": 0.6021
+        },
+        {
+          "hex": "#a23929",
+          "coverage": 0.15
+        },
+        {
+          "hex": "#f8c2ae",
+          "coverage": 0.1281
+        },
+        {
+          "hex": "#bd6251",
+          "coverage": 0.079
+        },
+        {
+          "hex": "#e69884",
+          "coverage": 0.0408
+        }
+      ],
+      "detail": {
+        "energy": 56.0536
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 3,
+          "glyphs": 76,
+          "capHeightPx": 15.9,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.5615,
+          "advTall": 0.5922,
+          "advX": 0.5615,
+          "gap": 0.0961,
+          "xRatio": 0.7377,
+          "stemW": 0.1604,
+          "contrast": 1.0402,
+          "serif": 0.5586,
+          "densTall": 0.5131,
+          "densX": 0.5847,
+          "weight": 0.5131
+        },
+        "widthClass": "condensed",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "info-block",
+      "kind": "chrome",
+      "note": "solid flat chili green block, edge to edge",
+      "grid": null,
+      "codeDrawn": true,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0.658,
+        "w": 1,
+        "h": 0.092
+      },
+      "px": {
+        "x": 0,
+        "y": 2695,
+        "w": 1024,
+        "h": 377
+      },
+      "aspect": 2.7162,
+      "palette": [
+        {
+          "hex": "#366848",
+          "coverage": 0.9291
+        },
+        {
+          "hex": "#edf3e0",
+          "coverage": 0.0431
+        },
+        {
+          "hex": "#b4d6bc",
+          "coverage": 0.0112
+        },
+        {
+          "hex": "#6b8c6e",
+          "coverage": 0.0096
+        },
+        {
+          "hex": "#4c6552",
+          "coverage": 0.007
+        }
+      ],
+      "detail": {
+        "energy": 15.5704
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "info-title",
+      "kind": "text",
+      "note": "condensed heading Siapa, Di Mana, Kapan in cream with a red brush underline",
+      "grid": null,
+      "box": {
+        "x": 0.2822,
+        "y": 0.6755,
+        "w": 0.4346,
+        "h": 0.0164
+      },
+      "px": {
+        "x": 289,
+        "y": 2767,
+        "w": 445,
+        "h": 67
+      },
+      "aspect": 6.6418,
+      "palette": [
+        {
+          "hex": "#386647",
+          "coverage": 0.5426
+        },
+        {
+          "hex": "#f1f1de",
+          "coverage": 0.3395
+        },
+        {
+          "hex": "#748f76",
+          "coverage": 0.0527
+        },
+        {
+          "hex": "#4d5c45",
+          "coverage": 0.0359
+        },
+        {
+          "hex": "#adbea5",
+          "coverage": 0.0293
+        }
+      ],
+      "detail": {
+        "energy": 57.4143
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 16,
+          "capHeightPx": 44.7,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.4926,
+          "advTall": 0.4926,
+          "advX": 0.4926,
+          "gap": 0.0672,
+          "xRatio": 0.8344,
+          "stemW": 0.1943,
+          "contrast": 1.1233,
+          "serif": 1.016,
+          "densTall": 0.8134,
+          "densX": 0.7726,
+          "weight": 0.8134
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "info-siapa",
+      "kind": "text",
+      "note": "condensed SIAPA over three small cream lines",
+      "grid": null,
+      "box": {
+        "x": 0.124,
+        "y": 0.7026,
+        "w": 0.1865,
+        "h": 0.0303
+      },
+      "px": {
+        "x": 127,
+        "y": 2878,
+        "w": 191,
+        "h": 124
+      },
+      "aspect": 1.5403,
+      "palette": [
+        {
+          "hex": "#346647",
+          "coverage": 0.7703
+        },
+        {
+          "hex": "#e3f4df",
+          "coverage": 0.0966
+        },
+        {
+          "hex": "#5c7962",
+          "coverage": 0.0581
+        },
+        {
+          "hex": "#b4d7bc",
+          "coverage": 0.0453
+        },
+        {
+          "hex": "#89ab93",
+          "coverage": 0.0298
+        }
+      ],
+      "detail": {
+        "energy": 33.3642
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 3,
+          "glyphs": 51,
+          "capHeightPx": 14.2,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.57,
+          "advTall": 0.57,
+          "advX": 0.57,
+          "gap": 0.1076,
+          "xRatio": 0.7298,
+          "stemW": 0.1474,
+          "contrast": 1.0093,
+          "serif": 0.4526,
+          "densTall": 0.4908,
+          "densX": 0.5688,
+          "weight": 0.4908
+        },
+        "widthClass": "condensed",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "info-dimana",
+      "kind": "text",
+      "note": "condensed DI MANA over three small cream lines",
+      "grid": null,
+      "box": {
+        "x": 0.3848,
+        "y": 0.7026,
+        "w": 0.2334,
+        "h": 0.0303
+      },
+      "px": {
+        "x": 394,
+        "y": 2878,
+        "w": 239,
+        "h": 124
+      },
+      "aspect": 1.9274,
+      "palette": [
+        {
+          "hex": "#346747",
+          "coverage": 0.7991
+        },
+        {
+          "hex": "#e1f1dc",
+          "coverage": 0.1097
+        },
+        {
+          "hex": "#74947a",
+          "coverage": 0.0469
+        },
+        {
+          "hex": "#a6c9ae",
+          "coverage": 0.0356
+        },
+        {
+          "hex": "#3e523f",
+          "coverage": 0.0087
+        }
+      ],
+      "detail": {
+        "energy": 34.4696
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 8,
+          "capHeightPx": 29.6,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.4058,
+          "advTall": 0.4058,
+          "advX": null,
+          "gap": 0.0676,
+          "xRatio": 0.4903,
+          "stemW": 0.1956,
+          "contrast": 1.1074,
+          "serif": 0.7246,
+          "densTall": 0.8323,
+          "densX": null,
+          "weight": 0.8323
+        },
+        "widthClass": "compressed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "info-kapan",
+      "kind": "text",
+      "note": "condensed KAPAN over two small cream lines with the hours 15.00 - 22.00",
+      "grid": null,
+      "box": {
+        "x": 0.6631,
+        "y": 0.7026,
+        "w": 0.2373,
+        "h": 0.0244
+      },
+      "px": {
+        "x": 679,
+        "y": 2878,
+        "w": 243,
+        "h": 100
+      },
+      "aspect": 2.43,
+      "palette": [
+        {
+          "hex": "#356748",
+          "coverage": 0.817
+        },
+        {
+          "hex": "#e3f3dd",
+          "coverage": 0.1033
+        },
+        {
+          "hex": "#658670",
+          "coverage": 0.028
+        },
+        {
+          "hex": "#8bad92",
+          "coverage": 0.0266
+        },
+        {
+          "hex": "#aed2b8",
+          "coverage": 0.0251
+        }
+      ],
+      "detail": {
+        "energy": 30.8929
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 38,
+          "capHeightPx": 14.2,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.5552,
+          "advTall": 0.5796,
+          "advX": 0.5272,
+          "gap": 0.1735,
+          "xRatio": 0.74,
+          "stemW": 0.1437,
+          "contrast": 1.0113,
+          "serif": 0.4797,
+          "densTall": 0.489,
+          "densX": 0.5661,
+          "weight": 0.489
+        },
+        "widthClass": "condensed",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "info-rule-1",
+      "kind": "chrome",
+      "note": "thin vertical cream divider between columns",
+      "grid": null,
+      "codeDrawn": true,
+      "box": {
+        "x": 0.3555,
+        "y": 0.7034,
+        "w": 0.0059,
+        "h": 0.0303
+      },
+      "px": {
+        "x": 364,
+        "y": 2881,
+        "w": 6,
+        "h": 124
+      },
+      "aspect": 0.0484,
+      "palette": [
+        {
+          "hex": "#376848",
+          "coverage": 0.5357
+        },
+        {
+          "hex": "#589878",
+          "coverage": 0.4643
+        }
+      ],
+      "detail": {
+        "energy": 0.6971
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": true
+      }
+    },
+    {
+      "id": "info-rule-2",
+      "kind": "chrome",
+      "note": "thin vertical cream divider between columns",
+      "grid": null,
+      "codeDrawn": true,
+      "box": {
+        "x": 0.6377,
+        "y": 0.7034,
+        "w": 0.0059,
+        "h": 0.0303
+      },
+      "px": {
+        "x": 653,
+        "y": 2881,
+        "w": 6,
+        "h": 124
+      },
+      "aspect": 0.0484,
+      "palette": [
+        {
+          "hex": "#2f6949",
+          "coverage": 0.5476
+        },
+        {
+          "hex": "#679878",
+          "coverage": 0.4524
+        }
+      ],
+      "detail": {
+        "energy": 0.7643
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": true
+      }
+    },
+    {
+      "id": "voices-title",
+      "kind": "text",
+      "note": "condensed heavy KATA TETANGGA in dark brown with a red brush underline",
+      "grid": null,
+      "box": {
+        "x": 0.3555,
+        "y": 0.7764,
+        "w": 0.2891,
+        "h": 0.0156
+      },
+      "px": {
+        "x": 364,
+        "y": 3180,
+        "w": 296,
+        "h": 64
+      },
+      "aspect": 4.625,
+      "palette": [
+        {
+          "hex": "#f8efdd",
+          "coverage": 0.6277
+        },
+        {
+          "hex": "#29170d",
+          "coverage": 0.286
+        },
+        {
+          "hex": "#af3827",
+          "coverage": 0.0482
+        },
+        {
+          "hex": "#a45040",
+          "coverage": 0.0196
+        },
+        {
+          "hex": "#8f7f75",
+          "coverage": 0.0186
+        }
+      ],
+      "detail": {
+        "energy": 55.2365
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 13,
+          "capHeightPx": 31.6,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.6006,
+          "advTall": 0.6006,
+          "advX": null,
+          "gap": 0.1581,
+          "xRatio": null,
+          "stemW": 0.2661,
+          "contrast": 1.189,
+          "serif": 0.6852,
+          "densTall": 0.7546,
+          "densX": null,
+          "weight": 0.7546
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "voice-1",
+      "kind": "text",
+      "note": "name Bu Sri in condensed bold over a two-line quote",
+      "grid": null,
+      "box": {
+        "x": 0.124,
+        "y": 0.8054,
+        "w": 0.3105,
+        "h": 0.0232
+      },
+      "px": {
+        "x": 127,
+        "y": 3299,
+        "w": 318,
+        "h": 95
+      },
+      "aspect": 3.3474,
+      "palette": [
+        {
+          "hex": "#f7f0dc",
+          "coverage": 0.7937
+        },
+        {
+          "hex": "#23180d",
+          "coverage": 0.1017
+        },
+        {
+          "hex": "#807667",
+          "coverage": 0.0401
+        },
+        {
+          "hex": "#b8b0a2",
+          "coverage": 0.0395
+        },
+        {
+          "hex": "#4a4132",
+          "coverage": 0.025
+        }
+      ],
+      "detail": {
+        "energy": 68.2775
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 3,
+          "glyphs": 69,
+          "capHeightPx": 18.2,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5267,
+          "advTall": 0.3158,
+          "advX": 0.527,
+          "gap": 0.1239,
+          "xRatio": 0.7319,
+          "stemW": 0.1471,
+          "contrast": 1.0495,
+          "serif": 0.7079,
+          "densTall": 0.712,
+          "densX": 0.582,
+          "weight": 0.712
+        },
+        "widthClass": "condensed",
+        "weightClass": "black",
+        "chosen": {
+          "family": "Akshar",
+          "weight": 400,
+          "fontSizePx": 25,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 15,
+            "capHeightPx": 18.1,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.3874,
+            "advTall": 0.332,
+            "advX": 0.5257,
+            "gap": 0.1383,
+            "xRatio": 0.7138,
+            "stemW": 0.1443,
+            "contrast": 1.0594,
+            "serif": 0.8901,
+            "densTall": 0.6851,
+            "densX": 0.5744,
+            "weight": 0.6851
+          },
+          "stamp": "8fcbc0d654b5"
+        }
+      }
+    },
+    {
+      "id": "voice-2",
+      "kind": "text",
+      "note": "name Mas Andre in condensed bold over a two-line quote",
+      "grid": null,
+      "box": {
+        "x": 0.5371,
+        "y": 0.8054,
+        "w": 0.3203,
+        "h": 0.0232
+      },
+      "px": {
+        "x": 550,
+        "y": 3299,
+        "w": 328,
+        "h": 95
+      },
+      "aspect": 3.4526,
+      "palette": [
+        {
+          "hex": "#f8f1dd",
+          "coverage": 0.791
+        },
+        {
+          "hex": "#22170c",
+          "coverage": 0.1102
+        },
+        {
+          "hex": "#8b8274",
+          "coverage": 0.039
+        },
+        {
+          "hex": "#c5beaf",
+          "coverage": 0.0322
+        },
+        {
+          "hex": "#4e4637",
+          "coverage": 0.0276
+        }
+      ],
+      "detail": {
+        "energy": 69.5234
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 34,
+          "capHeightPx": 19.2,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5256,
+          "advTall": 0.5256,
+          "advX": 0.5093,
+          "gap": 0.0912,
+          "xRatio": 0.7752,
+          "stemW": 0.1854,
+          "contrast": 1.1736,
+          "serif": 0.9513,
+          "densTall": 0.6885,
+          "densX": 0.5761,
+          "weight": 0.6885
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "voice-3",
+      "kind": "text",
+      "note": "name Pak RT Bambang in condensed bold over a two-line quote",
+      "grid": null,
+      "box": {
+        "x": 0.124,
+        "y": 0.8481,
+        "w": 0.2891,
+        "h": 0.0232
+      },
+      "px": {
+        "x": 127,
+        "y": 3474,
+        "w": 296,
+        "h": 95
+      },
+      "aspect": 3.1158,
+      "palette": [
+        {
+          "hex": "#f8f1dd",
+          "coverage": 0.7906
+        },
+        {
+          "hex": "#21160b",
+          "coverage": 0.0973
+        },
+        {
+          "hex": "#786e5f",
+          "coverage": 0.0562
+        },
+        {
+          "hex": "#d7cfbf",
+          "coverage": 0.0307
+        },
+        {
+          "hex": "#b2ab9c",
+          "coverage": 0.0252
+        }
+      ],
+      "detail": {
+        "energy": 65.0651
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 3,
+          "glyphs": 60,
+          "capHeightPx": 18.2,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5244,
+          "advTall": 0.4923,
+          "advX": 0.5253,
+          "gap": 0.1234,
+          "xRatio": 0.7309,
+          "stemW": 0.1487,
+          "contrast": 1.0651,
+          "serif": 0.6855,
+          "densTall": 0.5885,
+          "densX": 0.5953,
+          "weight": 0.5885
+        },
+        "widthClass": "condensed",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "voice-4",
+      "kind": "text",
+      "note": "name Mbak Nia in condensed bold over a two-line quote",
+      "grid": null,
+      "box": {
+        "x": 0.5371,
+        "y": 0.8481,
+        "w": 0.2891,
+        "h": 0.0232
+      },
+      "px": {
+        "x": 550,
+        "y": 3474,
+        "w": 296,
+        "h": 95
+      },
+      "aspect": 3.1158,
+      "palette": [
+        {
+          "hex": "#f8f1db",
+          "coverage": 0.8022
+        },
+        {
+          "hex": "#23170c",
+          "coverage": 0.0979
+        },
+        {
+          "hex": "#796f60",
+          "coverage": 0.0523
+        },
+        {
+          "hex": "#c6baab",
+          "coverage": 0.026
+        },
+        {
+          "hex": "#483f31",
+          "coverage": 0.0215
+        }
+      ],
+      "detail": {
+        "energy": 59.8805
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 43,
+          "capHeightPx": 19.3,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5265,
+          "advTall": 0.4915,
+          "advX": 0.5265,
+          "gap": 0.0929,
+          "xRatio": 0.7747,
+          "stemW": 0.1748,
+          "contrast": 1.2214,
+          "serif": 0.6843,
+          "densTall": 0.7451,
+          "densX": 0.5854,
+          "weight": 0.7451
+        },
+        "widthClass": "condensed",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "end-block",
+      "kind": "chrome",
+      "note": "solid dark brown closing block, edge to edge",
+      "grid": null,
+      "codeDrawn": true,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0.8987,
+        "w": 1,
+        "h": 0.1013
+      },
+      "px": {
+        "x": 0,
+        "y": 3681,
+        "w": 1024,
+        "h": 415
+      },
+      "aspect": 2.4675,
+      "palette": [
+        {
+          "hex": "#331817",
+          "coverage": 0.8978
+        },
+        {
+          "hex": "#f4e8d7",
+          "coverage": 0.0877
+        },
+        {
+          "hex": "#674747",
+          "coverage": 0.0059
+        },
+        {
+          "hex": "#584535",
+          "coverage": 0.0056
+        },
+        {
+          "hex": "#887868",
+          "coverage": 0.003
+        }
+      ],
+      "detail": {
+        "energy": 18.9225
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "end-title",
+      "kind": "text",
+      "note": "huge condensed HABIS! in cream",
+      "grid": null,
+      "box": {
+        "x": 0.3184,
+        "y": 0.9199,
+        "w": 0.3652,
+        "h": 0.0303
+      },
+      "px": {
+        "x": 326,
+        "y": 3768,
+        "w": 374,
+        "h": 124
+      },
+      "aspect": 3.0161,
+      "palette": [
+        {
+          "hex": "#f4e8d7",
+          "coverage": 0.663
+        },
+        {
+          "hex": "#2a1710",
+          "coverage": 0.2868
+        },
+        {
+          "hex": "#79695b",
+          "coverage": 0.0235
+        },
+        {
+          "hex": "#c0b5a4",
+          "coverage": 0.0145
+        },
+        {
+          "hex": "#4e3f30",
+          "coverage": 0.0122
+        }
+      ],
+      "detail": {
+        "energy": 39.4422
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 6,
+          "capHeightPx": 122.2,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.1636,
+          "advTall": 0.1636,
+          "advX": null,
+          "gap": 0.2127,
+          "xRatio": 0.7831,
+          "stemW": 0.102,
+          "contrast": 0.6819,
+          "serif": 0.9532,
+          "densTall": 0.6237,
+          "densX": null,
+          "weight": 0.6237
+        },
+        "widthClass": "compressed",
+        "weightClass": "bold",
+        "chosen": {
+          "family": "Big Shoulders Stencil",
+          "weight": 400,
+          "fontSizePx": 154,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 6,
+            "capHeightPx": 121.6,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.2343,
+            "advTall": 0.2343,
+            "advX": null,
+            "gap": 0.2549,
+            "xRatio": 0.5427,
+            "stemW": 0.1052,
+            "contrast": 1.0104,
+            "serif": 1.0112,
+            "densTall": 0.5223,
+            "densX": null,
+            "weight": 0.5223
+          },
+          "stamp": "36a6a86ae9f2"
+        }
+      }
+    },
+    {
+      "id": "end-sub",
+      "kind": "text",
+      "note": "line Sampai besok sore, jam 15.00 in cream sans",
+      "grid": null,
+      "box": {
+        "x": 0.3135,
+        "y": 0.9548,
+        "w": 0.373,
+        "h": 0.0093
+      },
+      "px": {
+        "x": 321,
+        "y": 3911,
+        "w": 382,
+        "h": 38
+      },
+      "aspect": 10.0526,
+      "palette": [
+        {
+          "hex": "#2c1810",
+          "coverage": 0.7768
+        },
+        {
+          "hex": "#f4e6db",
+          "coverage": 0.1249
+        },
+        {
+          "hex": "#c5afa9",
+          "coverage": 0.0352
+        },
+        {
+          "hex": "#958276",
+          "coverage": 0.0321
+        },
+        {
+          "hex": "#524233",
+          "coverage": 0.0309
+        }
+      ],
+      "detail": {
+        "energy": 92.9929
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 22,
+          "capHeightPx": 23.3,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.5792,
+          "advTall": 0.5899,
+          "advX": 0.5684,
+          "gap": 0.1287,
+          "xRatio": 0.7011,
+          "stemW": 0.1338,
+          "contrast": 1.0529,
+          "serif": 0.9651,
+          "densTall": 0.4627,
+          "densX": 0.5258,
+          "weight": 0.4627
+        },
+        "widthClass": "condensed",
+        "weightClass": "regular"
+      }
+    },
+    {
+      "id": "end-rule",
+      "kind": "chrome",
+      "note": "thin cream hairline above the footer",
+      "grid": null,
+      "codeDrawn": true,
+      "box": {
+        "x": 0.0498,
+        "y": 0.9785,
+        "w": 0.9004,
+        "h": 0.0015
+      },
+      "px": {
+        "x": 51,
+        "y": 4008,
+        "w": 922,
+        "h": 6
+      },
+      "aspect": 153.6667,
+      "palette": [
+        {
+          "hex": "#311812",
+          "coverage": 0.5
+        },
+        {
+          "hex": "#664845",
+          "coverage": 0.5
+        }
+      ],
+      "detail": {
+        "energy": 15.6889
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": true
+      }
+    },
+    {
+      "id": "end-footer",
+      "kind": "text",
+      "note": "two small centred cream lines of footer text",
+      "grid": null,
+      "box": {
+        "x": 0.2295,
+        "y": 0.9829,
+        "w": 0.54,
+        "h": 0.0125
+      },
+      "px": {
+        "x": 235,
+        "y": 4026,
+        "w": 553,
+        "h": 51
+      },
+      "aspect": 10.8431,
+      "palette": [
+        {
+          "hex": "#321814",
+          "coverage": 0.8513
+        },
+        {
+          "hex": "#604b40",
+          "coverage": 0.0685
+        },
+        {
+          "hex": "#e4cfc4",
+          "coverage": 0.0376
+        },
+        {
+          "hex": "#a69386",
+          "coverage": 0.0306
+        },
+        {
+          "hex": "#957575",
+          "coverage": 0.0121
+        }
+      ],
+      "detail": {
+        "energy": 43.1187
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 92,
+          "capHeightPx": 12.3,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.5691,
+          "advTall": 0.5772,
+          "advX": 0.561,
+          "gap": 0.0825,
+          "xRatio": 0.7504,
+          "stemW": 0.1682,
+          "contrast": 1.0454,
+          "serif": 0.439,
+          "densTall": 0.5214,
+          "densX": 0.5934,
+          "weight": 0.5214
+        },
+        "widthClass": "condensed",
+        "weightClass": "medium"
+      }
+    }
+  ],
+  "compSha256": "de4695234f1df1898f3fb84ac217d395b26f93bc71bbfd2db7ebad62d0f9b4d8",
+  "regionsSource": {
+    "path": ".impeccable/build/regions.json",
+    "sha256": "a51db956e5aebf5d38f1db73bdc7793139130f512fcd4d6a440d52b0d25a0872"
+  }
+}

@@ -1,0 +1,395 @@
+/* Proto B · "Tilting wok · clean golden pour" (explore/proto-pour/). Desktop pass 1: 1440×900, clean from 1200 to 1920.
+   Colour, type and shape are DESIGN.md v3 (Latte). The rombong (2 → 3) is ported from ../wok.css.
+   Motion that runs on scroll is driven by pour.js (one rAF loop that sleeps when nothing moves). */
+:root{
+  --latte:#F4E8DA;--latte-2:#EAD5BF;--lampu:rgba(255,206,140,.55);--susu:#FFF9F1;--kertas:#F7EFE6;--mocha:#93675A;
+  --kopi:#3B2A20;--kopi-2:#5C4A3E;--bata:#B4432A;--mentega:#F3D98B;--persik:#E0866A;--wa:#25D366;
+  --gold-1:#F6C453;--gold-2:#E59A28;--kraft:#D8B98E;--kraft-2:#C9A874;
+  --t-body:clamp(16px,1.1vw,18px);
+  --r-pill:999px;--r-card:22px;
+  --shadow-ui:0 8px 22px rgba(59,42,32,.18);--shadow-card:0 14px 30px rgba(59,42,32,.16);
+  --ease-out:cubic-bezier(.16,1,.3,1);--ease-panel:cubic-bezier(.7,0,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--latte);color:var(--kopi);font-family:"DM Sans",sans-serif}
+body{overflow-x:clip}
+@media (prefers-reduced-motion:no-preference){ html{scroll-behavior:smooth} }
+button{font:inherit;color:inherit}
+img{-webkit-user-drag:none;user-select:none}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:var(--r-pill);font:700 17px "DM Sans";white-space:nowrap;text-decoration:none;border:0;cursor:pointer;
+  transition:transform .25s var(--ease-out),box-shadow .25s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.pri{background:var(--bata);color:var(--susu);box-shadow:0 10px 24px rgba(180,67,42,.28)}
+.kicker{font:700 13px "DM Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--bata)}
+.kicker.light{color:var(--mentega)}
+:focus-visible{outline:3px solid var(--bata);outline-offset:3px}
+
+/* ---------- fixed chrome ---------- */
+.appbar{position:fixed;left:clamp(16px,2.2vw,32px);right:clamp(16px,2.2vw,32px);top:clamp(14px,1.6vw,24px);z-index:5002;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.appbar>*{pointer-events:auto}
+.badge{display:flex;align-items:center;white-space:nowrap;height:clamp(56px,4.6vw,66px);padding:0 22px;border-radius:20px;background:var(--susu);color:var(--kopi);text-decoration:none;
+  font:800 clamp(22px,2vw,28px)/1 "Bricolage Grotesque";letter-spacing:-.03em;transform:rotate(-3deg);border:3px solid var(--kopi);transition:transform .25s;box-shadow:var(--shadow-ui)}
+.badge:hover{transform:rotate(0) scale(1.04)} .badge b{color:var(--bata)}
+.appbar .right{display:flex;align-items:center;gap:10px}
+.pill{display:flex;gap:8px;align-items:center;padding:9px 16px 9px 14px;border-radius:var(--r-pill);background:rgba(255,249,241,.86);border:1px solid rgba(59,42,32,.14);font:700 14px "DM Sans";color:var(--kopi);white-space:nowrap;backdrop-filter:blur(6px)}
+.pill i,.status i,.fresh i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--wa)}
+.pill.closed i,.status.closed i,.fresh.closed i{background:#b9a58a}
+.ctrl{display:flex;align-items:center;gap:6px;padding:6px;border-radius:var(--r-pill);background:var(--susu);border:3px solid var(--kopi);box-shadow:var(--shadow-ui)}
+
+/* the kraft paper bag pill: always shows the count and total; the green button sends the order */
+.bagpill{--cs:clamp(44px,3.6vw,52px);display:flex;align-items:center;height:var(--cs);border-radius:var(--r-pill);
+  background:linear-gradient(180deg,#E6CDA6,var(--kraft) 60%,#CFAE80);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(59,42,32,.12)}
+.bag-main{display:flex;align-items:center;height:100%;padding:0 14px 0 0;border:0;background:none;cursor:pointer;border-radius:var(--r-pill)}
+.bagpill .ico{position:relative;width:var(--cs);height:var(--cs);flex:none;display:grid;place-items:center}
+.bagpill .ico svg{width:70%;height:70%}
+.bagpill .n{position:absolute;right:-4px;top:-6px;min-width:24px;height:24px;border-radius:12px;background:var(--bata);color:var(--susu);font:700 13px/24px "DM Sans";text-align:center;padding:0 6px;box-shadow:0 0 0 2px var(--susu)}
+.bagpill.empty .n{display:none}
+.bagpill .sum{padding-left:10px;font:700 14px/1.15 "DM Sans";white-space:nowrap;text-align:left;color:var(--kopi)}
+.bagpill .sum small{display:block;font:500 12px/1.2 "DM Sans";color:#6b5244}
+.bag-wa{display:grid;place-items:center;width:calc(var(--cs) - 8px);height:calc(var(--cs) - 8px);margin-right:4px;border-radius:50%;background:var(--wa);color:#06361a;
+  box-shadow:0 4px 12px rgba(37,211,102,.35);transition:transform .2s}
+.bag-wa:hover{transform:scale(1.08)}
+.bag-wa svg{width:56%;height:56%}
+.bagpill.empty .bag-wa{display:none}
+.bagpill.bump .ico{animation:bump .45s}
+@keyframes bump{30%{transform:scale(1.25) rotate(-8deg)}60%{transform:scale(.92)}}
+
+.menubtn{display:flex;align-items:center;gap:10px;height:clamp(44px,3.6vw,52px);padding:0 20px 0 16px;border-radius:var(--r-pill);border:0;background:var(--bata);color:var(--susu);font:700 15px "DM Sans";text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.burger{position:relative;width:18px;height:12px}
+.burger i{position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:currentColor;transition:transform .3s,top .3s,opacity .2s}
+.burger i:nth-child(1){top:0}.burger i:nth-child(2){top:5px}.burger i:nth-child(3){top:10px}
+body.menu-open .burger i:nth-child(1){top:5px;transform:rotate(45deg)} body.menu-open .burger i:nth-child(2){opacity:0} body.menu-open .burger i:nth-child(3){top:5px;transform:rotate(-45deg)}
+#menuPanel{position:fixed;right:clamp(6px,1vw,14px);top:clamp(6px,1vw,14px);bottom:clamp(6px,1vw,14px);width:min(620px,calc(100vw - 12px));z-index:5001;background:var(--bata);color:var(--susu);border-radius:36px;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:30px;overflow:auto;
+  padding:calc(clamp(56px,4.6vw,66px) + clamp(40px,5vw,70px)) clamp(24px,5vw,72px) clamp(32px,4vw,56px);transform:translateX(calc(100% + 30px));transition:transform .6s var(--ease-panel);box-shadow:0 30px 60px rgba(59,42,32,.3)}
+body.menu-open #menuPanel{transform:none}
+#menuPanel nav a{display:block;font:800 clamp(38px,4.6vw,72px)/.98 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:-.03em;color:var(--susu);text-decoration:none}
+#menuPanel nav a:hover{color:var(--kopi)}
+#menuPanel nav a,#menuPanel .side{transform:translateX(60px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s,color .2s}
+body.menu-open #menuPanel nav a,body.menu-open #menuPanel .side{transform:none;opacity:1}
+body.menu-open #menuPanel nav a:nth-child(1){transition-delay:.18s} body.menu-open #menuPanel nav a:nth-child(2){transition-delay:.24s}
+body.menu-open #menuPanel nav a:nth-child(3){transition-delay:.30s} body.menu-open #menuPanel nav a:nth-child(4){transition-delay:.36s}
+body.menu-open #menuPanel nav a:nth-child(5){transition-delay:.42s} body.menu-open #menuPanel .side{transition-delay:.5s}
+#menuPanel .side{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+#menuPanel .side a{color:var(--susu);font-weight:700;text-decoration:none}
+#menuPanel .pill{background:rgba(255,249,241,.92)}
+@media (max-width:1100px){ .appbar .pill{display:none} }
+
+/* ---------- 1 · hero: wajan siap tuang ---------- */
+#story{position:relative}
+.bridge{position:relative}
+.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(34% 40% at 76% 80%,rgba(246,196,83,.44),rgba(246,196,83,0) 72%),
+    radial-gradient(70% 55% at 72% 100%,var(--lampu),rgba(255,206,140,0) 70%),
+    linear-gradient(180deg,var(--latte),var(--latte-2))}
+.copy{position:absolute;left:clamp(40px,6.6vw,120px);top:50%;transform:translateY(-52%);z-index:3;max-width:min(60vw,980px)}
+.fresh{display:inline-flex;align-items:center;gap:10px;padding:10px 18px 10px 14px;border-radius:var(--r-pill);background:var(--susu);
+  box-shadow:var(--shadow-ui);font:700 15px/1.2 "DM Sans";color:var(--kopi);white-space:nowrap}
+.fresh i{box-shadow:0 0 0 0 rgba(37,211,102,.55);animation:ping 2.2s ease-out infinite}
+.fresh.closed i{animation:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}70%,100%{box-shadow:0 0 0 10px rgba(37,211,102,0)}}
+.h{margin-top:clamp(18px,2.4svh,28px);font:800 min(5.7vw,9.8svh)/.88 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:-.035em;color:var(--kopi);white-space:nowrap}
+.h .line{display:block;overflow:clip;padding:.08em 0;margin:-.08em 0}
+.h .ln{display:block;transform:translateY(115%);transition:transform 1.1s var(--ease-out)}
+.h .line:nth-child(2) .ln{transition-delay:.1s} .h .line:nth-child(3) .ln{transition-delay:.2s}
+.h.in .ln{transform:none}
+.h b{color:var(--bata)}
+.sub{margin-top:clamp(18px,2.6svh,28px);max-width:36ch;font:400 var(--t-body)/1.5 "DM Sans";color:var(--kopi-2)}
+.ctas{display:flex;gap:12px;margin-top:clamp(20px,3svh,32px)}
+.btn.sec{background:var(--susu);color:var(--kopi);box-shadow:inset 0 0 0 2px var(--kopi),0 8px 18px rgba(59,42,32,.12)}
+.btn.sec .drop{width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:linear-gradient(160deg,#FFE7A6,var(--gold-1) 45%,var(--gold-2));box-shadow:inset -2px -2px 0 rgba(229,154,40,.5)}
+.btn.sec:hover .drop{animation:drip .9s ease-in-out infinite}
+@keyframes drip{50%{transform:translateY(3px) scaleY(1.12)}}
+.copy>*{transition:opacity .6s}
+.hero .copy>*:not(.h){opacity:0;transform:translateY(14px);transition:opacity .8s .35s,transform .9s .35s var(--ease-out)}
+.hero.ready .copy>*:not(.h){opacity:1;transform:none}
+.hero .copy>.sub{transition-delay:.45s}.hero .copy>.ctas{transition-delay:.55s}
+.cue{position:absolute;left:clamp(40px,6.6vw,120px);bottom:clamp(22px,4svh,40px);z-index:3;display:flex;align-items:center;gap:10px;font:700 12px "DM Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--kopi-2)}
+.cue i{position:relative;width:22px;height:34px;border:2px solid var(--kopi-2);border-radius:12px}
+.cue i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--gold-2);animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{60%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+
+/* ---------- the pour layer (fixed; placed by pour.js) ---------- */
+#pourLayer{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;contain:strict}
+#pourLayer>*{position:absolute;left:0;top:0}
+.wok{transform-origin:14% 52%;will-change:transform}
+.wok .w-img{position:absolute;inset:0;width:100%;height:100%;display:block;
+  /* the photo's flames: faded out, so the wok stands on warm light, not fire */
+  -webkit-mask-image:linear-gradient(#000 70%,rgba(0,0,0,.55) 82%,transparent 95%);mask-image:linear-gradient(#000 70%,rgba(0,0,0,.55) 82%,transparent 95%);
+  filter:saturate(1.08) brightness(1.05) drop-shadow(0 26px 30px rgba(59,42,32,.22))}
+/* on the stove: ../img/wok-empty.webp (flames gently masked) over the same photo without flames; lifted off to pour,
+   the flame layer fades out, so the iron underneath never goes see-through */
+.wok .w-fire{opacity:1}
+/* the oil surface (an ellipse, measured on the photo): its hue pulled to clean gold, then lifted with sunlight */
+.wok .w-tint{position:absolute;left:16%;top:22%;width:69%;height:57%;border-radius:50%;opacity:.5;
+  background:radial-gradient(closest-side,#F4B942 62%,rgba(244,185,66,0));mix-blend-mode:color}
+.wok .w-glow{position:absolute;left:15.5%;top:21%;width:71%;height:59%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,222,140,.7),rgba(246,196,83,.38) 55%,rgba(246,196,83,0));mix-blend-mode:screen;animation:oilGlow 3.2s ease-in-out infinite}
+.wok .w-glint{position:absolute;left:30%;top:34%;width:30%;height:16%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,250,230,.55),rgba(255,250,230,0));mix-blend-mode:screen;animation:glint 4.6s ease-in-out infinite}
+@keyframes oilGlow{50%{opacity:.78}}
+@keyframes glint{50%{transform:translateX(22%) scaleX(.8);opacity:.6}}
+#steam{will-change:transform}
+#stream{will-change:transform}
+/* the no-WebGL fallback: same arched top feather as the shader (a dome of alpha over the top ~64px, then solid) */
+.stream-css{display:none;overflow:hidden;
+  -webkit-mask-image:radial-gradient(ellipse 100% 100% at 50% 100%,#000 68%,transparent 100%),linear-gradient(#000,#000);
+          mask-image:radial-gradient(ellipse 100% 100% at 50% 100%,#000 68%,transparent 100%),linear-gradient(#000,#000);
+  -webkit-mask-size:100% 64px,100% 100%;mask-size:100% 64px,100% 100%;
+  -webkit-mask-position:0 0,0 63px;mask-position:0 0,0 63px;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.stream-css img{position:absolute;left:0;top:0;display:block}
+/* the meniscus where the oil rolls over the iron lip: warm gold core, an amber skirt, a cream highlight on the crest */
+.lip{width:116px;height:56px;margin:-28px 0 0 -58px;border-radius:50%;opacity:0;
+  background:
+    radial-gradient(closest-side at 50% 42%,rgba(255,244,196,.95),rgba(255,226,140,.55) 38%,rgba(255,226,140,0) 72%),
+    radial-gradient(closest-side,rgba(255,214,112,.95),rgba(246,184,64,.62) 46%,rgba(229,154,40,.3) 70%,rgba(246,196,83,0));mix-blend-mode:screen}
+.splash{opacity:0;will-change:transform,opacity}
+.splash img{display:block;width:100%;height:auto;transform-origin:50% 78%;animation:splashFlick .42s ease-in-out infinite alternate}
+.splash .pf{position:absolute;left:calc(50% + var(--x));bottom:18%;width:34%;aspect-ratio:1;margin-left:-17%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,.35) 45%,rgba(255,255,255,0));animation:puffUp 1.7s var(--d) ease-out infinite}
+.splash .sp{position:absolute;left:var(--x);top:var(--y);width:7px;height:7px;border-radius:50%;background:#FFF6D8;
+  box-shadow:0 0 8px 2px rgba(255,214,120,.9);animation:twinkle .9s var(--d) ease-in-out infinite}
+#pourLayer.paused *{animation-play-state:paused!important}
+@keyframes splashFlick{from{transform:scale(.96,.92)}to{transform:scale(1.04,1.06)}}
+@keyframes puffUp{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:.75}100%{transform:translateY(-170%) scale(1.5);opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.3);opacity:0}50%{transform:scale(1);opacity:1}}
+.trust{display:flex;align-items:center;gap:10px;padding:11px 18px 11px 14px;border-radius:var(--r-pill);background:var(--susu);color:var(--kopi);
+  font:700 15px "DM Sans";white-space:nowrap;box-shadow:0 10px 26px rgba(59,42,32,.18),inset 0 0 0 1.5px rgba(229,154,40,.55);opacity:0;will-change:transform,opacity}
+.trust span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(160deg,#FFE7A6,var(--gold-1) 50%,var(--gold-2));color:var(--kopi);font-size:13px}
+
+/* ---------- 2 · the piles, held on screen; then 2 → 3, the rombong (ported from ../wok.css) ---------- */
+.pin2{position:relative;z-index:2}
+.stage2{position:sticky;top:0;height:100svh;min-height:640px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(70% 55% at 50% 100%,var(--lampu),rgba(255,206,140,0) 70%),linear-gradient(180deg,var(--latte),var(--latte-2));
+  box-shadow:0 -18px 40px rgba(59,42,32,.12)}
+.anchor{position:absolute;left:0;width:1px;height:1px;pointer-events:none}
+.scene{position:absolute;inset:0;transform-origin:0 0}
+.view{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
+#cartBack{position:absolute;left:0;top:0;background:var(--latte-2)}
+.view.zooming .pilih{overflow:visible}
+.view.zooming #track,.view.zooming .replay{pointer-events:none}
+.scene.still .cart-art,.scene.still #cartBack{visibility:hidden}
+.cart-art{position:absolute;inset:0;pointer-events:none}
+.cart{position:absolute;left:0;top:0;width:600px;height:916px;transform-origin:0 0}
+.cart>*{position:absolute;box-sizing:border-box;display:block}
+.c-ground{position:absolute;left:-200vw;right:-200vw;height:200vh;background:linear-gradient(#DDC4A9,#D3B697 35%,#CBAA89)}
+.c-shade{left:-10px;top:888px;width:620px;height:40px;background:radial-gradient(closest-side,rgba(74,48,30,.38),rgba(74,48,30,0))}
+.c-img{left:-62.28px;top:0;width:750.93px;height:850.19px}
+.c-glass{left:61.44px;top:216.26px;width:477.12px;height:357.72px;opacity:calc(var(--glare,0)*.55)}
+.c-sign{left:82.53px;top:53.23px;width:433.97px;height:54.67px;display:flex;align-items:center;justify-content:center;color:var(--kopi);mix-blend-mode:multiply;
+  font:800 38px/1 "Bricolage Grotesque";letter-spacing:-.03em;opacity:.92}
+.c-sign b{color:var(--bata)}
+.c-wheel{top:762px;width:152px;height:152px;transform:rotate(var(--spin,0deg))}
+.c-wheel.l{left:52px} .c-wheel.r{left:396px}
+.s3bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.s3mask{position:absolute;left:0;top:0;height:100%;will-change:transform}
+.s3inner{position:absolute;left:0;top:0;height:100%;overflow:hidden;background:var(--kertas);will-change:transform}
+.s3paper{position:absolute;inset:-6% -6% -6% -30%;background:radial-gradient(90% 80% at 60% 50%,rgba(247,239,230,.8),rgba(247,239,230,.92)),url(../img/newspaper.jpg) center/cover}
+.s3bg img{position:absolute;width:var(--s);transform:rotate(var(--r))}
+
+.pilih{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:var(--kertas)}
+.m-paper{position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 80% at 50% 45%,rgba(247,239,230,.78),rgba(247,239,230,.93)),url(../img/newspaper.jpg) center/cover}
+.m-paper::before{content:"";position:absolute;left:0;right:0;top:0;height:140px;background:linear-gradient(var(--kertas),rgba(247,239,230,0))}
+/* pour.js dims and lowers it while the oil runs through it, then lets it back up as the stream drains */
+.m-head{position:relative;z-index:3;padding:clamp(100px,13svh,150px) 20px 0;text-align:center;pointer-events:none;will-change:opacity,transform}
+.m-head h2{font:800 clamp(44px,5.8vw,88px)/.9 "Bricolage Grotesque";letter-spacing:-.03em;text-transform:uppercase;margin-top:10px}
+.m-head p{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;font-size:16px;color:var(--kopi-2)}
+.replay{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:var(--r-pill);border:1.5px solid rgba(59,42,32,.28);background:var(--susu);
+  color:var(--kopi);font:700 14px "DM Sans";cursor:pointer;pointer-events:auto;box-shadow:0 4px 12px rgba(59,42,32,.1);transition:transform .2s,background .2s,color .2s}
+.replay span{display:inline-block;color:var(--gold-2);font-size:17px;transition:transform .5s var(--ease-out)}
+.replay:hover{background:var(--kopi);color:var(--susu)}
+.replay:hover span{transform:rotate(-200deg);color:var(--gold-1)}
+/* the golden wave along the floor as the oil spreads out from the middle */
+.fry-glow{position:absolute;left:0;right:0;bottom:-12%;height:58%;z-index:1;pointer-events:none;opacity:0;transform-origin:50% 100%;
+  background:radial-gradient(50% 60% at 50% 100%,rgba(246,196,83,.55),rgba(246,196,83,.18) 55%,rgba(246,196,83,0))}
+#piles{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+#track{position:relative;height:100%;--u:1}
+/* A piece: the cooked photo, and (front pieces) the raw photo stacked exactly on top of it in the same box with the
+   same rotation, so the clip-path wipe never shifts a pixel. The wipe's clip is on the unrotated .rw, so its line is
+   level on screen across the whole pile. */
+.p{position:absolute;pointer-events:auto;cursor:pointer}
+.p>img,.p .rw,.p .rw img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.p .rw{pointer-events:none}
+.sz{position:absolute;top:0;height:54px;margin-top:-27px;z-index:2500;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(255,232,160,.95),rgba(246,196,83,.55) 45%,rgba(229,154,40,0) 75%)}
+.puffx{position:absolute;z-index:2550;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,.4) 45%,rgba(255,255,255,0))}
+.rsplash{position:absolute;z-index:2560;pointer-events:none;width:calc(340px*var(--u));margin-left:calc(-170px*var(--u))}
+/* the warung price cards: kraft card, masking tape, always visible */
+.tag{position:absolute;bottom:calc(18px*var(--u));z-index:2600;pointer-events:auto;transform:translateX(-50%) rotate(var(--r));display:flex;flex-direction:column;align-items:flex-start;gap:calc(6px*var(--u));
+  min-width:calc(150px*var(--u));padding:calc(14px*var(--u)) calc(16px*var(--u)) calc(11px*var(--u));border:1.5px solid rgba(59,42,32,.25);border-radius:5px;cursor:pointer;
+  background:linear-gradient(175deg,#FBF1E1,#F1DFC3 70%,#EBD4B2);color:var(--kopi);text-align:left;
+  box-shadow:0 10px 20px rgba(59,42,32,.18),inset 0 0 0 4px rgba(255,249,241,.35);transition:transform .3s var(--ease-out),box-shadow .3s}
+.tag::before{content:"";position:absolute;top:calc(-10px*var(--u));left:50%;width:calc(64px*var(--u));height:calc(20px*var(--u));transform:translateX(-50%) rotate(-4deg);
+  background:linear-gradient(90deg,rgba(243,217,139,.82),rgba(243,217,139,.68));clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,2% 96%,0 45%);box-shadow:0 1px 2px rgba(59,42,32,.12)}
+.tag b{font:800 calc(19px*var(--u))/1 "Bricolage Grotesque";letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap}
+.tag .row{display:flex;align-items:center;gap:calc(8px*var(--u))}
+.tag .pr{font:500 calc(16px*var(--u))/1 "DM Mono",monospace;color:var(--bata);white-space:nowrap}
+.tag em{font:700 calc(10px*var(--u))/1 "DM Sans";font-style:normal;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+  padding:calc(4px*var(--u)) calc(7px*var(--u));border-radius:var(--r-pill);background:var(--kopi);color:var(--mentega)}
+.tag:hover,.tag.hot{transform:translateX(-50%) translateY(-6px) rotate(0deg);box-shadow:0 16px 28px rgba(59,42,32,.24),inset 0 0 0 4px rgba(255,249,241,.35)}
+.tag:focus-visible{outline-offset:4px}
+
+/* ---------- ticker ---------- */
+.ticker{position:relative;z-index:10;background:var(--mentega);color:var(--kopi);overflow:hidden;white-space:nowrap;
+  font:800 clamp(18px,1.7vw,26px)/1 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:.01em;padding:.75em 0}
+.ticker .run{display:inline-flex;align-items:center;animation:tick 70s linear infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+.ticker span{display:inline-flex;align-items:center;gap:.8em;padding-right:.8em}
+.ticker img{height:.42em;transform:rotate(-25deg)}
+
+/* ---------- 3 · siapa · di mana · kapan (placed by bLayout) ---------- */
+.s3g{position:absolute;--gl:rgba(59,42,32,.16);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));color:var(--kopi)}
+.g-cell{position:relative;grid-column:span 2;padding:clamp(14px,1.5vw,22px);border-top:1px solid var(--gl)}
+.g-cell:nth-child(3),.g-cell:nth-child(4),.g-cell:nth-child(6),.g-cell:nth-child(7){border-left:1px solid var(--gl)}
+.g-head{grid-column:1/-1;border-top:0;padding-top:0;padding-bottom:clamp(18px,2.4vw,34px)}
+.g-h{margin:0;font:800 60px/.9 "Bricolage Grotesque";letter-spacing:-.035em;text-transform:uppercase;color:var(--kopi)}
+.g-h em{font-style:normal;color:var(--bata)}
+.g-n{display:block;font:500 12px/1 "DM Mono",monospace;letter-spacing:.16em;color:var(--bata);margin-bottom:12px}
+.g-cell h3{margin:0 0 8px;font:800 clamp(20px,1.8vw,26px)/1 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:-.01em}
+.g-cell p{margin:0;font-size:15px;line-height:1.5;color:var(--kopi-2)}
+.hours{list-style:none;padding:0;font-size:15px;margin:0}
+.hours li{display:flex;justify-content:space-between;padding:4px 0}
+.hours li span{white-space:nowrap;padding-left:10px;font-family:"DM Mono",monospace;font-size:14px}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:var(--r-pill);background:rgba(37,211,102,.14);font-weight:700;font-size:13px;color:var(--kopi)}
+.status.closed{background:rgba(23,17,12,.08)}
+.g-pill{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:var(--r-pill);background:var(--bata);color:var(--susu);font:700 13px "DM Sans";text-decoration:none}
+.g-stat b{display:block;font:800 clamp(28px,2.8vw,44px)/1 "Bricolage Grotesque";letter-spacing:-.03em}
+.g-stat small{display:block;margin-top:6px;font:600 11px/1.3 "DM Sans";letter-spacing:.1em;text-transform:uppercase;color:var(--kopi-2)}
+
+/* ---------- 4 · struk tetangga: warung order slips on a brass rail ---------- */
+.wrapx{max-width:1280px;margin:0 auto;padding:0 clamp(24px,5vw,64px)}
+.h2{font:800 clamp(44px,5.8vw,88px)/.9 "Bricolage Grotesque";letter-spacing:-.03em;text-transform:uppercase;margin-top:12px}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+.reviews{position:relative;color:var(--susu);padding:clamp(80px,9vw,128px) 0 clamp(70px,8vw,110px);overflow:hidden;isolation:isolate;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+    radial-gradient(80% 60% at 50% 0%,rgba(255,206,140,.16),rgba(255,206,140,0) 70%),
+    var(--mocha)}
+.rhead{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap}
+.rsub{max-width:40ch;font:400 var(--t-body)/1.5 "DM Sans";color:rgba(255,249,241,.9)}
+.rails{margin-top:clamp(40px,5vw,64px);display:flex;flex-direction:column;gap:clamp(40px,4.5vw,64px)}
+.rail-row{position:relative;padding-top:12px}
+/* the ticket rail: a slim wood bar with a brass lip, two screws */
+.rail{position:absolute;left:-14px;right:-14px;top:0;height:22px;z-index:3;border-radius:6px;
+  background:linear-gradient(180deg,#F2D79A 0,#D9AE5E 22%,#B98A3E 48%,#8E6A3A 52%,#6E4A32 58%,#5A3A28 100%);
+  box-shadow:0 8px 14px rgba(40,24,16,.35),inset 0 1px 0 rgba(255,244,214,.7)}
+.rail i{position:absolute;top:7px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF1C8,#B48A43 60%,#6C4A22)}
+.rail i:first-child{left:16px} .rail i:last-child{right:16px}
+.slips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,2.6vw,40px);padding:0 clamp(6px,1vw,16px)}
+.slip-w{filter:drop-shadow(0 16px 22px rgba(40,24,16,.28));transition:opacity .8s var(--d,0s),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0s),filter .4s}
+.slip-w.in{transform:rotate(var(--rot))}
+.slip-w.in:hover{transform:translateY(-8px) rotate(0deg);filter:drop-shadow(0 26px 30px rgba(40,24,16,.32))}
+.slip-w{transform-origin:50% 0}
+.slip{--z:9px;position:relative;display:flex;flex-direction:column;height:100%;padding:30px 24px calc(22px + var(--z));background:var(--susu);color:var(--kopi);
+  font:400 14px/1.45 "DM Mono",monospace;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% / calc(2*var(--z)) 100%;
+          mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% / calc(2*var(--z)) 100%;
+  background-image:linear-gradient(rgba(147,103,90,.05) 1px,transparent 1px);background-size:100% 24px}
+.slip .tape{position:absolute;top:-2px;left:50%;width:70px;height:20px;transform:translateX(-50%) rotate(2deg);background:rgba(243,217,139,.75);
+  clip-path:polygon(4% 0,96% 6%,100% 60%,95% 100%,3% 94%,0 40%)}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline;font:500 12px/1 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--kopi-2);
+  padding-bottom:10px;border-bottom:1.5px dashed rgba(59,42,32,.28)}
+.sl-top b{color:var(--bata)} .sl-top .brand{font:800 16px/1 "Bricolage Grotesque";letter-spacing:-.02em;text-transform:none;color:var(--kopi)}
+.sl-who{margin-top:14px;display:flex;flex-direction:column;gap:2px}
+.sl-who b{font:800 24px/1 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:-.01em}
+.sl-who span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--kopi-2)}
+.stamp{position:absolute;right:18px;top:52px;padding:6px 10px;border:2.5px solid var(--bata);border-radius:6px;color:var(--bata);transform:rotate(-9deg);
+  font:800 13px/1 "Bricolage Grotesque";letter-spacing:.06em;text-transform:uppercase;opacity:.86;mix-blend-mode:multiply;
+  box-shadow:inset 0 0 0 2px rgba(255,249,241,.8),inset 0 0 0 3.5px var(--bata)}
+.sl-items{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-direction:column;gap:6px}
+.sl-items li{display:flex;align-items:center;gap:10px}
+.sl-items img{width:40px;height:40px;object-fit:contain;margin:-4px 0;filter:drop-shadow(0 3px 3px rgba(59,42,32,.18))}
+.sl-items .q{flex:none;min-width:2.3em;font-weight:500;color:var(--bata)}
+.sl-items .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-items .nm::after{content:" ........................................";color:rgba(59,42,32,.3)}
+.sl-items .pr{flex:none}
+.sl-sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:1.5px solid var(--kopi)}
+.sl-sum span{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.sl-sum b{font:800 22px/1 "Bricolage Grotesque";letter-spacing:-.01em}
+.tear{position:relative;height:1px;margin:18px -24px 16px;border-top:2px dashed rgba(59,42,32,.3)}
+.tear::before,.tear::after{content:"";position:absolute;top:-8px;width:14px;height:14px;border-radius:50%;background:var(--mocha)}
+.tear::before{left:-7px} .tear::after{right:-7px}
+.slip blockquote{flex:1;font:italic 400 15px/1.5 "DM Sans";color:var(--kopi-2)}
+.same{align-self:flex-start;margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:0;border-radius:var(--r-pill);background:var(--bata);color:var(--susu);
+  font:700 14px "DM Sans";cursor:pointer;transition:transform .25s var(--ease-out),background .25s}
+.same span{transition:transform .25s}
+.same:hover{transform:translateY(-2px)} .same:hover span{transform:translateX(4px)}
+.same.done{background:#2E8B57}
+.socials{display:flex;gap:14px;flex-wrap:wrap;margin-top:clamp(48px,5vw,72px)}
+.soc{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:var(--r-pill);border:2px solid var(--susu);color:var(--susu);text-decoration:none;font-weight:700;background:rgba(59,42,32,.22);transition:background .2s,color .2s}
+.soc:hover{background:var(--susu);color:var(--kopi)}
+.soc svg{width:20px;height:20px}
+
+/* ---------- 5 · footer ---------- */
+.foot{background:var(--kopi);color:var(--susu);padding:clamp(70px,8vw,110px) 0 28px;overflow:hidden}
+.foot .top{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.foot .top p{font:800 clamp(30px,3.4vw,52px)/1 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:-.02em;max-width:14ch;color:var(--mentega)}
+.foot .word{font:800 clamp(120px,19.5vw,300px)/.8 "Bricolage Grotesque";letter-spacing:-.05em;margin:clamp(40px,6vw,80px) 0 22px;white-space:nowrap;text-align:center}
+.foot .word b{color:var(--persik)}
+.foot .small{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:rgba(255,249,241,.72);border-top:1px solid rgba(255,249,241,.16);padding-top:20px}
+.foot .small a{color:inherit;text-decoration:none;margin-left:18px}
+
+/* ---------- the bag drawer (mocha) ---------- */
+.flyer{position:fixed;left:0;top:0;z-index:6000;pointer-events:none;will-change:transform}
+#sheet{position:fixed;right:clamp(6px,1vw,14px);top:clamp(6px,1vw,14px);bottom:clamp(6px,1vw,14px);width:min(560px,calc(100vw - 12px));z-index:5001;
+  background:var(--mocha);color:var(--susu);border-radius:36px;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,249,241,.3) transparent;
+  padding:calc(clamp(56px,4.6vw,66px) + 44px) clamp(26px,3.2vw,48px) clamp(26px,3vw,40px);
+  transform:translateX(calc(100% + 30px));transition:transform .6s var(--ease-panel);box-shadow:0 30px 60px rgba(59,42,32,.3)}
+#sheet.open{transform:none}
+#sheet>*{transform:translateX(60px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s;transition-delay:calc(.16s + var(--i,0)*.05s)}
+#sheet.open>*{transform:none;opacity:1}
+#sheet h3{font:800 clamp(38px,3.6vw,56px)/.95 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:-.03em}
+#sheet .items{margin-top:16px}
+#sheet .row{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid rgba(255,249,241,.2)}
+#sheet .row img{width:54px;height:54px;object-fit:contain}
+#sheet .row .nm{flex:1;font:800 19px/1.05 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:-.01em}
+#sheet .row .nm small{display:block;margin-top:4px;font:500 13px "DM Mono",monospace;text-transform:none;letter-spacing:0;color:rgba(255,249,241,.75)}
+#sheet .qty{display:flex;align-items:center;gap:10px;font:800 19px "Bricolage Grotesque";min-width:110px;justify-content:flex-end}
+#sheet .qty button{width:34px;height:34px;border-radius:50%;border:2px solid var(--susu);background:none;color:var(--susu);cursor:pointer;font:700 17px "DM Sans";line-height:1}
+#sheet .qty button:hover{background:var(--susu);color:var(--mocha)}
+#sheet .empty-msg{padding:14px 18px;border-radius:16px;background:rgba(59,42,32,.18);font-size:15px;line-height:1.45;color:rgba(255,249,241,.92)}
+#sheet .blk{margin-top:22px}
+#sheet .lbl{display:flex;justify-content:space-between;align-items:baseline;font:700 12px "DM Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--mentega);margin-bottom:10px}
+#sheet .lbl small{font:500 12px "DM Mono",monospace;letter-spacing:0;text-transform:none;color:rgba(255,249,241,.75)}
+#sheet .chips{display:flex;flex-wrap:wrap;gap:8px}
+#sheet .chip{padding:9px 15px;border-radius:var(--r-pill);border:1.5px solid rgba(255,249,241,.45);background:none;color:var(--susu);font:700 14px "DM Sans";cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+#sheet .chip:hover{border-color:var(--susu)}
+#sheet .chip[aria-pressed=true]{background:var(--susu);border-color:var(--susu);color:var(--kopi)}
+#sheet .bar{position:relative;height:10px;margin-top:14px;border-radius:6px;background:rgba(59,42,32,.28);overflow:hidden}
+#sheet .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--mentega);transition:width .5s var(--ease-out),background .3s}
+#sheet .bar.over i{background:#F09A7E}
+#sheet .bar.full i{background:linear-gradient(90deg,var(--mentega),#FFE9A8)}
+#sheet .used{display:flex;justify-content:space-between;margin-top:8px;font:500 13px "DM Mono",monospace;color:rgba(255,249,241,.85)}
+#sheet .nudge{margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(243,217,139,.16);color:var(--mentega);font:700 14px/1.35 "DM Sans"}
+#sheet .nudge.ok{background:rgba(37,211,102,.16);color:#BFF5D2}
+#sheet .nudge.over{background:rgba(240,154,126,.16);color:#FFD2C2}
+#sheet .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sheet .q{position:relative;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border:0;border-radius:16px;background:rgba(255,249,241,.1);color:var(--susu);cursor:pointer;text-align:left;transition:background .2s}
+#sheet .q:hover{background:rgba(255,249,241,.2)}
+#sheet .q img{width:44px;height:44px;object-fit:contain;flex:none}
+#sheet .q span{flex:1;font:700 14px/1.15 "DM Sans"}
+#sheet .q small{display:block;font:500 12px "DM Mono",monospace;color:rgba(255,249,241,.78)}
+#sheet .q b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--susu);color:var(--mocha);font:800 18px/1 "DM Sans";flex:none}
+#sheet .q em{position:absolute;left:38px;top:2px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:var(--bata);color:var(--susu);font:700 11px/20px "DM Sans";font-style:normal;text-align:center}
+#sheet .bfoot{margin-top:auto;padding-top:22px}
+#sheet .tot{display:flex;justify-content:space-between;align-items:baseline;font:800 clamp(28px,2.6vw,38px)/1 "Bricolage Grotesque";text-transform:uppercase;padding:16px 0 18px;border-top:2px solid var(--susu)}
+#sheet .tot small{font:500 13px "DM Mono",monospace;text-transform:none;color:rgba(255,249,241,.8)}
+#sheet .send{width:100%;justify-content:center;background:var(--wa);color:#06361a;font-size:16px;padding:16px 20px}
+#sheet .send svg{width:20px;height:20px}
+#sheet .send.off{background:rgba(255,249,241,.2);color:rgba(255,249,241,.75);pointer-events:none}
+#sheet .note{margin-top:10px;font-size:13px;color:rgba(255,249,241,.72);text-align:center}
+
+/* ---------- reduced motion: everything at rest, crisp and fried ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
+  .ticker .run{animation:none}
+  .h .ln{transform:none}
+  .hero .copy>*:not(.h){opacity:1;transform:none}
+  .m-head{opacity:1!important;transform:none!important}   /* no pour, no dimming: the headline is always crisp */
+  .cue{display:none}
+}

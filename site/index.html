@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>gorengan. Dari minyak panas ke tanganmu</title>
+    <link rel="preload" href="img/d1.jpg" as="image" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "gerak": "./vendor/gerak.browser.js",
+          "gerak/moves": "./vendor/gerak.browser.js",
+          "gerak/dom": "./vendor/gerak.browser.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Test build: section 1 (fry), section 2 (menu), section 3 (glass case). Copy and prices are DRAFT. -->
+    <main class="track" id="track">
+      <div class="stage" id="stage">
+        <div class="cam" id="cam">
+          <div class="plate" id="plate" aria-hidden="true">
+            <img class="still" id="d1" src="img/d1.jpg" alt="" />
+            <img class="still" id="d2" src="img/d2.jpg" alt="" />
+            <img class="still" id="d3" src="img/d3.jpg" alt="" />
+            <img class="still" id="d4" src="img/d4.jpg" alt="" />
+            <img class="still" id="d4e" src="img/d4-empty.jpg" alt="" />
+            <canvas class="film" id="film" width="1280" height="720"></canvas>
+          </div>
+          <div class="case" id="case" inert>
+            <img class="case-img" id="e1" src="img/e1-case.jpg" alt="" />
+            <div class="drops" id="drops" aria-hidden="true"></div>
+            <div class="tiles" id="tiles" aria-hidden="true"></div>
+            <div class="trays" id="trays" role="group" aria-label="Etalase"></div>
+          </div>
+          <div class="pieces" id="pieces" aria-hidden="true"></div>
+        </div>
+
+        <section class="copy" id="copy" aria-label="Cerita">
+          <div class="steps" id="copy1"></div>
+          <div class="steps" id="copy2"></div>
+          <div class="steps" id="copy3"></div>
+        </section>
+
+        <header class="chrome">
+          <a class="mark" id="mark" href="#">gorengan.</a>
+          <button
+            class="pesan"
+            id="pesan"
+            type="button"
+            aria-label="Pesanan, 0 item"
+            aria-expanded="false"
+            aria-controls="order"
+          >
+            Pesan <span class="count" id="pesan-count">0</span>
+          </button>
+          <div class="order" id="order" role="dialog" aria-labelledby="order-title" hidden>
+            <p class="order-title" id="order-title" tabindex="-1">Kantongmu</p>
+            <ul class="order-list" id="order-list"></ul>
+            <p class="order-empty" id="order-empty">Masih kosong. Ketuk tumpukan di etalase.</p>
+            <p class="order-total"><span>Total</span> <span id="order-total">Rp 0</span></p>
+            <p class="order-note">Contoh saja: pesanan ini belum terkirim ke mana pun.</p>
+            <div class="order-actions">
+              <button type="button" id="order-clear">Kosongkan</button>
+              <button type="button" id="order-close">Tutup</button>
+            </div>
+          </div>
+        </header>
+        <nav class="dots" id="dots" aria-label="Bagian">
+          <span class="dot" data-j="0" title="Minyak"></span>
+          <span class="dot" data-j="1" title="Goreng"></span>
+          <span class="dot" data-j="2" title="Angkat"></span>
+          <span class="dot" data-j="3" title="Menu"></span>
+          <span class="dot" data-j="4" title="Etalase"></span>
+        </nav>
+        <div class="flies" id="flies" aria-hidden="true"></div>
+        <p class="sr" id="live" aria-live="polite"></p>
+      </div>
+    </main>
+    <script type="module" src="page.js"></script>
+  </body>
+</html>

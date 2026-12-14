@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gorengan · Wok Orbit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F64926'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23FFE56E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/wok-topdown.webp">
+<link rel="preload" as="image" href="../img/g/bakwan-1.webp">
+<link rel="preload" as="image" href="../img/g/tahu-isi-1.webp">
+<link rel="preload" as="image" href="../img/g/risoles-1.webp">
+<link rel="stylesheet" href="orbit.css">
+</head>
+<body>
+
+<!-- Minimal Editorial Top Bar -->
+<header class="topbar">
+  <div class="tb-left">
+    <span class="status-pill" id="statusPill"><i></i><span>Buka · sampai 21.00</span></span>
+    <button class="sound-btn" id="soundBtn" type="button" aria-label="Suara gorengan aktif" aria-pressed="true" title="Aktifkan / bisukan suara">
+      <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+      </svg>
+      <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>
+      </svg>
+    </button>
+  </div>
+
+  <a class="wordmark" href="#top" id="wordmark" aria-label="Gorengan — Kembali ke bakwan">gorengan<b>.</b></a>
+
+  <div class="tb-right">
+    <button class="menu-pill" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuOverlay">MENU</button>
+    <button class="basket-btn" id="basketBtn" type="button" aria-label="Buka pesanan wajan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 10h14l-1.4 9.5a2 2 0 0 1-2 1.7H8.4a2 2 0 0 1-2-1.7L5 10Z"/>
+        <path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/>
+        <path d="M9.5 14.5v2M14.5 14.5v2"/>
+      </svg>
+      <span class="basket-badge" id="basketBadge" hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<!-- Full-Viewport Monumental Stage -->
+<main class="stage" id="stage">
+  <!-- Subtle Poco a Poco sunlit glow & restrained monoline ingredient stamps -->
+  <div class="sun-glow" aria-hidden="true"></div>
+  <svg class="doodle doodle-tl" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <!-- Monoline chili + steam curls -->
+    <path d="M36 86 C28 66 36 42 58 34 C72 29 85 33 88 42 C90 48 80 54 68 56 C55 58 49 70 46 84 C45 89 39 91 36 86 Z" stroke="#F64926" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M74 33 C76 22 84 18 92 20" stroke="#2FB27C" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M22 36 C26 28 20 22 25 14 M36 28 C40 20 34 15 39 8" stroke="#3080C4" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <svg class="doodle doodle-tr" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <!-- Monoline corn & banana leaf sketch -->
+    <ellipse cx="64" cy="58" rx="18" ry="30" transform="rotate(24 64 58)" stroke="#3080C4" stroke-width="2.2"/>
+    <path d="M52 44 L76 54 M48 56 L72 66 M45 68 L67 77" stroke="#3080C4" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M40 84 C44 68 50 62 56 84 M82 78 C78 66 72 64 62 84" stroke="#F64926" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+
+  <!-- Active Item Editorial Header -->
+  <section class="item-head" aria-live="polite">
+    <div class="head-meta">
+      <span class="index-pill" id="indexPill">01 / 06 · KRIUK</span>
+    </div>
+    <h1 class="item-title" id="itemTitle">BAKWAN SAYUR</h1>
+    <p class="item-desc" id="itemDesc">Kol, wortel &amp; pinggiran kriuk</p>
+    <p class="item-hint">Klik gorengan untuk cemplungin ke wajan <span aria-hidden="true">↓</span></p>
+  </section>
+
+  <!-- Monumental 90° Top-Down Wok Rising From Bottom-Center -->
+  <div class="wok-stage" id="wokStage">
+    <img class="wok-img" id="wokImg" src="img/wok-topdown.webp" alt="Wajan besi berisi minyak keemasan panas dilihat dari atas" draggable="false">
+
+    <!-- Strictly aligned to exact inner oil circle (cx=0.4989, cy=0.5020, r=0.2910) -->
+    <div class="oil-well" id="oilWell">
+      <canvas id="oilFx" aria-hidden="true"></canvas>
+      <div class="wok-batch" id="wokBatch" aria-label="Gorengan yang sedang digoreng di wajan"></div>
+    </div>
+  </div>
+
+  <!-- Sweeping Agrumea-Style Orbiting Gorengan Carousel Above Wok -->
+  <div class="orbit-stage" id="orbitStage" aria-label="Pilihan gorengan mengorbit di atas wajan">
+    <div class="orbit-track" id="orbitTrack"></div>
+  </div>
+
+  <!-- Clean Flanking Orbit Controls -->
+  <button class="orbit-nav prev" id="prevBtn" type="button" aria-label="Gorengan sebelumnya">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+  <button class="orbit-nav next" id="nextBtn" type="button" aria-label="Gorengan berikutnya">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+
+  <!-- Detached Gravity-Plunge Flight Layer -->
+  <div class="drop-layer" id="dropLayer" aria-hidden="true"></div>
+
+  <!-- Bottom-Left: Poco a Poco Cerulean Blue Graphic Stamp + Numbered Orbit Dots -->
+  <aside class="corner-left">
+    <div class="blue-stamp" aria-label="Digoreng dadakan, masih panas">
+      <span class="bs-kicker">Gerobak Asli</span>
+      <strong class="bs-lines">DIGORENG DADAKAN.<br>MASIH PANAS.</strong>
+      <div class="bs-icons" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 19 C5 13 8 8 15 6 C18 5 20 7 19 9 C18 11 14 11 11 14 C9 16 8 19 6 19 Z"/>
+          <path d="M16 6 C17 3 19 2 21 3"/>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M8 18c0-3 2-3 2-6s-2-3-2-6M14 18c0-3 2-3 2-6s-2-3-2-6"/>
+        </svg>
+        <span class="bs-tag">MINYAK BARU</span>
+      </div>
+    </div>
+
+    <nav class="dot-nav" id="dotNav" aria-label="Pilih jenis gorengan"></nav>
+  </aside>
+
+  <!-- Bottom-Right: Live Deep Espresso-Burgundy Batch Bar -->
+  <aside class="batch-bar empty" id="batchBar" aria-live="polite">
+    <div class="bb-empty">
+      <span class="bb-dot" aria-hidden="true"></span>
+      <span>Wajan kosong · klik gorengan di atas</span>
+    </div>
+    <div class="bb-active">
+      <div class="bb-summary">
+        <strong id="batchCountText">0 di wajan</strong>
+        <span class="bb-sep" aria-hidden="true">·</span>
+        <strong class="bb-price" id="batchTotalText">Rp0</strong>
+      </div>
+      <button class="bb-reset" id="resetBatchBtn" type="button" title="Kosongkan wajan" aria-label="Kosongkan wajan">↺</button>
+      <button class="bb-cta" id="openSheetBtn" type="button">Angkat &amp; Pesan <span aria-hidden="true">→</span></button>
+    </div>
+  </aside>
+</main>
+
+<!-- Full-Viewport Serok Lift Image-Sequence Scrub Stage -->
+<div class="serok-stage" id="serokStage" aria-hidden="true" hidden>
+  <canvas class="serok-canvas" id="serokCanvas"></canvas>
+</div>
+
+<!-- Subtle Floating Interactive Scrub Pill (visible when settled on Frame 72 with drawer open) -->
+<div class="serok-hud" id="serokHud" hidden>
+  <button class="serok-replay" id="serokReplayBtn" type="button">
+    <span aria-hidden="true">↺</span>
+    <span>Putar ulang</span>
+  </button>
+  <span class="serok-sep" aria-hidden="true">·</span>
+  <span class="serok-hint">Scroll untuk geser</span>
+  <span class="serok-track" aria-hidden="true"><i class="serok-fill" id="serokProgressFill"></i></span>
+</div>
+
+<!-- Backdrop shared by Drawer -->
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- Deep Espresso-Burgundy Checkout Drawer -->
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <!-- Repeating Circular Wordmark Sticker -->
+  <div class="word-sticker sheet-sticker" aria-hidden="true">
+    <span>GORENGAN·</span><span>GORENGAN·</span><span>GORENGAN·</span><span>GORENGAN·</span>
+  </div>
+
+  <div class="sheet-head">
+    <div>
+      <span class="sheet-kicker">Siap diangkat dari minyak</span>
+      <h2 id="sheetTitle">Pesanan <em>Wajan</em> Kamu</h2>
+    </div>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="Tutup keranjang">×</button>
+  </div>
+
+  <div class="sheet-body">
+    <div class="sheet-list" id="sheetList"></div>
+
+    <!-- Uang Jajan Budget Helper -->
+    <section class="budget-box">
+      <div class="budget-head">
+        <span>Uang Jajan</span>
+        <small id="budgetNote">Atur target biar pas di kantong</small>
+      </div>
+      <div class="chip-row" id="budgetChips">
+        <button type="button" class="chip on" data-budget="0">Bebas</button>
+        <button type="button" class="chip" data-budget="10000">Rp10.000</button>
+        <button type="button" class="chip" data-budget="15000">Rp15.000</button>
+        <button type="button" class="chip" data-budget="20000">Rp20.000</button>
+      </div>
+      <div class="budget-track" id="budgetTrack" hidden>
+        <div class="budget-fill" id="budgetFill"></div>
+      </div>
+    </section>
+
+    <!-- Pickup Time -->
+    <section class="pickup-box">
+      <span class="box-label">Diambil kapan?</span>
+      <div class="chip-row" id="pickupChips">
+        <button type="button" class="chip on" data-pickup="Sekarang">Sekarang</button>
+        <button type="button" class="chip" data-pickup="15 menit lagi">15 menit</button>
+        <button type="button" class="chip" data-pickup="30 menit lagi">30 menit</button>
+        <button type="button" class="chip" data-pickup="Sore nanti">Sore nanti</button>
+      </div>
+    </section>
+
+    <!-- Free Cabe Rawit Toggle -->
+    <label class="chili-toggle">
+      <span class="ct-copy">
+        <strong>Cabe rawit hijau gratis</strong>
+        <small>Segar &amp; pedas, langsung diselipkan di kantong</small>
+      </span>
+      <input type="checkbox" id="chiliToggle" checked>
+      <span class="switch" aria-hidden="true"></span>
+    </label>
+  </div>
+
+  <div class="sheet-foot">
+    <div class="sf-total">
+      <span>Total <small id="sheetQtyNote">(0 biji)</small></span>
+      <strong id="sheetTotal">Rp0</strong>
+    </div>
+    <a class="wa-btn" id="waSendBtn" href="#" target="_blank" rel="noopener">
+      <span>Kirim Pesanan via WhatsApp</span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <p class="sf-note">Otomatis jadi teks WhatsApp rapi — tinggal kirim ke gerobak.</p>
+  </div>
+</aside>
+
+<!-- Sunny Butter-Yellow Street-Food Menu Overlay (Poco a Poco Inspired) -->
+<div class="menu-overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuSheetTitle" hidden>
+  <div class="menu-spread">
+    <button class="menu-close" id="menuClose" type="button" aria-label="Tutup menu">Tutup ×</button>
+
+    <!-- Left: Bold #FFE56E Printed Street-Food Menu Sheet -->
+    <section class="yellow-sheet">
+      <div class="word-sticker menu-sticker" aria-hidden="true">
+        <span>GORENGAN·</span><span>GORENGAN·</span><span>GORENGAN·</span><span>GORENGAN·</span>
+      </div>
+
+      <header class="ys-head">
+        <span class="ys-sub">Menu Gerobak · 6 Pilihan Panas</span>
+        <h2 id="menuSheetTitle">DAFTAR GORENGAN</h2>
+        <p class="ys-tagline">Semua digoreng <em>dadakan</em> dalam minyak bersih keemasan.</p>
+      </header>
+
+      <div class="ys-list" id="menuList"></div>
+
+      <footer class="ys-foot">
+        <span>Cabe rawit hijau gratis</span>
+        <span>·</span>
+        <span>Minyak baru tiap hari</span>
+      </footer>
+    </section>
+
+    <!-- Right: Bold #F64926 Vermilion Stall Card -->
+    <section class="vermilion-card">
+      <div class="vc-top">
+        <span class="vc-status" id="menuStatus"><i></i>Buka · sampai 21.00</span>
+        <h3 class="vc-title">gorengan <em>tiap</em> hari.</h3>
+        <p class="vc-story">Gerobak gorengan keluarga yang selalu menggoreng sedikit-sedikit sepanjang sore, biar setiap gigitan tetap kriuk, hangat, dan wangi.</p>
+      </div>
+
+      <div class="vc-details">
+        <div class="vc-block">
+          <span class="vc-lbl">MANGKAL DI MANA</span>
+          <strong>Jl. Kenanga Raya No. 12</strong>
+          <small>Depan minimarket · gerobak krem tenda merah-bata</small>
+        </div>
+        <div class="vc-block">
+          <span class="vc-lbl">JAM BUKA</span>
+          <ul class="vc-hours">
+            <li><span>Senin – Jumat</span><b>15.00 – 21.00</b></li>
+            <li><span>Sabtu – Minggu</span><b>14.00 – 22.00</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="vc-actions">
+        <a class="vc-btn primary" id="menuWaBtn" href="#" target="_blank" rel="noopener">Chat WhatsApp →</a>
+        <a class="vc-btn ghost" href="https://maps.google.com/?q=Jl.+Kenanga+Raya+No.+12" target="_blank" rel="noopener">Google Maps ↗</a>
+      </div>
+
+      <!-- Monoline garnish doodle -->
+      <svg class="vc-doodle" viewBox="0 0 140 70" fill="none" aria-hidden="true">
+        <path d="M18 54 C30 32 58 24 88 30 C108 34 122 44 126 54" stroke="#FFE56E" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M10 54 H132" stroke="#FFE56E" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M46 22 C46 14 54 14 54 6 M70 18 C70 10 78 10 78 2 M92 22 C92 14 100 14 100 6" stroke="#FFE56E" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </section>
+  </div>
+</div>
+
+<script src="orbit.js"></script>
+</body>
+</html>

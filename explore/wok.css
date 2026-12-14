@@ -1,6 +1,6 @@
   /* Shared by the wok pages hero-wok-c.html (stacked, <html data-c="a">) and hero-wok-d.html (split, data-c="b").
      The page markup is copied in each page. The line between sections 1 and 2 is picked by <html data-edge>, or by
-     the link: ?edge=blur|wave|arc|sheet|zigzag|ribbon (see makeEdge() in wok.js).
+     the link: ?edge=blur|wave|arc|sheet|zigzag|ribbon, and on D also ribbon-swoop (see drawEdge() in wok.js).
      Version "wajan": the hero is the wok, gorengan frying in its oil; a few more drop in on load. Scrolling
      tosses some out and into section 2, and once section 2 is fully in view the rest rain down and build the piles.
      Scrolling on, section 2 shrinks into the glass of the gerobak (the rombong), which is pushed off to the left to
@@ -72,15 +72,25 @@
     box-shadow:0 -10px 30px rgba(59,42,32,.13),0 -1px 2px rgba(59,42,32,.08)}
   /* zigzag: cut with pinking shears, like the paper gorengan is wrapped in */
   #edge .zig{filter:drop-shadow(0 -2px 2px rgba(59,42,32,.2))}
-  /* ribbon: a yellow band along a curve, with section 2's paper under it and the ticker's words running along it
-     (makeRibbon() in wok.js; the words are moved by the page's loop). ribbon-twist: its back is a darker yellow. */
-  #edge .rib-band{filter:drop-shadow(0 5px 10px rgba(59,42,32,.18))}
-  #edge .rib-band .front{fill:var(--mentega)}
-  #edge .rib-words{font-family:"Bricolage Grotesque";font-weight:800;fill:var(--kopi)}
+  /* ribbon: a tilted yellow band crawling sideways (the ticker's words), on section 2's paper */
+  #edge .ribbon{position:absolute;left:-10%;width:120%;rotate:-3deg;background:var(--mentega);color:var(--kopi);overflow:hidden;white-space:nowrap;
+    font:800 var(--fs)/1 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:.01em;padding:.7em 0;box-shadow:0 5px 14px rgba(59,42,32,.16)}
+  #edge .ribbon .run{display:inline-flex;align-items:center;animation:tick 60s linear infinite;will-change:transform}
+  #edge .ribbon span{display:inline-flex;align-items:center;gap:.8em;padding-right:.8em}
+  #edge .ribbon img{height:.42em;width:auto;rotate:-25deg}
+  /* ribbon-swoop: the same band along one long S that goes up behind the wok. It is drawn in .rib-layer SVGs over the
+     whole hero, behind the wok and in #edge (makeBand() in wok.js; the words are moved by the page's loop). */
+  .rib-layer .front{fill:var(--mentega)}
+  .rib-layer .rib-words{font-family:"Bricolage Grotesque";font-weight:800;fill:var(--kopi)}
+  .rib-layer{position:absolute;left:0;top:0;display:block;pointer-events:none;fill:var(--kertas)}
+  .rib-layer .inner{fill:#DDB85A}
+  .rib-layer .shade{fill:rgba(59,42,32,.18)}
 
-  /* Pieces on their way from the wok to the piles, in page coordinates. It sticks once section 2 is pinned
-     (top = minus the hero's height, set by layoutHero), so a landing stays on its pile while the page is held. */
-  #flyLayer{position:sticky;left:0;top:0;width:100%;height:0;z-index:20;pointer-events:none}
+  /* The hero sticks while #hold1 (its height set by layoutHero(): the hero's plus the hold) scrolls past. */
+  .hold1{position:relative;height:calc(max(100svh,560px) + 70svh)}
+  .hold1>.hero{position:sticky;top:0}
+  /* Pieces tossed out of the wok, in screen coordinates (fly() in wok.js), until they drop into the piles. */
+  #flyLayer{position:fixed;left:0;top:0;width:100%;height:0;z-index:20;pointer-events:none}
   .fly{position:absolute;left:0;top:0;visibility:hidden}
   .fly.on{visibility:visible;will-change:transform}
   .fly img{display:block;width:100%}
@@ -93,10 +103,23 @@
   .anchor{position:absolute;left:0;width:1px;height:1px;pointer-events:none}
   /* the scene is the camera; the view is section 2, which ends up as the glass of the gerobak */
   .scene{position:absolute;inset:0;transform-origin:0 0}
-  .view{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
+  /* #glass is the front glass (sized and moved by wok.js); it cuts section 2 to the glass. It is in front of the cart
+     photo, so the piles stand in front of the side panes and the floor of the glass case; while zooming only the piles
+     show (the newspaper and heading fade out) */
+  /* No will-change in this scene: it starts zoomed in ~3.5x, so a layer drawn at that size runs phones out of graphics
+     memory and they flicker. The work is kept small instead (one picture of the piles, a glass box that only moves). */
+  .glass{position:absolute;left:0;top:0;overflow:hidden;z-index:2;transform-origin:0 0}
+  .view{position:absolute;left:0;top:0;width:100vw;height:100svh;transform-origin:0 0}   /* sized by wok.js */
+  .cart-art{z-index:1}
   #cartBack{position:absolute;left:0;top:0;background:var(--latte-2)}
-  .view.zooming .pilih{overflow:visible}
-  .view.zooming #track,.view.zooming #waveBtn{pointer-events:none}
+  .view.zooming .pilih{overflow:visible;background:transparent}
+  /* narrow screens: the unrolled row of all six piles is wider than #piles; let it shrink into the glass whole */
+  .view.zooming #piles{overflow:visible}
+  /* while zooming the piles are one picture (#pileShot, drawn by wok.js) instead of their ~190 pieces */
+  #pileShot{position:absolute;top:0;display:none;pointer-events:none}
+  .view.shot #pileShot{display:block}
+  .view.shot #track{opacity:0}
+  .view.zooming #track,.view.zooming .m-head *{pointer-events:none}
   .view.zooming .arrow,.view.zooming .label{opacity:0 !important;pointer-events:none}
   /* before the pull-back the cart's window frame sits right on the screen's edge: hidden, so it can't show as a line */
   .scene.still .cart-art,.scene.still #cartBack{visibility:hidden}
@@ -122,6 +145,9 @@
   .s3inner{position:absolute;left:0;top:0;height:100%;overflow:hidden;background:var(--kertas);will-change:transform}
   .s3paper{position:absolute;inset:-6% -6% -6% -30%;background:radial-gradient(90% 80% at 60% 50%,rgba(247,239,230,.8),rgba(247,239,230,.92)),url(img/newspaper.jpg) center/cover}
   .s3bg img{position:absolute;width:var(--s);transform:rotate(var(--r))}
+  /* the grid's soft edge at the cart's side: a mask on .s3gm, drawn once and slid (wok.js revealGrid()) */
+  .s3gm{position:absolute;left:0;top:0;height:200%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+  .s3gm.open{-webkit-mask-image:none !important;mask-image:none !important}
 
   .pilih{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:var(--kertas)}
   .m-paper{position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 80% at 60% 50%,rgba(247,239,230,.8),rgba(247,239,230,.92)),url(img/newspaper.jpg) center/cover}
@@ -130,6 +156,20 @@
   .m-head h2{font:800 clamp(40px,6vw,88px)/.9 "Bricolage Grotesque";letter-spacing:-.03em;text-transform:uppercase;margin-top:10px}
   .m-head p{margin-top:14px;font-size:16px;color:var(--kopi-2)}
   .m-head button{border:0;background:none;padding:0;color:var(--chili);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;pointer-events:auto}
+  /* focus (wok.js focus()): the clicked piece comes forward over a veil; the heading becomes its price, name, a line */
+  .m-focus{display:none}
+  .m-head.f .m-def{display:none}
+  .m-head.f .m-focus{display:block;animation:mfIn .4s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes mfIn{from{opacity:0;transform:translateY(10px)}}
+  .m-focus .desc{max-width:34em;margin-inline:auto;font-size:18px;color:var(--kopi)}
+  .m-focus .ph{margin-top:4px;font-size:12px;opacity:.6}
+  .m-focus .acts{margin-top:20px;display:flex;gap:22px;justify-content:center;align-items:center}
+  .m-head .m-focus .btn{padding:13px 24px;font:700 16px "DM Sans";background:var(--chili);color:var(--cream);text-decoration:none;border-radius:999px}
+  .veil{position:absolute;inset:0;z-index:4000;background:rgba(247,239,230,.55);opacity:0;pointer-events:none;transition:opacity .35s}
+  /* the blur only while a piece is open */
+  .focusing .veil{opacity:1;pointer-events:auto;cursor:zoom-out;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+  .p.focus{z-index:5000 !important;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+  .p.focus img{cursor:default}
   #piles{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
   #piles.scroll{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;pointer-events:auto}
   #piles.scroll::-webkit-scrollbar{display:none}
@@ -152,11 +192,11 @@
   /* ---------- ticker ---------- */
   .ticker{position:relative;z-index:10;background:var(--mentega);color:var(--kopi);overflow:hidden;white-space:nowrap;
     font:800 clamp(18px,1.7vw,26px)/1 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:.01em;padding:.75em 0}
-  .ticker .run{display:inline-flex;align-items:center;animation:tick 70s linear infinite}
+  .ticker .run{display:inline-flex;align-items:center;animation:tick 70s linear infinite;will-change:transform}
   @keyframes tick{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){ .ticker .run{animation:none} }
   .ticker span{display:inline-flex;align-items:center;gap:.8em;padding-right:.8em}
-  .ticker img{height:.42em;transform:rotate(-25deg)}
+  .ticker img{height:.42em;width:auto;transform:rotate(-25deg)}
 
   /* ---------- bag ---------- */
   #bag{position:relative;display:flex;align-items:center;cursor:pointer;

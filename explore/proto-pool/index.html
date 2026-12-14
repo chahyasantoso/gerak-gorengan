@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gorengan · Wok Pool Party</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="../img/wok-empty.webp">
+<link rel="preload" as="image" href="../img/wok-front.webp">
+<link rel="stylesheet" href="pool.css">
+</head>
+<body>
+
+<!-- shared SVG defs: the postmark ring text path (used by every postcard) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs><path id="pmArc" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/></defs>
+</svg>
+
+<header class="appbar">
+  <a class="badge" href="#top" aria-label="Gorengan, ke atas">gorengan<b>.</b></a>
+  <div class="right">
+    <span class="pill" id="navStatus"><i></i>Buka · sampai 21.00</span>
+    <div class="ctrl" id="ctrl">
+      <div id="bag" class="empty" role="button" tabindex="0" aria-label="Kantong pesanan">
+        <div class="more"><div class="sum" id="bagSum"></div><span class="btn go" id="bagGo">WhatsApp →</span></div>
+        <div class="ico"><svg class="i-bag" viewBox="0 0 52 52" aria-hidden="true"><path d="M11 19h30l-2.6 27H13.6z" fill="#D9B98C" stroke="#3B2A20" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 19l3-7h24l3 7" fill="#E9D2AE" stroke="#3B2A20" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 25v-5M33 25v-5" stroke="#3B2A20" stroke-width="2.5" stroke-linecap="round"/><path d="M15 33l3 2 3-2 3 2 3-2 3 2 3-2 3 2" stroke="#B4432A" stroke-width="1.8" fill="none" stroke-linejoin="round" opacity=".75"/></svg><span class="n" id="bagN">0</span></div>
+      </div>
+      <button class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel"><span class="burger"><i></i><i></i><i></i></span><span class="t">Menu</span></button>
+    </div>
+  </div>
+</header>
+<div id="menuPanel">
+  <nav><a href="#top">Kolam wajan</a><a href="#pilih">Pilih gorengan</a><a href="#lokasi">Lokasi &amp; jam</a><a href="#ulasan">Ulasan</a><a href="#" id="menuWa">Chat WhatsApp</a></nav>
+  <div class="side"><span class="pill" id="panelStatus"><i></i>Buka · sampai 21.00</span><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">Google Maps</a></div>
+</div>
+
+<main id="story"><span id="top"></span>
+  <!-- the 6 golden swimmers vault out of the wok on this fixed layer and land on their piles -->
+  <div id="flyLayer" aria-hidden="true"><canvas id="trail"></canvas></div>
+
+  <!-- 1 · POOLSIDE WAJAN: held on screen for a short stretch while the swimmers vault out -->
+  <div class="hold1" id="hold1"><header class="hero" id="hero">
+    <div class="copy" id="copy">
+      <span class="eyebrow" id="heroStatus"><i></i>Buka sampai 21.00 · digoreng tiap ada yang pesan</span>
+      <h1 class="h" id="headline"><span class="line"><span class="ln">Baru nyemplung.</span></span><span class="line"><span class="ln">Masih panas.</span></span></h1>
+      <div class="actions">
+        <a class="btn pri" href="#pilih" id="heroCta">Pilih yang baru naik ↓</a>
+        <button class="chip" id="boardChip" type="button"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M2 11 Q14 13 26 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 12v3M10 12.6v2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Klik papan loncat buat lempar lagi!</button>
+      </div>
+    </div>
+
+    <div class="pool" id="pool">
+      <img class="umbrella" src="img/pool-umbrella.webp" alt="" draggable="false">
+      <img class="back" src="../img/wok-empty.webp" alt="Wajan besi berisi minyak panas, jadi kolam renang gorengan" draggable="false">
+      <svg class="ladder" id="ladder" aria-hidden="true"></svg>
+      <canvas id="oil" aria-hidden="true"></canvas>
+      <div id="swim" aria-hidden="true"></div>
+      <img class="front" src="../img/wok-front.webp" alt="" draggable="false">
+      <svg class="board" id="board" role="button" tabindex="0" aria-label="Papan loncat: lempar satu gorengan lagi ke wajan"></svg>
+    </div>
+    <canvas id="steam" aria-hidden="true"></canvas>
+  </header></div>
+
+  <!-- 2 · BERJEMUR BIAR TIRIS: the drying deck; then pinned while it shrinks into the gerobak's glass, which rolls off to uncover 3 -->
+  <section class="pin2" id="pilih">
+    <span class="anchor" id="lokasi"></span>
+    <div class="stage2" id="stage2">
+      <div class="s3bg" id="s3bg" aria-hidden="true"><div class="s3mask" id="s3mask"><div class="s3inner" id="s3inner">
+        <div class="s3paper" data-d=".12"></div>
+        <img src="../img/g/bg-bakwan.webp" alt="" data-d=".45" style="--s:38vw;right:-8vw;top:-13%;--r:14deg">
+        <img src="../img/g/bg-mendoan.webp" alt="" data-d=".3" style="--s:34vw;left:-10vw;bottom:-15%;--r:-18deg">
+        <img src="../img/g/bg-pisang-goreng.webp" alt="" data-d=".6" style="--s:27vw;right:15vw;bottom:-19%;--r:8deg">
+      </div></div></div>
+      <div class="scene still" id="scene">
+        <div id="cartBack"></div>
+        <div class="view" id="view">
+          <div class="pilih" id="sec2">
+            <div class="deck" aria-hidden="true"><i class="sun"></i><i class="rack r1"></i><i class="rack r2"></i><i class="rack r3"></i></div>
+            <div class="m-head">
+              <div class="kicker">Habis berenang · lagi tiris</div>
+              <h2>Pilih yang kamu mau.</h2>
+              <p>Klik gorengannya buat masuk kantong — semua baru naik dari minyak.</p>
+            </div>
+            <div id="piles"><div id="track"></div></div>
+            <button class="arrow" id="prev" aria-label="Gorengan sebelumnya">←</button>
+            <button class="arrow" id="next" aria-label="Gorengan berikutnya">→</button>
+          </div>
+        </div>
+        <!-- 3 · siapa · di mana · kapan -->
+        <div class="s3g" id="s3g">
+          <div class="g-cell g-head"><h2 class="g-h">Siapa kami<em>?</em><br>Goreng apa<em>?</em><br><span class="g-mark">Mangkal di mana<em>?</em><svg class="ink-u" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15 C60 6 120 20 170 12 S260 6 296 14" /><path d="M30 20 C100 15 190 22 270 17" /></svg></span></h2></div>
+          <div class="g-cell g-info"><span class="g-n">01</span><h3>Siapa</h3>
+            <p>Gerobak gorengan keluarga. Kami goreng sedikit-sedikit sepanjang hari, jadi yang kamu ambil selalu masih panas.</p></div>
+          <div class="g-cell g-info"><span class="g-n">02</span><h3>Di mana</h3>
+            <p>Jl. Kenanga Raya No. 12, depan minimarket. Cari gerobak krem dengan tenda bata.</p><a class="g-pill" href="#">Buka Google Maps →</a></div>
+          <div class="g-cell g-info"><span class="g-n">03</span><h3>Kapan</h3>
+            <ul class="hours"><li>Senin – Jumat<span>15.00 – 21.00</span></li><li>Sabtu – Minggu<span>14.00 – 22.00</span></li></ul>
+            <span class="status" id="statusB"><i></i>Buka · sampai 21.00</span></div>
+          <div class="g-cell g-stat"><b>6</b><small>jenis gorengan</small></div>
+          <div class="g-cell g-stat"><b class="g-circ">Rp1.500<svg class="ink-o" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M150 12 C110 0 30 4 12 30 C-2 52 40 74 104 72 C168 70 196 50 188 30 C182 16 160 8 128 9"/></svg></b><small>mulai, per biji</small></div>
+          <div class="g-cell g-stat"><b>Tiap hari</b><small>digoreng baru</small></div>
+        </div>
+        <div class="cart-art" aria-hidden="true">
+          <div class="c-ground" id="cartGround"></div>
+          <div class="cart" id="cart">
+            <div class="c-shade"></div><img class="c-img" src="../img/cart.webp" alt=""><img class="c-glass" src="../img/cart-glass.webp" alt="">
+            <div class="c-sign">gorengan<b>.</b></div>
+            <img class="c-wheel l" src="../img/cart-wheel.webp" alt=""><img class="c-wheel r" src="../img/cart-wheel.webp" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="ticker" id="ticker"><div class="run" id="run"></div></div>
+
+<!-- 4 · LAZY RIVER: postcards and pool-ring floats drifting in two lanes -->
+<section class="river" id="ulasan">
+  <div class="caustic c1" aria-hidden="true"></div><div class="caustic c2" aria-hidden="true"></div>
+  <div class="wrapx rhead">
+    <div>
+      <div class="kicker">Suara dari pinggir kolam</div>
+      <h2 class="h2 split">Kata tetangga</h2>
+    </div>
+    <p class="sub">Hover buat berhenti, geser buat lihat lagi — klik <b>+1</b> buat langsung pesan.<small>Ulasan di sini contoh — ganti dengan ulasan asli.</small></p>
+  </div>
+  <div class="lane" id="lane1" data-dir="-1" data-speed="30"><div class="belt"></div></div>
+  <div class="lane" id="lane2" data-dir="1" data-speed="24"><div class="belt"></div></div>
+  <div class="wrapx">
+    <div class="socials reveal">
+      <a class="soc" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@gorengan</a>
+      <a class="soc" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 3h3a4 4 0 0 0 4 4v3a7 7 0 0 1-4-1.3V15a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/></svg>TikTok @gorengan</a>
+      <a class="soc" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Tulis ulasan di Google</a>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · footer -->
+<footer class="foot">
+  <div class="wrapx">
+    <div class="top"><p class="split">Lapar? Yang di kolam masih banyak.</p><a class="btn pri" href="#pilih" id="footCta">Pilih gorengan ↑</a></div>
+    <div class="word">gorengan<b>.</b></div>
+    <div class="small"><span>© 2026 Gorengan · Digoreng tiap hari</span><span><a href="#pilih">Menu</a><a href="#lokasi">Lokasi</a><a href="#ulasan">Ulasan</a></span></div>
+  </div>
+</footer>
+
+<div id="sheet" role="dialog" aria-label="Kantong pesanan"></div>
+
+<script src="pool.js"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@
 <link rel="preload" as="image" href="img/wok-oil.webp">
 <link rel="stylesheet" href="wok.css">
 <script>/* the line between sections 1 and 2 can come from the link: ?edge=wave (see wok.css) */
-  {const e=new URLSearchParams(location.search).get('edge'); if(/^(blur|wave|arc|sheet|zigzag|ribbon|ribbon-twist)$/.test(e||'')) document.documentElement.dataset.edge=e;}</script>
+  {const e=new URLSearchParams(location.search).get('edge'); if(/^(blur|wave|arc|sheet|zigzag|ribbon|ribbon-swoop)$/.test(e||'')) document.documentElement.dataset.edge=e;}</script>
 </head>
 <body>
 
@@ -31,7 +31,8 @@
 <main id="story"><span id="top"></span>
   <div id="flyLayer" aria-hidden="true"></div>
   <!-- 1 · the wok -->
-  <header class="hero" id="hero">
+  <!-- the hero is held on screen for a stretch of the scroll while the pieces are tossed (#hold1 is taller) -->
+  <div class="hold1" id="hold1"><header class="hero" id="hero">
     <div class="copy">
       <h1 class="h" id="headline"><span class="line"><span class="ln">Gorengan</span></span><span class="line"><span class="ln">hari ini.</span></span></h1>
       <a class="btn pri" href="#pilih" id="heroCta">Pilih gorengan ↓</a>
@@ -42,7 +43,7 @@
     </div>
     <canvas id="steam"></canvas>
     <div id="edge" aria-hidden="true"></div>
-  </header>
+  </header></div>
 
   <!-- 2 · the piles: filled by the rain once this section is fully in view. Then held on screen while it shrinks
        into the glass of the gerobak, which is pushed off to the left to uncover 3 -->
@@ -57,21 +58,21 @@
       </div></div></div>
       <div class="scene still" id="scene">
         <div id="cartBack"></div>
-        <div class="view" id="view">
+        <div class="glass" id="glass"><div class="view" id="view">
           <div class="pilih" id="sec2">
             <div class="m-paper" aria-hidden="true"></div>
             <div class="m-head">
               <div class="kicker">Menu hari ini</div>
               <h2>Pilih yang kamu mau.</h2>
-              <p>Klik gorengan untuk masuk kantong. <button id="waveBtn" type="button">Coba klik</button></p>
+              <p>Klik gorengan untuk lihat lebih dekat.</p>
             </div>
             <div id="piles"><div id="track"></div></div>
             <button class="arrow" id="prev" aria-label="Gorengan sebelumnya">←</button>
             <button class="arrow" id="next" aria-label="Gorengan berikutnya">→</button>
           </div>
-        </div>
+        </div></div>
         <!-- 3 · siapa · di mana · kapan -->
-        <div class="s3g" id="s3g">
+        <div class="s3gm" id="s3gm"><div class="s3g" id="s3g">
           <div class="g-cell g-head"><h2 class="g-h">Siapa kami<em>?</em><br>Goreng apa<em>?</em><br>Mangkal di mana<em>?</em></h2></div>
           <div class="g-cell g-info"><span class="g-n">01</span><h3>Siapa</h3>
             <p>Gerobak gorengan keluarga. Kami goreng sedikit-sedikit sepanjang hari, jadi yang kamu ambil selalu masih panas.</p><p class="g-ph">Teks contoh.</p></div>
@@ -83,7 +84,7 @@
           <div class="g-cell g-stat"><b>6</b><small>jenis gorengan</small></div>
           <div class="g-cell g-stat"><b>Rp1.500</b><small>mulai, per biji</small></div>
           <div class="g-cell g-stat"><b>Tiap hari</b><small>digoreng baru</small></div>
-        </div>
+        </div></div>
         <div class="cart-art" aria-hidden="true">
           <div class="c-ground" id="cartGround"></div>
           <div class="cart" id="cart">

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Script font samples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;700&family=Yellowtail&family=Kaushan+Script&family=Damion&family=Leckerli+One&display=swap" rel="stylesheet">
+<style>
+  /* Candidate sign-painter scripts for the accent words, set with the heavy caps they would sit next to. */
+  :root{--cabe:#D2362A;--mentega:#F3D98B;--krem:#FBF3E6;--kopi:#3B2A20}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:"DM Sans",sans-serif;background:var(--krem);color:var(--kopi);padding:40px 48px}
+  h1{font:700 14px "DM Sans";letter-spacing:.12em;text-transform:uppercase;margin-bottom:28px}
+  .row{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:2px solid var(--cabe)}
+  .row:last-child{border-bottom:2px solid var(--cabe)}
+  .tag{grid-column:1/-1;font:700 13px "DM Sans";letter-spacing:.1em;text-transform:uppercase;padding:14px 0 0;color:var(--cabe)}
+  .cell{padding:18px 22px 30px;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end}
+  .cell.red{background:var(--cabe);color:var(--krem)} .cell.yel{background:var(--mentega)} .cell.cr{border-left:2px solid var(--cabe)}
+  .caps{font:800 64px/.9 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:-.03em}
+  .s{font-size:72px;line-height:.8;display:block;margin:0 0 -6px 6px;transform:rotate(-4deg);transform-origin:left bottom}
+  .red .s{color:var(--mentega)} .yel .s{color:var(--cabe)} .cr .s{color:var(--cabe)}
+</style>
+</head>
+<body>
+<h1>Aksen tulisan gerobak: 4 kandidat</h1>
+<script>
+  const F=[['Yellowtail','Yellowtail'],['Kaushan Script','Kaushan Script'],['Damion','Damion'],['Leckerli One','Leckerli One']];
+  for(const [name,fam] of F){
+    const r=document.createElement('div'); r.className='row';
+    r.innerHTML=`<div class="tag">${name}</div>
+      <div class="cell red"><span class="s" style="font-family:'${fam}'">hari ini</span><span class="caps">Gorengan</span></div>
+      <div class="cell yel"><span class="s" style="font-family:'${fam}'">di sini</span><span class="caps">Mangkal</span></div>
+      <div class="cell cr"><span class="s" style="font-family:'${fam}'">tetangga</span><span class="caps">Kata</span></div>`;
+    document.body.appendChild(r);
+  }
+</script>
+</body>
+</html>

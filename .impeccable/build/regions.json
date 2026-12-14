@@ -1,0 +1,511 @@
+{
+  "regions": [
+    {
+      "id": "nav-wordmark",
+      "kind": "text",
+      "pixelBox": {
+        "x": 48,
+        "y": 19,
+        "w": 167,
+        "h": 48
+      },
+      "note": "small wordmark gorengan. in dark brown condensed bold, top left"
+    },
+    {
+      "id": "nav-links",
+      "kind": "text",
+      "pixelBox": {
+        "x": 537,
+        "y": 29,
+        "w": 436,
+        "h": 28
+      },
+      "note": "nav links Menu, Lokasi, Tentang Kami, Kata Tetangga in small dark sans"
+    },
+    {
+      "id": "hero-pattern",
+      "kind": "image",
+      "pixelBox": {
+        "x": 0,
+        "y": 88,
+        "w": 1024,
+        "h": 914
+      },
+      "note": "the whole hero ground: cream wrapping paper printed edge to edge with a red and green repeat of chilies, woks, fritters and the word gorengan., faint oil stains",
+      "bleed": true
+    },
+    {
+      "id": "hero-title",
+      "kind": "text",
+      "pixelBox": {
+        "x": 183,
+        "y": 238,
+        "w": 657,
+        "h": 178
+      },
+      "note": "huge condensed heavy headline gorengan. with goren in tomato red and gan. in dark brown"
+    },
+    {
+      "id": "hero-sub",
+      "kind": "text",
+      "pixelBox": {
+        "x": 254,
+        "y": 448,
+        "w": 512,
+        "h": 70
+      },
+      "note": "two centred lines Digoreng sedikit-sedikit sepanjang sore, jadi selalu panas. in dark brown sans"
+    },
+    {
+      "id": "hero-cta",
+      "kind": "control",
+      "pixelBox": {
+        "x": 404,
+        "y": 550,
+        "w": 216,
+        "h": 60
+      },
+      "note": "tomato red rounded button Lihat menu with an arrow, cream text"
+    },
+    {
+      "id": "hero-bakwan",
+      "kind": "plate",
+      "pixelBox": {
+        "x": 16,
+        "y": 580,
+        "w": 480,
+        "h": 400
+      },
+      "note": "photo cut-out of a pile of two crispy bakwan vegetable fritters with green chilies around them"
+    },
+    {
+      "id": "hero-tempe",
+      "kind": "plate",
+      "pixelBox": {
+        "x": 536,
+        "y": 568,
+        "w": 470,
+        "h": 425
+      },
+      "note": "photo cut-out of two pieces of tempe mendoan with green chilies"
+    },
+    {
+      "id": "menu-block",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 0,
+        "y": 1002,
+        "w": 1024,
+        "h": 986
+      },
+      "note": "solid flat tomato red block behind the menu, edge to edge",
+      "container": true,
+      "codeDrawn": true
+    },
+    {
+      "id": "menu-flap",
+      "kind": "texture",
+      "pixelBox": {
+        "x": 70,
+        "y": 1500,
+        "w": 70,
+        "h": 60
+      },
+      "note": "creased cream paper flap with faint oil stains, the menu tray lying on the red block"
+    },
+    {
+      "id": "menu-title",
+      "kind": "text",
+      "pixelBox": {
+        "x": 302,
+        "y": 1121,
+        "w": 421,
+        "h": 68
+      },
+      "note": "condensed heavy heading PILIH DARI TUMPUKAN in dark brown with a short red hatched underline"
+    },
+    {
+      "id": "pile-bakwan",
+      "kind": "plate",
+      "pixelBox": {
+        "x": 118,
+        "y": 1250,
+        "w": 222,
+        "h": 188
+      },
+      "note": "photo cut-out of a crispy bakwan fritter"
+    },
+    {
+      "id": "pile-tahu",
+      "kind": "plate",
+      "pixelBox": {
+        "x": 388,
+        "y": 1232,
+        "w": 268,
+        "h": 212
+      },
+      "note": "photo cut-out of tahu isi stuffed tofu, one cut open, with a green chili"
+    },
+    {
+      "id": "pile-tempe",
+      "kind": "plate",
+      "pixelBox": {
+        "x": 670,
+        "y": 1250,
+        "w": 258,
+        "h": 188
+      },
+      "note": "photo cut-out of two tempe mendoan pieces"
+    },
+    {
+      "id": "pile-pisang",
+      "kind": "plate",
+      "pixelBox": {
+        "x": 113,
+        "y": 1582,
+        "w": 243,
+        "h": 192
+      },
+      "note": "photo cut-out of pisang goreng banana fritters with a green chili"
+    },
+    {
+      "id": "pile-cireng",
+      "kind": "plate",
+      "pixelBox": {
+        "x": 399,
+        "y": 1584,
+        "w": 240,
+        "h": 188
+      },
+      "note": "photo cut-out of white cireng with a green chili"
+    },
+    {
+      "id": "pile-risoles",
+      "kind": "plate",
+      "pixelBox": {
+        "x": 670,
+        "y": 1592,
+        "w": 246,
+        "h": 180
+      },
+      "note": "photo cut-out of two golden risoles, one cut open"
+    },
+    {
+      "id": "label-bakwan",
+      "kind": "text",
+      "pixelBox": {
+        "x": 167,
+        "y": 1450,
+        "w": 119,
+        "h": 76
+      },
+      "note": "condensed name BAKWAN over price Rp 1.500"
+    },
+    {
+      "id": "label-tahu",
+      "kind": "text",
+      "pixelBox": {
+        "x": 458,
+        "y": 1450,
+        "w": 110,
+        "h": 76
+      },
+      "note": "condensed name TAHU ISI over price Rp 1.500"
+    },
+    {
+      "id": "label-tempe",
+      "kind": "text",
+      "pixelBox": {
+        "x": 684,
+        "y": 1450,
+        "w": 219,
+        "h": 76
+      },
+      "note": "condensed name TEMPE MENDOAN over price Rp 2.000"
+    },
+    {
+      "id": "label-pisang",
+      "kind": "text",
+      "pixelBox": {
+        "x": 127,
+        "y": 1784,
+        "w": 200,
+        "h": 73
+      },
+      "note": "condensed name PISANG GORENG over price Rp 2.000"
+    },
+    {
+      "id": "label-cireng",
+      "kind": "text",
+      "pixelBox": {
+        "x": 466,
+        "y": 1784,
+        "w": 94,
+        "h": 73
+      },
+      "note": "condensed name CIRENG over price Rp 1.500"
+    },
+    {
+      "id": "label-risoles",
+      "kind": "text",
+      "pixelBox": {
+        "x": 739,
+        "y": 1784,
+        "w": 108,
+        "h": 73
+      },
+      "note": "condensed name RISOLES over price Rp 2.500"
+    },
+    {
+      "id": "pattern-strip",
+      "kind": "texture",
+      "pixelBox": {
+        "x": 0,
+        "y": 1991,
+        "w": 1024,
+        "h": 60
+      },
+      "note": "narrow strip of the red and green repeat pattern between the menu and the cart photo"
+    },
+    {
+      "id": "cart-photo",
+      "kind": "image",
+      "pixelBox": {
+        "x": 0,
+        "y": 2048,
+        "w": 1024,
+        "h": 647
+      },
+      "note": "full-width photograph of a wooden gorengan cart with a glass case on a narrow Indonesian street in late-afternoon light",
+      "bleed": true
+    },
+    {
+      "id": "cart-label",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 51,
+        "y": 2449,
+        "w": 372,
+        "h": 194
+      },
+      "note": "solid tomato red label block on the cart photo",
+      "codeDrawn": true
+    },
+    {
+      "id": "cart-title",
+      "kind": "text",
+      "pixelBox": {
+        "x": 76,
+        "y": 2468,
+        "w": 321,
+        "h": 64
+      },
+      "note": "condensed heavy MANGKAL DI SINI in cream on the red label"
+    },
+    {
+      "id": "cart-address",
+      "kind": "text",
+      "pixelBox": {
+        "x": 76,
+        "y": 2539,
+        "w": 315,
+        "h": 81
+      },
+      "note": "three short cream lines of address and directions"
+    },
+    {
+      "id": "info-block",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 0,
+        "y": 2695,
+        "w": 1024,
+        "h": 377
+      },
+      "note": "solid flat chili green block, edge to edge",
+      "container": true,
+      "codeDrawn": true
+    },
+    {
+      "id": "info-title",
+      "kind": "text",
+      "pixelBox": {
+        "x": 289,
+        "y": 2767,
+        "w": 445,
+        "h": 67
+      },
+      "note": "condensed heading Siapa, Di Mana, Kapan in cream with a red brush underline"
+    },
+    {
+      "id": "info-siapa",
+      "kind": "text",
+      "pixelBox": {
+        "x": 127,
+        "y": 2878,
+        "w": 191,
+        "h": 124
+      },
+      "note": "condensed SIAPA over three small cream lines"
+    },
+    {
+      "id": "info-dimana",
+      "kind": "text",
+      "pixelBox": {
+        "x": 394,
+        "y": 2878,
+        "w": 239,
+        "h": 124
+      },
+      "note": "condensed DI MANA over three small cream lines"
+    },
+    {
+      "id": "info-kapan",
+      "kind": "text",
+      "pixelBox": {
+        "x": 679,
+        "y": 2878,
+        "w": 243,
+        "h": 100
+      },
+      "note": "condensed KAPAN over two small cream lines with the hours 15.00 - 22.00"
+    },
+    {
+      "id": "info-rule-1",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 364,
+        "y": 2881,
+        "w": 6,
+        "h": 124
+      },
+      "note": "thin vertical cream divider between columns",
+      "codeDrawn": true
+    },
+    {
+      "id": "info-rule-2",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 653,
+        "y": 2881,
+        "w": 6,
+        "h": 124
+      },
+      "note": "thin vertical cream divider between columns",
+      "codeDrawn": true
+    },
+    {
+      "id": "voices-title",
+      "kind": "text",
+      "pixelBox": {
+        "x": 364,
+        "y": 3180,
+        "w": 296,
+        "h": 64
+      },
+      "note": "condensed heavy KATA TETANGGA in dark brown with a red brush underline"
+    },
+    {
+      "id": "voice-1",
+      "kind": "text",
+      "pixelBox": {
+        "x": 127,
+        "y": 3299,
+        "w": 318,
+        "h": 95
+      },
+      "note": "name Bu Sri in condensed bold over a two-line quote"
+    },
+    {
+      "id": "voice-2",
+      "kind": "text",
+      "pixelBox": {
+        "x": 550,
+        "y": 3299,
+        "w": 328,
+        "h": 95
+      },
+      "note": "name Mas Andre in condensed bold over a two-line quote"
+    },
+    {
+      "id": "voice-3",
+      "kind": "text",
+      "pixelBox": {
+        "x": 127,
+        "y": 3474,
+        "w": 296,
+        "h": 95
+      },
+      "note": "name Pak RT Bambang in condensed bold over a two-line quote"
+    },
+    {
+      "id": "voice-4",
+      "kind": "text",
+      "pixelBox": {
+        "x": 550,
+        "y": 3474,
+        "w": 296,
+        "h": 95
+      },
+      "note": "name Mbak Nia in condensed bold over a two-line quote"
+    },
+    {
+      "id": "end-block",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 0,
+        "y": 3681,
+        "w": 1024,
+        "h": 415
+      },
+      "note": "solid dark brown closing block, edge to edge",
+      "container": true,
+      "codeDrawn": true
+    },
+    {
+      "id": "end-title",
+      "kind": "text",
+      "pixelBox": {
+        "x": 326,
+        "y": 3768,
+        "w": 374,
+        "h": 124
+      },
+      "note": "huge condensed HABIS! in cream"
+    },
+    {
+      "id": "end-sub",
+      "kind": "text",
+      "pixelBox": {
+        "x": 321,
+        "y": 3911,
+        "w": 382,
+        "h": 38
+      },
+      "note": "line Sampai besok sore, jam 15.00 in cream sans"
+    },
+    {
+      "id": "end-rule",
+      "kind": "chrome",
+      "pixelBox": {
+        "x": 51,
+        "y": 4008,
+        "w": 922,
+        "h": 6
+      },
+      "note": "thin cream hairline above the footer",
+      "codeDrawn": true
+    },
+    {
+      "id": "end-footer",
+      "kind": "text",
+      "pixelBox": {
+        "x": 235,
+        "y": 4026,
+        "w": 553,
+        "h": 51
+      },
+      "note": "two small centred cream lines of footer text"
+    }
+  ]
+}

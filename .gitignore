@@ -1,0 +1,2 @@
+# A directory junction to the gerak repo (C:\Data\dev\gerak), so `gerak check` can resolve its imports.
+node_modules/

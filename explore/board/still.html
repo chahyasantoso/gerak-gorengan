@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gorengan · brosur diam (papan)</title>
+<!-- A still brochure: every section of D designed as a page, with no motion. Direction: "A with B's rhythm",
+     Tacos Aquí's system (red/yellow/cream, visible rules, sign-painted accent words, line drawings, pattern paper)
+     with Shopify Editions' rhythm (the same opener for every chapter, loud openers alternating with quiet pages).
+     The chapters follow one afternoon at the cart: 15.00, 16.30, 19.00, 22.00.
+     PLACEHOLDERS: the four opener photos (op-*.webp) and food-top.webp are AI-made examples (Flow). Replace them with
+     real photos of the real cart, seller and street before anything goes live. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;500;700&family=Kaushan+Script&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#D2362A; --yellow:#F3D98B; --cream:#FBF3E6; --coffee:#3B2A20; --ink:#2A1D16;
+    --m:48px;              /* the one outer margin, every section */
+    --gap:24px;            /* column gap */
+    --rule:1.5px solid var(--red);
+  }
+  @media (max-width:760px){ :root{ --m:20px; --gap:14px; } }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--cream);color:var(--ink);font:400 17px/1.5 "DM Sans",sans-serif}
+  body{overflow-x:clip}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+
+  /* type system: kicker, script accent, caps headline, body */
+  .kick{font:700 13px/1 "DM Sans";letter-spacing:.14em;text-transform:uppercase}
+  .script{font-family:"Kaushan Script",cursive;font-weight:400;text-transform:none;letter-spacing:0}
+  .caps{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;text-transform:uppercase;line-height:.86;letter-spacing:-.01em}
+  .h2{font-size:clamp(44px,6.2vw,92px)}
+  .h3{font-size:clamp(26px,2.4vw,34px);line-height:.95}
+
+  /* the grid: 12 columns on desktop, 4 on phone, same margin everywhere */
+  .wrap{padding:0 var(--m)}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gap)}
+  @media (max-width:760px){ .grid{grid-template-columns:repeat(4,1fr)} }
+
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font:700 16px "DM Sans";text-decoration:none;white-space:nowrap}
+  .btn.red{background:var(--red);color:var(--cream)}
+  .btn.cream{background:var(--cream);color:var(--ink)}
+  .btn.line{border:1.5px solid currentColor}
+
+  /* ---------- top bar ---------- */
+  .bar{display:flex;align-items:center;justify-content:space-between;height:64px;border-bottom:var(--rule);background:var(--cream)}
+  .mark{font:800 26px/1 "Bricolage Grotesque";letter-spacing:-.02em;text-decoration:none}
+  .mark b{color:var(--red)}
+  .bar nav{display:flex;gap:28px}
+  .bar nav a{text-decoration:none;font-weight:500}
+  .bar .open{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--red)}
+  .bar .open i{width:9px;height:9px;border-radius:50%;background:#2E9E4F}
+  @media (max-width:760px){ .bar nav{display:none} }
+
+  /* ---------- the opener: one formula for every chapter ---------- */
+  .opener{padding:var(--m)}
+  .opener.red{background:var(--red)} .opener.yellow{background:var(--yellow)} .opener.night{background:var(--coffee)}
+  .frame{position:relative;height:min(calc(100vh - 2*var(--m)),820px);min-height:520px;overflow:hidden}
+  .frame > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,60% 50%)}
+  .frame::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(25,14,8,.78) 0%,rgba(25,14,8,.45) 38%,rgba(25,14,8,0) 62%),
+               linear-gradient(0deg,rgba(25,14,8,.55) 0%,rgba(25,14,8,0) 40%)}
+  .o-top{position:absolute;z-index:2;top:24px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center;color:var(--cream)}
+  .index{display:flex;gap:6px}
+  .index span{font:700 13px/1 "DM Sans";letter-spacing:.06em;padding:8px 11px;border:1.5px solid rgba(251,243,230,.5);border-radius:999px;background:rgba(25,14,8,.55)}
+  .index span.on{background:var(--cream);color:var(--ink);border-color:var(--cream);opacity:1}
+  .o-body{position:absolute;z-index:2;left:28px;bottom:28px;max-width:min(680px,62%);color:var(--cream)}
+  .time{display:inline-flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .time b{font:800 clamp(34px,3.4vw,46px)/1 "Bricolage Grotesque";font-variant-numeric:tabular-nums;padding:6px 12px 4px;border:2px solid currentColor}
+  .time small{font:700 13px/1.2 "DM Sans";letter-spacing:.14em;text-transform:uppercase;max-width:9em}
+  .o-head{position:relative;padding-top:clamp(34px,3.6vw,52px)}
+  .o-head .script{position:absolute;top:0;left:.1em;font-size:clamp(40px,4.6vw,66px);line-height:1;color:var(--yellow);transform:rotate(-6deg);transform-origin:left bottom;z-index:1}
+  .o-head .caps{display:block;font-size:clamp(76px,11.5vw,168px);color:var(--cream)}
+  .o-body p{max-width:30em;margin:16px 0 22px;font-size:18px;opacity:.92}
+  .o-body .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .ph{position:absolute;z-index:2;right:12px;bottom:10px;font:500 11px/1 "DM Sans";color:rgba(251,243,230,.75);letter-spacing:.04em}
+  .opener.yellow .time{color:var(--yellow)}
+  @media (max-width:760px){
+    .frame{height:calc(100svh - 2*var(--m) - 64px);min-height:600px}
+    .frame::after{background:linear-gradient(0deg,rgba(25,14,8,.86) 0%,rgba(25,14,8,.5) 45%,rgba(25,14,8,.1) 75%)}
+    .o-top{top:16px;left:16px;right:16px}
+    .index span{padding:7px 8px;font-size:11px}
+    .index span:not(.on){display:none}
+    .o-body{left:18px;right:18px;bottom:20px;max-width:none}
+    .o-head .caps{font-size:clamp(46px,14.2vw,84px)}
+    .o-head .script{font-size:42px}
+    .o-body p{font-size:16px}
+  }
+
+  /* ---------- ribbon: the yellow band, straight and tilted ---------- */
+  .ribbon{position:relative;z-index:3;height:0;overflow-x:clip;overflow-y:visible}
+  .ribbon div{position:absolute;left:-4vw;right:-4vw;top:-34px;height:68px;background:var(--yellow);transform:rotate(-2.2deg);
+    display:flex;align-items:center;gap:28px;white-space:nowrap;overflow:hidden;font:800 28px/1 "Bricolage Grotesque";text-transform:uppercase;color:var(--ink);
+    border-top:var(--rule);border-bottom:var(--rule)}
+  .ribbon span{display:inline-flex;align-items:center;gap:28px}
+  .ribbon img{height:20px;width:auto;transform:rotate(-25deg)}
+  @media (max-width:760px){ .ribbon div{height:52px;top:-26px;font-size:21px;gap:18px} .ribbon span{gap:18px} }
+
+  /* ---------- quiet pages ---------- */
+  .quiet{padding-top:calc(var(--m)*2.2);padding-bottom:calc(var(--m)*2)}
+  .q-head{align-items:end;padding-bottom:28px;border-bottom:var(--rule)}
+  .q-head .lead{grid-column:1 / span 7}
+  .q-head .side{grid-column:9 / span 4;font-size:18px}
+  .q-head .kick{color:var(--red);display:block;margin-bottom:18px}
+  .q-head .script{color:var(--red);font-size:.62em;display:inline-block;transform:rotate(-5deg) translateY(-.1em);margin-left:.08em}
+  @media (max-width:760px){ .q-head .lead,.q-head .side{grid-column:1 / -1} .q-head .side{margin-top:16px;font-size:16px} }
+
+  /* menu: a ruled board of six */
+  .menu-top{margin-top:var(--gap);align-items:stretch}
+  .menu-top .photo{grid-column:1 / span 7;position:relative;aspect-ratio:4/3;overflow:hidden;border:var(--rule)}
+  .menu-top .photo img{width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+  .menu-top .photo .ph{color:rgba(59,42,32,.7)}
+  .menu-top .note{grid-column:8 / span 5;display:flex;flex-direction:column;justify-content:space-between;border:var(--rule);padding:28px;background:var(--red);color:var(--cream)}
+  .menu-top .note .caps{font-size:clamp(40px,4.4vw,64px)}
+  .menu-top .note .script{color:var(--yellow);font-size:.7em;display:inline-block;transform:rotate(-5deg)}
+  .menu-top .note p{margin:18px 0 24px;max-width:24em}
+  .menu-top .note img{width:42%;align-self:flex-end;margin-top:-10px;filter:brightness(0) invert(.96) sepia(.2)}
+  @media (max-width:760px){ .menu-top .photo,.menu-top .note{grid-column:1 / -1} .menu-top .note{margin-top:var(--gap)} }
+
+  .items{display:grid;grid-template-columns:repeat(3,1fr);margin-top:var(--gap);border-top:var(--rule);border-left:var(--rule)}
+  .item{border-right:var(--rule);border-bottom:var(--rule);display:grid;grid-template-columns:44% 1fr;min-height:250px}
+  .item .pic{background:var(--cream) url(img/pattern.webp) 0 0/260px;border-right:var(--rule);display:grid;place-items:center;position:relative}
+  .item .pic img{width:88%;filter:drop-shadow(0 10px 14px rgba(59,42,32,.25))}
+  .item .n{position:absolute;top:10px;left:12px;font:800 15px/1 "Bricolage Grotesque";background:var(--cream);padding:5px 7px;border:var(--rule);color:var(--red)}
+  .item .txt{padding:22px 22px 20px;display:flex;flex-direction:column}
+  .item .price{font:700 14px/1 "DM Sans";color:var(--red);letter-spacing:.08em;text-transform:uppercase}
+  .item h3{margin:10px 0 10px}
+  .item p{font-size:15px;line-height:1.45;color:#5C4A3E;flex:1}
+  .item .add{margin-top:14px;align-self:flex-start;font:700 14px/1 "DM Sans";padding:10px 16px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none}
+  @media (max-width:1100px){ .items{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:760px){
+    .items{grid-template-columns:1fr 1fr}
+    .item{min-height:0;grid-template-columns:1fr}
+    .item .pic{border-right:0;border-bottom:var(--rule);aspect-ratio:1}
+    .item .txt{padding:12px 12px 14px}
+    .item h3{font-size:22px;margin:6px 0 0}
+    .item .price{font-size:12px}
+    .item p{display:none}   /* on a phone the description shows when a piece is tapped */
+    .item .add{margin-top:12px;padding:8px 12px;font-size:13px}
+  }
+
+  /* info: siapa, di mana, kapan */
+  .info{margin-top:var(--gap);border-top:var(--rule);border-left:var(--rule);display:grid;grid-template-columns:repeat(3,1fr)}
+  .cell{border-right:var(--rule);border-bottom:var(--rule);padding:28px;position:relative;min-height:360px;display:flex;flex-direction:column}
+  .cell .big{font:800 clamp(64px,7vw,104px)/.8 "Bricolage Grotesque";color:var(--red);font-variant-numeric:tabular-nums}
+  .cell h3{margin:22px 0 12px}
+  .cell p{max-width:22em}
+  .cell .draw{position:absolute;right:22px;top:22px;width:34%;max-width:150px}
+  .cell .pill{margin-top:16px;align-self:flex-start}
+  .hours{list-style:none;margin-top:4px}
+  .hours li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(210,54,42,.5);max-width:20em}
+  .hours li span{font-weight:700;font-variant-numeric:tabular-nums}
+  .ph-t{margin-top:auto;padding-top:14px;font-size:12px;color:#93675A}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);border-left:var(--rule)}
+  .stat{border-right:var(--rule);border-bottom:var(--rule);padding:22px 28px;display:flex;align-items:baseline;gap:14px;background:var(--yellow)}
+  .stat b{font:800 clamp(34px,3.6vw,52px)/1 "Bricolage Grotesque";color:var(--ink)}
+  .stat small{font-weight:500}
+  @media (max-width:760px){
+    .info,.stats{grid-template-columns:1fr}
+    .cell{min-height:0;padding:22px 20px}
+    .cell .draw{width:30%;right:14px;top:16px;bottom:auto}
+    .stat{padding:16px 20px}
+  }
+
+  /* reviews: on the grid, not scattered */
+  .reviews{margin-top:var(--gap);display:grid;grid-template-columns:repeat(4,1fr);border-top:var(--rule);border-left:var(--rule)}
+  .rv{border-right:var(--rule);border-bottom:var(--rule);padding:24px;display:flex;flex-direction:column;gap:14px;min-height:220px}
+  .rv .stars{color:var(--red);letter-spacing:3px;font-size:15px}
+  .rv q{quotes:none;font-size:17px;line-height:1.45;flex:1}
+  .rv b{font:700 13px/1 "DM Sans";letter-spacing:.12em;text-transform:uppercase}
+  .rv.big{grid-column:span 2;grid-row:span 2;background:var(--red);color:var(--cream);justify-content:space-between;padding:32px}
+  .rv.big q{font:800 clamp(30px,3.2vw,46px)/1.02 "Bricolage Grotesque";text-transform:uppercase;flex:0}
+  .rv.big .stars{color:var(--yellow)}
+  .rv.big .script{color:var(--yellow);font-size:30px}
+  .socials{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  @media (max-width:1100px){ .reviews{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:760px){ .reviews{grid-template-columns:1fr} .rv{min-height:0;padding:20px} .rv.big{grid-column:auto;grid-row:auto;padding:24px} .rv.more{display:none} }
+
+  /* ---------- footer: 22.00, the only dark section ---------- */
+  .foot{background:var(--coffee);color:var(--cream);padding:0 var(--m) var(--m)}
+  .foot .opener{padding:var(--m) 0}
+  .f-grid{border-top:1.5px solid rgba(251,243,230,.35);padding-top:32px;align-items:end}
+  .f-word{grid-column:1 / span 8;font:800 clamp(80px,13vw,200px)/.8 "Bricolage Grotesque";letter-spacing:-.03em}
+  .f-word b{color:var(--red)}
+  .f-side{grid-column:9 / span 4;display:flex;flex-direction:column;gap:16px}
+  .f-side .kick{color:var(--yellow)}
+  .f-draws{display:flex;gap:18px;align-items:flex-end}
+  .f-draws img{height:96px;width:auto;filter:brightness(0) invert(.92) sepia(.3)}
+  .f-small{grid-column:1 / -1;display:flex;justify-content:space-between;margin-top:36px;font-size:13px;opacity:.65}
+  @media (max-width:760px){ .f-word,.f-side{grid-column:1 / -1} .f-side{margin-top:24px} .f-small{flex-direction:column;gap:6px} }
+</style>
+</head>
+<body>
+
+<header class="bar wrap">
+  <a class="mark" href="#">gorengan<b>.</b></a>
+  <nav><a href="#menu">Menu</a><a href="#lokasi">Lokasi</a><a href="#tetangga">Kata tetangga</a></nav>
+  <span class="open"><i></i>Buka · sampai 22.00</span>
+</header>
+
+<!-- ===== 15.00 · opener 01, red ===== -->
+<section class="opener red">
+  <div class="frame" style="--pos:58% 50%">
+    <img src="img/op-1500.webp" alt="Adonan bakwan dituang ke minyak panas di wajan"><!-- placeholder photo -->
+    <div class="o-top"><span class="kick">Satu sore di gerobak</span>
+      <div class="index"><span class="on">15.00</span><span>16.30</span><span>19.00</span><span>22.00</span></div></div>
+    <div class="o-body">
+      <div class="time"><b>15.00</b><small>Minyak sudah panas</small></div>
+      <h1 class="o-head"><span class="script">hari ini</span><span class="caps">Gorengan</span></h1>
+      <p>Digoreng sedikit-sedikit sepanjang sore, jadi yang kamu ambil selalu masih panas.</p>
+      <div class="ctas"><a class="btn cream" href="#menu">Pilih gorengan ↓</a><a class="btn line" href="#">Pesan lewat WhatsApp</a></div>
+    </div>
+    <span class="ph">Foto contoh</span>
+  </div>
+</section>
+
+<div class="ribbon" aria-hidden="true"><div>
+  <span>Buka 15.00–22.00<img src="../img/chili-1.webp" alt=""></span><span>Kriuk<img src="../img/chili-1.webp" alt=""></span><span>Panas<img src="../img/chili-1.webp" alt=""></span><span>Murah<img src="../img/chili-1.webp" alt=""></span><span>Digoreng tiap hari<img src="../img/chili-1.webp" alt=""></span><span>Cabe rawit gratis<img src="../img/chili-1.webp" alt=""></span><span>Buka 15.00–22.00<img src="../img/chili-1.webp" alt=""></span><span>Kriuk<img src="../img/chili-1.webp" alt=""></span>
+</div></div>
+
+<!-- ===== quiet page · the menu ===== -->
+<section class="quiet wrap" id="menu">
+  <div class="grid q-head">
+    <div class="lead"><span class="kick">Menu · 6 jenis</span><h2 class="caps h2">Pilih yang <span class="script">kamu</span> mau.</h2></div>
+    <p class="side">Mulai Rp1.500 per biji. Klik gorengan untuk lihat lebih dekat, lalu masukkan ke kantong.</p>
+  </div>
+
+  <div class="grid menu-top">
+    <div class="photo"><img src="img/food-top.webp" alt="Bakwan, tahu isi, mendoan, pisang goreng, cireng dan risoles di atas kertas bungkus"><!-- placeholder photo --><span class="ph">Foto contoh</span></div>
+    <div class="note">
+      <div><h3 class="caps"><span class="script">yang</span><br>paling laris</h3>
+      <p>Bakwan dan mendoan habis duluan. Datang sebelum jam 19.00 kalau mau kebagian yang masih panas.</p>
+      <a class="btn cream" href="#">Pesan lewat WhatsApp</a></div>
+      <img src="img/draw-chili.webp" alt="">
+    </div>
+  </div>
+
+  <div class="items">
+    <article class="item"><div class="pic"><span class="n">01</span><img src="../img/g/bakwan-1.webp" alt="Bakwan"></div>
+      <div class="txt"><span class="price">Rp2.000 / biji</span><h3 class="caps h3">Bakwan</h3><p>Kol, wortel dan daun bawang dalam adonan tepung, pinggirnya kriuk.</p><a class="add" href="#">+ Ke kantong</a></div></article>
+    <article class="item"><div class="pic"><span class="n">02</span><img src="../img/g/tahu-isi-1.webp" alt="Tahu isi"></div>
+      <div class="txt"><span class="price">Rp2.000 / biji</span><h3 class="caps h3">Tahu isi</h3><p>Tahu goreng diisi tumisan sayur dan bihun.</p><a class="add" href="#">+ Ke kantong</a></div></article>
+    <article class="item"><div class="pic"><span class="n">03</span><img src="../img/g/mendoan-1.webp" alt="Tempe mendoan"></div>
+      <div class="txt"><span class="price">Rp2.000 / biji</span><h3 class="caps h3">Tempe mendoan</h3><p>Tempe tipis berbalut adonan berbumbu daun bawang, digoreng setengah matang.</p><a class="add" href="#">+ Ke kantong</a></div></article>
+    <article class="item"><div class="pic"><span class="n">04</span><img src="../img/g/pisang-goreng-1.webp" alt="Pisang goreng"></div>
+      <div class="txt"><span class="price">Rp2.500 / biji</span><h3 class="caps h3">Pisang goreng</h3><p>Pisang kepok berbalut tepung, manis di dalam, garing di luar.</p><a class="add" href="#">+ Ke kantong</a></div></article>
+    <article class="item"><div class="pic"><span class="n">05</span><img src="../img/g/cireng-1.webp" alt="Cireng"></div>
+      <div class="txt"><span class="price">Rp1.500 / biji</span><h3 class="caps h3">Cireng</h3><p>Aci goreng yang kenyal, garing di luar, enak dicocol sambal rujak.</p><a class="add" href="#">+ Ke kantong</a></div></article>
+    <article class="item"><div class="pic"><span class="n">06</span><img src="../img/g/risoles-1.webp" alt="Risoles"></div>
+      <div class="txt"><span class="price">Rp3.000 / biji</span><h3 class="caps h3">Risoles</h3><p>Kulit dadar isi ragout ayam dan sayur, berbalut tepung roti.</p><a class="add" href="#">+ Ke kantong</a></div></article>
+  </div>
+  <p class="ph-t">Deskripsi dan harga contoh.</p>
+</section>
+
+<!-- ===== 16.30 · opener 02, yellow ===== -->
+<section class="opener yellow" id="lokasi">
+  <div class="frame" style="--pos:70% 50%">
+    <img src="img/op-1630.webp" alt="Gerobak gorengan parkir di pinggir gang"><!-- placeholder photo -->
+    <div class="o-top"><span class="kick">Satu sore di gerobak</span>
+      <div class="index"><span>15.00</span><span class="on">16.30</span><span>19.00</span><span>22.00</span></div></div>
+    <div class="o-body">
+      <div class="time"><b>16.30</b><small>Gerobak sampai</small></div>
+      <h2 class="o-head"><span class="script">di sini</span><span class="caps">Mangkal</span></h2>
+      <p>Tiap sore di tempat yang sama, depan minimarket. Cari tenda garis merah.</p>
+      <div class="ctas"><a class="btn cream" href="#">Buka Google Maps →</a></div>
+    </div>
+    <span class="ph">Foto contoh</span>
+  </div>
+</section>
+
+<!-- ===== quiet page · siapa, di mana, kapan ===== -->
+<section class="quiet wrap">
+  <div class="grid q-head">
+    <div class="lead"><span class="kick">Tentang gerobak ini</span><h2 class="caps h2">Siapa, di mana, <span class="script">kapan</span>.</h2></div>
+    <p class="side">Gerobak gorengan keluarga, satu tempat, satu sore penuh. Semua yang perlu kamu tahu sebelum mampir.</p>
+  </div>
+  <div class="info">
+    <div class="cell"><span class="big">01</span><h3 class="caps h3">Siapa</h3>
+      <p>Gerobak gorengan keluarga. Kami goreng sedikit-sedikit sepanjang hari, jadi yang kamu ambil selalu masih panas.</p>
+      <p class="ph-t">Teks contoh.</p><img class="draw" src="img/draw-seller.webp" alt=""></div>
+    <div class="cell"><span class="big">02</span><h3 class="caps h3">Di mana</h3>
+      <p>Jl. Contoh Raya No. 12, depan minimarket, Kota Contoh.</p><a class="btn red pill" href="#">Buka Google Maps →</a>
+      <p class="ph-t">Alamat contoh.</p><img class="draw" src="img/draw-cart.webp" alt=""></div>
+    <div class="cell"><span class="big">03</span><h3 class="caps h3">Kapan</h3>
+      <ul class="hours"><li>Senin – Jumat<span>15.00 – 21.00</span></li><li>Sabtu – Minggu<span>14.00 – 22.00</span></li></ul>
+      <p class="ph-t">Jam contoh.</p><img class="draw" src="img/draw-wok.webp" alt=""></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>6</b><small>jenis gorengan</small></div>
+    <div class="stat"><b>Rp1.500</b><small>mulai, per biji</small></div>
+    <div class="stat"><b>Tiap hari</b><small>digoreng baru</small></div>
+  </div>
+</section>
+
+<!-- ===== 19.00 · opener 03, red ===== -->
+<section class="opener red" id="tetangga">
+  <div class="frame" style="--pos:64% 50%">
+    <img src="img/op-1900.webp" alt="Tetangga membeli gorengan di gerobak waktu magrib"><!-- placeholder photo -->
+    <div class="o-top"><span class="kick">Satu sore di gerobak</span>
+      <div class="index"><span>15.00</span><span>16.30</span><span class="on">19.00</span><span>22.00</span></div></div>
+    <div class="o-body">
+      <div class="time"><b>19.00</b><small>Tetangga mampir</small></div>
+      <h2 class="o-head"><span class="script">kata</span><span class="caps">Tetangga</span></h2>
+      <p>Yang paling tahu rasanya adalah yang beli tiap sore.</p>
+    </div>
+    <span class="ph">Foto contoh</span>
+  </div>
+</section>
+
+<!-- ===== quiet page · reviews ===== -->
+<section class="quiet wrap">
+  <div class="grid q-head">
+    <div class="lead"><span class="kick">Ulasan · 4,9 dari 5</span><h2 class="caps h2">Langganan <span class="script">tiap</span> sore.</h2></div>
+    <p class="side">Dari tetangga sekitar gang. Ulasan contoh, nanti diganti ulasan Google yang asli.</p>
+  </div>
+  <div class="reviews">
+    <article class="rv big"><span class="stars">★★★★★</span><q>Minyaknya bersih, nggak bikin eneg. Beli sepuluh, habis sendiri.</q><div><span class="script">Intan</span></div></article>
+    <article class="rv"><span class="stars">★★★★★</span><q>Bakwannya kriuk sampai gigitan terakhir. Cabe rawitnya juga nggak pelit.</q><b>Dimas</b></article>
+    <article class="rv"><span class="stars">★★★★★</span><q>Mendoannya tipis dan masih panas waktu sampai rumah. Langganan tiap sore.</q><b>Sari</b></article>
+    <article class="rv"><span class="stars">★★★★★</span><q>Tahu isinya penuh sayur, bukan cuma tepung. Ini yang dicari.</q><b>Ayu</b></article>
+    <article class="rv more"><span class="stars">★★★★★</span><q>Tiap pulang kerja mampir. Belum pernah kecewa.</q><b>Tono</b></article>
+  </div>
+  <div class="socials"><a class="btn red" href="#">Tulis ulasan di Google</a><a class="btn line" href="#">@gorengan di Instagram</a><a class="btn line" href="#">@gorengan di TikTok</a></div>
+</section>
+
+<!-- ===== 22.00 · footer, the only dark section ===== -->
+<div class="ribbon" aria-hidden="true"><div>
+  <span>Buka 15.00–22.00<img src="../img/chili-1.webp" alt=""></span><span>Sampai besok<img src="../img/chili-1.webp" alt=""></span><span>Kriuk<img src="../img/chili-1.webp" alt=""></span><span>Panas<img src="../img/chili-1.webp" alt=""></span><span>Buka 15.00–22.00<img src="../img/chili-1.webp" alt=""></span><span>Sampai besok<img src="../img/chili-1.webp" alt=""></span><span>Kriuk<img src="../img/chili-1.webp" alt=""></span><span>Panas<img src="../img/chili-1.webp" alt=""></span>
+</div></div>
+<footer class="foot">
+  <section class="opener night">
+    <div class="frame" style="--pos:66% 50%">
+      <img src="img/op-2200.webp" alt="Etalase gerobak yang sudah kosong di malam hari"><!-- placeholder photo -->
+      <div class="o-top"><span class="kick">Satu sore di gerobak</span>
+        <div class="index"><span>15.00</span><span>16.30</span><span>19.00</span><span class="on">22.00</span></div></div>
+      <div class="o-body">
+        <div class="time"><b>22.00</b><small>Etalase kosong</small></div>
+        <h2 class="o-head"><span class="script">sampai besok</span><span class="caps">Habis!</span></h2>
+        <p>Besok kami goreng lagi dari jam 15.00. Mau aman? Pesan dulu lewat WhatsApp.</p>
+        <div class="ctas"><a class="btn red" href="#">Pesan lewat WhatsApp</a></div>
+      </div>
+      <span class="ph">Foto contoh</span>
+    </div>
+  </section>
+  <div class="grid f-grid">
+    <div class="f-word">gorengan<b>.</b></div>
+    <div class="f-side">
+      <span class="kick">Jl. Contoh Raya No. 12 · Kota Contoh</span>
+      <span>Senin – Jumat 15.00 – 21.00<br>Sabtu – Minggu 14.00 – 22.00</span>
+      <div class="f-draws"><img src="img/draw-chili.webp" alt=""><img src="img/draw-wok.webp" alt=""></div>
+    </div>
+    <div class="f-small"><span>© gorengan. Digoreng tiap hari.</span><span>Alamat, jam dan foto contoh.</span></div>
+  </div>
+</footer>
+
+</body>
+</html>

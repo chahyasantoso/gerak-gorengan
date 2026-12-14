@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gorengan · Broadsheet Tray-Liner Print Proof</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231F1210'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23D64020'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23E6BE53'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brochure.css">
+</head>
+<body>
+
+<!-- Subtle tactile uncoated paper grain overlay across entire broadsheet -->
+<svg class="paper-grain-defs" aria-hidden="true">
+  <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" result="noise"/>
+    <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
+  </filter>
+</svg>
+<div class="paper-grain-layer" aria-hidden="true">
+  <svg width="100%" height="100%" preserveAspectRatio="none">
+    <rect width="100%" height="100%" filter="url(#paper-grain)"/>
+  </svg>
+</div>
+
+<main class="broadsheet">
+
+  <!-- ======================================================================
+       BAND 1 · MONUMENTAL COVER (920px · #F5EFE6 Uncoated Bone Paper)
+       ====================================================================== -->
+  <section class="band band-cover" id="band-01" aria-label="Band 01 — Sampul Broadsheet Gorengan">
+    <!-- Monumental Top-Down Wok Rising From Bottom-Center & Bleeding Past Seam -->
+    <div class="cover-wok" aria-hidden="true">
+      <img class="cover-wok-img" src="../proto-orbit/img/wok-topdown.webp" alt="">
+      <div class="cover-oil-well">
+        <img class="oil-fry fry-1" src="../img/g/bakwan-2.webp" alt="">
+        <img class="oil-fry fry-2" src="../img/g/tahu-isi-2.webp" alt="">
+        <img class="oil-fry fry-3" src="../img/g/mendoan-1.webp" alt="">
+      </div>
+    </div>
+
+    <div class="frame cover-frame">
+      <!-- Architectural Top Folio -->
+      <header class="top-folio">
+        <div class="folio-left">
+          <span>NO. 04</span>
+          <span class="folio-slash" aria-hidden="true">/</span>
+          <span>EDISI SORE BANDUNG</span>
+          <span class="folio-sep" aria-hidden="true">·</span>
+          <span class="folio-open"><i class="dot-rawit" aria-hidden="true"></i>BUKA 15.00–21.00</span>
+        </div>
+
+        <a class="wordmark" href="#band-01">gorengan<b>.</b></a>
+
+        <div class="folio-right">
+          <nav class="folio-nav" aria-label="Navigasi broadsheet">
+            <a class="is-active" href="#band-01" aria-current="page">01 SAMPUL</a>
+            <a href="#band-02">02 KISAH</a>
+            <a href="#band-03">03 DAFTAR</a>
+            <a href="#band-04">04 MANGKAL</a>
+          </nav>
+          <a class="wajan-box" href="#band-03" aria-label="Isi wajan 3 biji">WAJAN · 03</a>
+        </div>
+      </header>
+
+      <!-- Whisper-quiet Print Sub-Rule -->
+      <div class="cover-subrule">
+        <span>BROADSHEET TRAY-LINER · VOL. IV</span>
+        <span>DIGORENG LANGSUNG DI TEPI JALAN · MINYAK BENING</span>
+        <span>JL. KENANGA RAYA NO. 12</span>
+      </div>
+
+      <!-- Kvart / Café Troebel Monumental Type + Layered Food Object Stage -->
+      <div class="cover-stage">
+        <h1 class="monumental-type" aria-label="Gorengan">GORENGAN</h1>
+
+        <img class="flank-piece flank-left" src="../img/g/risoles-1.webp" alt="" aria-hidden="true">
+        <img class="flank-piece flank-right" src="../img/g/tahu-isi-1.webp" alt="" aria-hidden="true">
+
+        <div class="hero-object">
+          <img class="hero-bakwan" src="../img/g/bakwan-1.webp" alt="Bakwan Sayur renyah keemasan baru diangkat dari wajan">
+          <div class="price-tag" aria-label="Harga Rp 2.000 per biji">RP 2.000 / BIJI</div>
+        </div>
+      </div>
+
+      <!-- Architectural Margin Specs (Cols 1-3 & Cols 10-12) -->
+      <div class="grid-12 cover-specs">
+        <aside class="spec-left">
+          <div class="spec-kicker">
+            <span class="spec-num">01 / 06</span>
+            <span class="spec-dash" aria-hidden="true">—</span>
+            <span class="spec-name">BAKWAN SAYUR</span>
+          </div>
+          <p class="spec-note">“Kol, wortel &amp; pinggiran kriuk. Klik untuk cemplungin ke wajan.”</p>
+          <ol class="spec-index" aria-label="Indeks enam gorengan">
+            <li class="is-active">01</li>
+            <li>02</li>
+            <li>03</li>
+            <li>04</li>
+            <li>05</li>
+            <li>06</li>
+          </ol>
+        </aside>
+
+        <aside class="spec-right">
+          <p class="sr-title">DIGORENG DADAKAN</p>
+          <p class="sr-sub">MINYAK BARU TIAP SORE</p>
+          <div class="sr-temp">180°C · 02:45</div>
+          <div class="sr-stamp">KLOTER SORE · BDG</div>
+        </aside>
+      </div>
+
+      <!-- Bottom-Left Quiet Cue + Bottom-Right Dark Espresso Order Ledger -->
+      <div class="cover-bottom">
+        <a class="scroll-cue" href="#band-02">↓ 02 / MANIFESTO MINYAK BERSIH</a>
+
+        <aside class="cover-ledger" aria-label="Ringkasan wajan saat ini">
+          <div class="ledger-count">
+            <span>03 DI WAJAN</span>
+            <span class="ledger-dot" aria-hidden="true">·</span>
+            <strong>RP 6.000</strong>
+          </div>
+          <a class="ledger-cta" href="#band-04">ANGKAT &amp; PESAN →</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ======================================================================
+       BAND 2 · ASYMMETRIC PHOTOGRAPHIC × BURNT SAMBAL INTERLUDE (760px)
+       ====================================================================== -->
+  <section class="band band-craft" id="band-02" aria-label="Band 02 — Manifesto Minyak Bersih">
+    <!-- Left 58% Full-Bleed Editorial Street-Cart Photo -->
+    <figure class="craft-photo">
+      <img src="../video-pool/keyframe-03-piles.png" alt="Gunungan gorengan renyah hangat di balik kaca etalase gerobak sore Jl. Kenanga">
+      <div class="photo-scrim" aria-hidden="true"></div>
+      <figcaption class="photo-caption-wrap">
+        <blockquote class="photo-quote">“Bukan gorengan dingin yang nunggu dibeli.”</blockquote>
+        <div class="photo-plate-meta">
+          <span>FIG. 01 — GUNUNGAN KLOTER SORE · ETALASE JL. KENANGA NO. 12</span>
+          <span>17:05 WIB</span>
+        </div>
+      </figcaption>
+    </figure>
+
+    <!-- Right 42% Disciplined Burnt Sambal Column -->
+    <div class="craft-manifesto">
+      <header class="manifesto-head">
+        <span class="manifesto-kicker">02 / MANIFESTO MINYAK BERSIH</span>
+        <h2 class="manifesto-title">
+          <span>MINYAK BARU.</span>
+          <em>KLOTER KECIL.</em>
+        </h2>
+        <p class="manifesto-lead">Setiap kloter digoreng dalam minyak bening 180°C — renyah di luar, bersih tanpa sisa jelantah.</p>
+      </header>
+
+      <ol class="manifesto-specs">
+        <li>
+          <span class="ms-num">01</span>
+          <div class="ms-body">
+            <strong>Minyak ganti tiap sore</strong>
+            <span>— Bukan jelantah kemarin. Begitu turun warna, langsung diganti bening.</span>
+          </div>
+        </li>
+        <li>
+          <span class="ms-num">02</span>
+          <div class="ms-body">
+            <strong>Goreng sedikit-sedikit</strong>
+            <span>— Selalu baru tiris dari wajan, bukan numpuk dingin berjam-jam.</span>
+          </div>
+        </li>
+        <li>
+          <span class="ms-num">03</span>
+          <div class="ms-body">
+            <strong>Rawit hijau gratis</strong>
+            <span>— Diselipkan segar di tiap kantong tanpa perlu minta dua kali.</span>
+          </div>
+        </li>
+      </ol>
+
+      <!-- Architectural Raw -> Golden Specimen Plate -->
+      <div class="specimen-plate" aria-label="Perbandingan adonan mentah dan bakwan matang panas">
+        <div class="specimen-bar">
+          <span>ADONAN MENTAH · 00:00</span>
+          <span>ANGKAT PANAS · 02:45</span>
+        </div>
+        <div class="specimen-stage">
+          <div class="specimen-half-left" aria-hidden="true"></div>
+          <div class="specimen-half-right" aria-hidden="true"></div>
+
+          <div class="specimen-stack">
+            <img class="spec-cooked" src="../img/g/bakwan-1.webp" alt="Bakwan matang keemasan menit 02:45">
+            <img class="spec-raw" src="../proto-pour/img/raw-bakwan.webp" alt="Adonan bakwan mentah menit 00:00">
+          </div>
+
+          <div class="specimen-divider" aria-hidden="true">
+            <span class="specimen-handle">◀▶</span>
+          </div>
+
+          <span class="cobalt-stamp">0% JELANTAH</span>
+          <span class="specimen-code">180°C · BAKWAN</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ======================================================================
+       BAND 3 · FUKU-INSPIRED BROADSHEET TRAY-LINER MENU (min-height: 980px)
+       ====================================================================== -->
+  <section class="band band-menu" id="band-03" aria-label="Band 03 — Daftar Gorengan Broadsheet">
+    <div class="frame">
+      <!-- Newspaper Double-Rule Header -->
+      <header class="menu-header">
+        <div class="mh-left">
+          <span class="mh-eyebrow">LEMBARAN MENU HARIAN · CETAK TRAY-LINER</span>
+          <h2 class="mh-title">DAFTAR GORENGAN</h2>
+        </div>
+        <div class="mh-right">
+          <p>03 / ENAM PILIHAN PANAS · HARGA SATUAN</p>
+          <p class="mh-sub">BOLEH CAMPUR BEBAS MULAI 1 BIJI · CABE RAWIT GRATIS</p>
+        </div>
+      </header>
+
+      <!-- 3x2 Broadsheet Hairline Grid -->
+      <div class="broadsheet-grid">
+        <!-- Real Green Chili Straddling Grid Hairline Intersection -->
+        <img class="grid-chili" src="../img/chili-1.webp" alt="" aria-hidden="true">
+
+        <!-- 01 · BAKWAN SAYUR -->
+        <article class="menu-cell">
+          <div class="cell-top">
+            <div class="cell-id">
+              <span class="spot-num spot-sambal">01</span>
+              <span class="cell-tag">KRIUK</span>
+            </div>
+            <span class="cell-price">Rp2.000</span>
+          </div>
+          <div class="cell-media">
+            <img class="cutout cutout-01" src="../img/g/bakwan-1.webp" alt="Bakwan Sayur">
+          </div>
+          <div class="cell-foot">
+            <h3 class="cell-name">BAKWAN SAYUR</h3>
+            <p class="cell-desc">Kol, wortel &amp; pinggiran kriuk keemasan.</p>
+            <div class="cell-bottom">
+              <div class="crunch-meter" aria-label="Tingkat kerenyahan 5 dari 5">
+                <span class="cm-label">KRIUK</span>
+                <span class="cm-dots" aria-hidden="true">
+                  <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                </span>
+              </div>
+              <button class="cell-action is-in-wok" type="button">×1 · TAMBAH +</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02 · TAHU ISI -->
+        <article class="menu-cell">
+          <div class="cell-top">
+            <div class="cell-id">
+              <span class="spot-num spot-rawit">02</span>
+              <span class="cell-tag">PENUH SAYUR</span>
+            </div>
+            <span class="cell-price">Rp2.000</span>
+          </div>
+          <div class="cell-media">
+            <img class="cutout cutout-02" src="../img/g/tahu-isi-1.webp" alt="Tahu Isi">
+          </div>
+          <div class="cell-foot">
+            <h3 class="cell-name">TAHU ISI</h3>
+            <p class="cell-desc">Tahu pong renyah penuh toge &amp; wortel.</p>
+            <div class="cell-bottom">
+              <div class="crunch-meter" aria-label="Tingkat kerenyahan 4 dari 5">
+                <span class="cm-label">KRIUK</span>
+                <span class="cm-dots" aria-hidden="true">
+                  <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+                </span>
+              </div>
+              <button class="cell-action is-in-wok" type="button">×1 · TAMBAH +</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 03 · TEMPE MENDOAN -->
+        <article class="menu-cell">
+          <div class="cell-top">
+            <div class="cell-id">
+              <span class="spot-num spot-ochre">03</span>
+              <span class="cell-tag">LEMBUT</span>
+            </div>
+            <span class="cell-price">Rp2.000</span>
+          </div>
+          <div class="cell-media">
+            <img class="cutout cutout-03" src="../img/g/mendoan-1.webp" alt="Tempe Mendoan">
+          </div>
+          <div class="cell-foot">
+            <h3 class="cell-name">TEMPE MENDOAN</h3>
+            <p class="cell-desc">Tipis, lembut &amp; harum daun bawang.</p>
+            <div class="cell-bottom">
+              <div class="crunch-meter" aria-label="Tingkat kerenyahan 2 dari 5">
+                <span class="cm-label">KRIUK</span>
+                <span class="cm-dots" aria-hidden="true">
+                  <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+                </span>
+              </div>
+              <button class="cell-action is-in-wok" type="button">×1 · TAMBAH +</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 04 · PISANG GORENG -->
+        <article class="menu-cell">
+          <div class="cell-top">
+            <div class="cell-id">
+              <span class="spot-num spot-sambal">04</span>
+              <span class="cell-tag">MANIS RENYAH</span>
+            </div>
+            <span class="cell-price">Rp2.500</span>
+          </div>
+          <div class="cell-media">
+            <img class="cutout cutout-04" src="../img/g/pisang-goreng-1.webp" alt="Pisang Goreng">
+          </div>
+          <div class="cell-foot">
+            <h3 class="cell-name">PISANG GORENG</h3>
+            <p class="cell-desc">Kipas manis, kulit renyah keemasan.</p>
+            <div class="cell-bottom">
+              <div class="crunch-meter" aria-label="Tingkat kerenyahan 4 dari 5">
+                <span class="cm-label">KRIUK</span>
+                <span class="cm-dots" aria-hidden="true">
+                  <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+                </span>
+              </div>
+              <button class="cell-action" type="button">+ CEMPLUNG</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 05 · CIRENG -->
+        <article class="menu-cell">
+          <div class="cell-top">
+            <div class="cell-id">
+              <span class="spot-num spot-cobalt">05</span>
+              <span class="cell-tag">KENYAL</span>
+            </div>
+            <span class="cell-price">Rp1.500</span>
+          </div>
+          <div class="cell-media">
+            <img class="cutout cutout-05" src="../img/g/cireng-1.webp" alt="Cireng">
+          </div>
+          <div class="cell-foot">
+            <h3 class="cell-name">CIRENG</h3>
+            <p class="cell-desc">Garing di luar, kenyal gurih di dalam.</p>
+            <div class="cell-bottom">
+              <div class="crunch-meter" aria-label="Tingkat kerenyahan 4 dari 5">
+                <span class="cm-label">KRIUK</span>
+                <span class="cm-dots" aria-hidden="true">
+                  <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+                </span>
+              </div>
+              <button class="cell-action" type="button">+ CEMPLUNG</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 06 · RISOLES RAGOUT -->
+        <article class="menu-cell">
+          <div class="cell-top">
+            <div class="cell-id">
+              <span class="spot-num spot-ink">06</span>
+              <span class="cell-tag">LUMER</span>
+            </div>
+            <span class="cell-price">Rp3.000</span>
+          </div>
+          <div class="cell-media">
+            <img class="cutout cutout-06" src="../img/g/risoles-1.webp" alt="Risoles Ragout">
+          </div>
+          <div class="cell-foot">
+            <h3 class="cell-name">RISOLES RAGOUT</h3>
+            <p class="cell-desc">Kulit panir renyah, isian ayam lumer.</p>
+            <div class="cell-bottom">
+              <div class="crunch-meter" aria-label="Tingkat kerenyahan 5 dari 5">
+                <span class="cm-label">KRIUK</span>
+                <span class="cm-dots" aria-hidden="true">
+                  <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                </span>
+              </div>
+              <button class="cell-action" type="button">+ CEMPLUNG</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Broadsheet Tear-Off Combo Strip -->
+      <div class="tearoff-strip" aria-label="Kupon paket kloter gorengan">
+        <div class="tearoff-cell">
+          <div class="tearoff-info">
+            <p class="tearoff-title"><span class="scissor" aria-hidden="true">✂</span> PAKET NGEMIL — 5 BIJI</p>
+            <p class="tearoff-items">2 Bakwan · 1 Tahu Isi · 1 Mendoan · 1 Cireng</p>
+          </div>
+          <div class="tearoff-end">
+            <span class="tearoff-price">Rp10.000</span>
+            <button class="tearoff-btn" type="button">+ MASUK WAJAN</button>
+          </div>
+        </div>
+
+        <div class="tearoff-cell">
+          <div class="tearoff-info">
+            <p class="tearoff-title"><span class="scissor" aria-hidden="true">✂</span> PAKET RAME-RAME — 10 BIJI</p>
+            <p class="tearoff-items">2 Bakwan · 2 Tahu · 2 Mendoan · 2 Pisang · 2 Cireng</p>
+          </div>
+          <div class="tearoff-end">
+            <span class="tearoff-price">Rp20.000</span>
+            <button class="tearoff-btn" type="button">+ MASUK WAJAN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ======================================================================
+       BAND 4 · DEEP ESPRESSO COLOPHON & AROME-STYLE RECEIPT FINALE (820px)
+       ====================================================================== -->
+  <section class="band band-finale" id="band-04" aria-label="Band 04 — Sampul Belakang, Struk Tetangga dan Lokasi">
+    <div class="frame finale-frame">
+      <!-- Top Hairline Folio -->
+      <header class="finale-folio">
+        <span>04 / SAMPUL BELAKANG · STRUK TETANGGA &amp; LOKASI</span>
+        <span>GEROBAK KREM · TENDA MERAH-BATA</span>
+      </header>
+
+      <!-- Asymmetric 5 : 7 Composition -->
+      <div class="finale-grid">
+        <!-- Left Cols 1-5 · Tactile Thermal Receipt Still Life -->
+        <div class="receipt-still-life">
+          <div class="still-life-stage">
+            <img class="table-chili" src="../img/chili-2.webp" alt="" aria-hidden="true">
+
+            <article class="thermal-receipt" aria-label="Struk tetangga Bu Sari">
+              <div class="receipt-head">
+                <p class="rc-brand">GORENGAN · JL. KENANGA</p>
+                <p class="rc-meta">STRUK TETANGGA · NO. 041 · 17:15</p>
+              </div>
+
+              <div class="receipt-story">
+                <p class="rc-buyer">BU SARI · JL. KENANGA</p>
+                <blockquote class="rc-quote">“Bakwannya masih kriuk sampai rumah, nggak nempel minyak di kertas.”</blockquote>
+              </div>
+
+              <ul class="receipt-lines">
+                <li><span>2× Bakwan Sayur</span><span>Rp4.000</span></li>
+                <li><span>1× Tahu Isi</span><span>Rp2.000</span></li>
+                <li><span>2× Cireng</span><span>Rp3.000</span></li>
+              </ul>
+
+              <div class="receipt-total">
+                <span>TOTAL</span>
+                <strong>Rp9.000</strong>
+              </div>
+
+              <div class="receipt-stamp">PANAS · BARU TIRIS</div>
+
+              <!-- Crisp SVG Thermal Barcode -->
+              <svg class="receipt-barcode" viewBox="0 0 264 26" preserveAspectRatio="none" aria-hidden="true">
+                <g fill="#1F1210">
+                  <rect x="0" y="0" width="3" height="26"/><rect x="5" y="0" width="1.5" height="26"/>
+                  <rect x="9" y="0" width="4" height="26"/><rect x="16" y="0" width="2" height="26"/>
+                  <rect x="20" y="0" width="1" height="26"/><rect x="24" y="0" width="3.5" height="26"/>
+                  <rect x="30" y="0" width="1.5" height="26"/><rect x="34" y="0" width="2.5" height="26"/>
+                  <rect x="39" y="0" width="5" height="26"/><rect x="47" y="0" width="1.5" height="26"/>
+                  <rect x="51" y="0" width="3" height="26"/><rect x="57" y="0" width="1" height="26"/>
+                  <rect x="61" y="0" width="4" height="26"/><rect x="68" y="0" width="2" height="26"/>
+                  <rect x="73" y="0" width="1.5" height="26"/><rect x="77" y="0" width="3.5" height="26"/>
+                  <rect x="83" y="0" width="2" height="26"/><rect x="88" y="0" width="1" height="26"/>
+                  <rect x="92" y="0" width="4.5" height="26"/><rect x="99" y="0" width="2" height="26"/>
+                  <rect x="104" y="0" width="1.5" height="26"/><rect x="108" y="0" width="3" height="26"/>
+                  <rect x="114" y="0" width="2.5" height="26"/><rect x="119" y="0" width="1" height="26"/>
+                  <rect x="123" y="0" width="4" height="26"/><rect x="130" y="0" width="1.5" height="26"/>
+                  <rect x="134" y="0" width="3" height="26"/><rect x="140" y="0" width="2" height="26"/>
+                  <rect x="145" y="0" width="5" height="26"/><rect x="153" y="0" width="1" height="26"/>
+                  <rect x="157" y="0" width="2.5" height="26"/><rect x="162" y="0" width="1.5" height="26"/>
+                  <rect x="166" y="0" width="4" height="26"/><rect x="173" y="0" width="2" height="26"/>
+                  <rect x="178" y="0" width="3.5" height="26"/><rect x="184" y="0" width="1" height="26"/>
+                  <rect x="188" y="0" width="2" height="26"/><rect x="193" y="0" width="4.5" height="26"/>
+                  <rect x="200" y="0" width="1.5" height="26"/><rect x="204" y="0" width="3" height="26"/>
+                  <rect x="210" y="0" width="2" height="26"/><rect x="215" y="0" width="1" height="26"/>
+                  <rect x="219" y="0" width="4" height="26"/><rect x="226" y="0" width="2.5" height="26"/>
+                  <rect x="231" y="0" width="1.5" height="26"/><rect x="235" y="0" width="3.5" height="26"/>
+                  <rect x="241" y="0" width="2" height="26"/><rect x="246" y="0" width="1" height="26"/>
+                  <rect x="250" y="0" width="4.5" height="26"/><rect x="257" y="0" width="2" height="26"/>
+                  <rect x="261" y="0" width="3" height="26"/>
+                </g>
+              </svg>
+
+              <button class="receipt-cta" type="button">TIRU PESANAN INI →</button>
+            </article>
+
+            <img class="table-pisang" src="../img/g/pisang-goreng-1.webp" alt="Pisang goreng kipas renyah keemasan di atas meja">
+          </div>
+
+          <div class="receipt-switcher" aria-label="Arsip struk tetangga">
+            <span class="rs-active">[ 041 BU SARI ]</span>
+            <span class="rs-dot" aria-hidden="true">·</span>
+            <span>058 MAS DIMAS</span>
+            <span class="rs-dot" aria-hidden="true">·</span>
+            <span>072 MBAK RINA</span>
+          </div>
+        </div>
+
+        <!-- Right Cols 6-12 · Editorial Colophon & Final Order Ledger -->
+        <div class="finale-colophon">
+          <span class="fc-kicker">BANDUNG · DIGORENG DADAKAN SAMPAI MALAM</span>
+          <h2 class="fc-statement">
+            <span>Masih hangat</span>
+            <em>sampai rumah.</em>
+          </h2>
+          <p class="fc-lead">Mampir langsung ke gerobak sore ini atau titip goreng dulu lewat WhatsApp — begitu sampai, kantong kertas sudah panas di tangan.</p>
+
+          <div class="fc-table">
+            <div class="fc-col">
+              <span class="fc-label">MANGKAL DI MANA</span>
+              <p class="fc-address">Jl. Kenanga Raya No. 12</p>
+              <p class="fc-sub">Depan minimarket, gerobak krem tenda merah-bata</p>
+              <a class="fc-map-link" href="#band-04">Buka Google Maps ↗</a>
+            </div>
+            <div class="fc-col">
+              <span class="fc-label">JAM GORENG</span>
+              <ul class="fc-hours">
+                <li><span>Sen–Jum</span><span>15.00 – 21.00</span></li>
+                <li><span>Sab–Min</span><span>14.00 – 22.00</span></li>
+              </ul>
+              <p class="fc-open"><i class="dot-rawit-bright" aria-hidden="true"></i>Sedang menggoreng sore ini</p>
+            </div>
+          </div>
+
+          <aside class="final-ledger" aria-label="Ringkasan pesanan akhir">
+            <div class="fl-info">
+              <span class="fl-kicker">WAJAN KAMU SAAT INI</span>
+              <strong class="fl-total">3 biji · Rp6.000</strong>
+            </div>
+            <div class="fl-actions">
+              <button class="fl-btn-sambal" type="button">ANGKAT &amp; PESAN →</button>
+              <a class="fl-btn-rawit" href="#band-01">WHATSAPP ↗</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Bottom Architectural Colophon Strip -->
+      <footer class="colophon-strip">
+        <a class="colophon-wordmark" href="#band-01">gorengan<b>.</b></a>
+        <span class="colophon-mid">EDISI SORE · BANDUNG · CETAK BROADSHEET</span>
+        <a class="colophon-top" href="#band-01">↑ KEMBALI KE SAMPUL (01)</a>
+      </footer>
+    </div>
+  </section>
+
+</main>
+
+<script>if (window.self !== window.top) document.documentElement.classList.add('in-compare');</script>
+</body>
+</html>

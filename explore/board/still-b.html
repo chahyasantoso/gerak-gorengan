@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gorengan · brosur diam B (komposisi)</title>
+<!-- Still brochure, version B: the same system as still.html (colours, fonts, the four times, the ribbon, script word
+     plus caps word) with a different composition on every page: type that bleeds off the page, cut-outs that break
+     out of frames, a split page, a poster page, cards that cross into the next page, tilted prints and stickers.
+     PLACEHOLDERS: op-*.webp and food-top.webp are AI-made example photos (Flow). Replace them with real photos of the
+     real cart, seller and street before anything goes live. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;500;700&family=Kaushan+Script&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#D2362A;--yellow:#F3D98B;--cream:#FBF3E6;--coffee:#3B2A20;--ink:#2A1D16;--m:48px;--gap:24px;--rule:1.5px solid var(--red)}
+  @media (max-width:760px){ :root{--m:20px;--gap:14px} }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--cream);color:var(--ink);font:400 17px/1.5 "DM Sans",sans-serif}
+  body{overflow-x:clip}
+  img{display:block;max-width:none}
+  a{color:inherit}
+  .kick{font:700 13px/1 "DM Sans";letter-spacing:.14em;text-transform:uppercase}
+  .script{font-family:"Kaushan Script",cursive;font-weight:400;text-transform:none;letter-spacing:0}
+  .caps{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;text-transform:uppercase;line-height:.84;letter-spacing:-.015em}
+  .wrap{padding-left:var(--m);padding-right:var(--m)}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gap)}
+  @media (max-width:760px){ .grid{grid-template-columns:repeat(4,1fr)} }
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font:700 16px "DM Sans";text-decoration:none;white-space:nowrap}
+  .btn.red{background:var(--red);color:var(--cream)} .btn.cream{background:var(--cream);color:var(--ink)}
+  .btn.ink{background:var(--ink);color:var(--cream)} .btn.line{border:1.5px solid currentColor}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .ph{position:absolute;z-index:6;font:500 11px/1 "DM Sans";letter-spacing:.04em;color:rgba(251,243,230,.8);right:12px;bottom:10px}
+  .shadow{filter:drop-shadow(0 18px 22px rgba(42,29,22,.35))}
+
+  /* recurring pieces: the time sticker, the index of times, tape */
+  .sticker{position:absolute;z-index:7;width:132px;height:132px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-content:center;text-align:center;
+    transform:rotate(-12deg);box-shadow:0 8px 18px rgba(42,29,22,.25)}
+  .sticker::before{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(42,29,22,.5);border-radius:50%}
+  .sticker b{font:800 36px/1 "Bricolage Grotesque";font-variant-numeric:tabular-nums}
+  .sticker small{font:700 10px/1.2 "DM Sans";letter-spacing:.12em;text-transform:uppercase;margin-top:5px;max-width:8em}
+  .sticker.red{background:var(--red);color:var(--cream)} .sticker.red::before{border-color:rgba(251,243,230,.6)}
+  .index{position:absolute;z-index:7;display:flex;gap:6px}
+  .index span{font:700 13px/1 "DM Sans";letter-spacing:.06em;padding:8px 11px;border-radius:999px;background:rgba(25,14,8,.55);color:var(--cream);border:1.5px solid rgba(251,243,230,.45)}
+  .index span.on{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+  .tape{position:relative}
+  .tape::before,.tape::after{content:"";position:absolute;z-index:2;width:96px;height:30px;background:rgba(243,217,139,.82);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .tape::before{top:-13px;left:18px;transform:rotate(-8deg)} .tape::after{top:-13px;right:18px;transform:rotate(6deg)}
+
+  /* ---------- ribbon ---------- */
+  .ribbon{position:relative;z-index:8;height:0;overflow-x:clip;overflow-y:visible}
+  .ribbon div{position:absolute;left:-4vw;right:-4vw;top:-34px;height:68px;background:var(--yellow);transform:rotate(-2.2deg);display:flex;align-items:center;gap:28px;
+    white-space:nowrap;overflow:hidden;font:800 28px/1 "Bricolage Grotesque";text-transform:uppercase;color:var(--ink);border-top:var(--rule);border-bottom:var(--rule)}
+  .ribbon span{display:inline-flex;align-items:center;gap:28px}
+  .ribbon img{height:20px;width:auto;transform:rotate(-25deg)}
+  @media (max-width:760px){ .ribbon div{height:52px;top:-26px;font-size:21px;gap:18px} .ribbon span{gap:18px} }
+
+  /* ===== 15.00: the word runs off both edges, the photo hangs from the top, pieces tumble out of it ===== */
+  .hero{position:relative;height:max(100vh,720px);background:var(--red);color:var(--cream);overflow:hidden}
+  .bar{position:absolute;z-index:9;top:0;left:0;right:0;height:72px;display:flex;align-items:center;justify-content:space-between}
+  .mark{font:800 26px/1 "Bricolage Grotesque";letter-spacing:-.02em;text-decoration:none}
+  .hero .mark b{color:var(--yellow)}
+  .bar nav{display:flex;gap:28px;margin-right:auto;margin-left:56px} .bar nav a{text-decoration:none;font-weight:500}
+  .open{display:flex;align-items:center;gap:8px;font-weight:700;background:var(--cream);color:var(--ink);padding:9px 14px;border-radius:999px;font-size:14px}
+  .open i{width:9px;height:9px;border-radius:50%;background:#2E9E4F}
+  .h-photo{position:absolute;top:0;right:0;width:44%;bottom:13vh;overflow:hidden}
+  .h-photo img{width:100%;height:100%;object-fit:cover;object-position:58% 50%}
+  .h-copy{position:absolute;z-index:5;left:var(--m);top:132px;width:min(40%,520px)}
+  .h-copy .kick{color:var(--yellow)}
+  .h-copy p{font-size:21px;line-height:1.4;margin:18px 0 26px}
+  .h-word{position:absolute;z-index:5;left:50%;bottom:calc(44px - .06em);transform:translateX(-50%);font-size:20.4vw;white-space:nowrap;color:var(--cream);line-height:.8}
+  .h-script{position:absolute;z-index:6;left:calc(var(--m) + 1vw);bottom:calc(20.4vw * .7 + 44px);font-size:clamp(56px,7.4vw,104px);line-height:1;color:var(--yellow);transform:rotate(-8deg)}
+  .hero .index{top:88px;right:var(--m)}
+  .hero .sticker{left:calc(56% - 66px);top:150px}
+  .p1{position:absolute;z-index:4;width:170px;left:51%;top:40%;transform:rotate(22deg)}
+  .p2{position:absolute;z-index:4;width:120px;left:44%;top:56%;transform:rotate(-28deg)}
+  .p3{position:absolute;z-index:4;width:86px;left:40%;top:33%;transform:rotate(10deg)}
+  .hero .ph{bottom:calc(13vh + 8px)}
+  @media (max-width:760px){
+    .hero{height:max(100svh,700px)}
+    .bar{height:60px} .bar nav{display:none}
+    .h-photo{left:0;width:auto;top:0;bottom:auto;height:46%}
+    .h-copy{top:calc(46% + 84px);left:var(--m);right:var(--m);width:auto}
+    .h-copy p{font-size:17px;margin:0 0 16px}
+    .h-copy .kick{display:none}
+    .h-word{font-size:20.5vw;bottom:44px}
+    .h-script{bottom:auto;top:calc(46% + 16px);font-size:50px;left:var(--m)}
+    .hero .index{top:68px} .hero .index span:not(.on){display:none}
+    .hero .sticker{left:auto;right:18px;top:calc(46% - 70px);width:104px;height:104px} .hero .sticker b{font-size:28px}
+    .p1{width:104px;left:58%;top:40%} .p2{width:76px;left:30%;top:41%} .p3{display:none}
+    .hero .ph{bottom:auto;top:calc(46% - 22px)}
+  }
+
+  /* ===== menu: one huge featured piece across a band of pattern paper, then a price board and a taped print ===== */
+  .menu{padding-top:calc(var(--m)*2.4);padding-bottom:calc(var(--m)*2)}
+  .q-head{align-items:end;padding-bottom:28px;border-bottom:var(--rule)}
+  .q-head .lead{grid-column:1 / span 8} .q-head .side{grid-column:9 / span 4;font-size:18px}
+  .q-head .kick{color:var(--red);display:block;margin-bottom:18px}
+  .q-head .caps{font-size:clamp(44px,6.2vw,92px)}
+  .q-head .script{color:var(--red);font-size:.62em;display:inline-block;transform:rotate(-5deg) translateY(-.1em)}
+  @media (max-width:760px){ .q-head .lead,.q-head .side{grid-column:1 / -1} .q-head .side{margin-top:14px;font-size:16px} }
+
+  .band{position:relative;margin:170px calc(-1 * var(--m)) 0;height:460px;background:var(--cream) url(img/pattern.webp) 0 0/300px;border-top:var(--rule);border-bottom:var(--rule)}
+  .band .hero-piece{position:absolute;z-index:2;left:calc(var(--m) + 2vw);top:-190px;width:min(46vw,600px);transform:rotate(-9deg)}
+  .band .bignum{position:absolute;left:calc(var(--m) - .04em);top:-.62em;font:800 260px/1 "Bricolage Grotesque";color:var(--yellow);z-index:1;-webkit-text-stroke:2px var(--red);color:transparent}
+  .feat{position:absolute;z-index:3;right:calc(var(--m) + 4vw);top:50%;transform:translateY(-50%) rotate(1.2deg);width:min(440px,40vw);background:var(--cream);border:var(--rule);padding:32px 32px 30px;box-shadow:0 14px 30px rgba(42,29,22,.15)}
+  .feat .kick{color:var(--red)}
+  .feat .caps{font-size:76px;margin:12px 0 14px}
+  .feat p{margin-bottom:22px}
+  .feat .sticker{right:-44px;top:-56px;width:116px;height:116px;transform:rotate(14deg)} .feat .sticker b{font-size:28px}
+  .board{margin-top:calc(var(--m)*1.6);align-items:start}
+  .list{grid-column:1 / span 7}
+  .list .kick{color:var(--red);display:block;margin-bottom:10px}
+  .row{display:grid;grid-template-columns:72px auto 1fr auto 44px;align-items:center;gap:16px;padding:14px 0;border-bottom:var(--rule)}
+  .row img{width:72px;height:72px;object-fit:contain}
+  .row .caps{font-size:clamp(26px,2.5vw,36px);white-space:nowrap}
+  .row .dots{border-bottom:3px dotted rgba(210,54,42,.55);transform:translateY(8px)}
+  .row .pr{font:700 19px/1 "DM Sans";font-variant-numeric:tabular-nums}
+  .row .plus{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:700 22px/1 "DM Sans";text-decoration:none}
+  .list .ph-t{margin-top:12px;font-size:12px;color:#93675A}
+  .print{grid-column:8 / span 5;margin-top:36px;background:#fff;padding:14px 14px 54px;transform:rotate(-4deg);box-shadow:0 16px 30px rgba(42,29,22,.22)}
+  .print img{width:100%;aspect-ratio:1;object-fit:cover}
+  .print figcaption{position:absolute;left:18px;bottom:14px;font:400 26px/1 "Kaushan Script";color:var(--red)}
+  .print .ph{color:rgba(59,42,32,.6);bottom:18px}
+  @media (max-width:760px){
+    .band{margin-top:150px;height:auto;padding:150px var(--m) 30px}
+    .band .hero-piece{left:50%;top:-150px;width:300px;margin-left:-150px}
+    .band .bignum{font-size:150px;left:var(--m)}
+    .feat{position:relative;right:auto;top:auto;transform:rotate(1deg);width:auto;padding:24px}
+    .feat .caps{font-size:54px}
+    .feat .sticker{right:-6px;top:-60px;width:96px;height:96px} .feat .sticker b{font-size:23px}
+    .list,.print{grid-column:1 / -1}
+    .row{grid-template-columns:44px minmax(0,auto) minmax(8px,1fr) auto 34px;gap:8px;padding:10px 0}
+    .row img{width:44px;height:44px} .row .caps{font-size:19px;white-space:normal} .row .pr{font-size:14px}
+    .row .plus{width:34px;height:34px;font-size:18px}
+    .print{margin:40px 10px 0}
+  }
+
+  /* ===== 16.30: a split page, the cart stands across the seam ===== */
+  .split{position:relative;height:max(100vh,760px);display:grid;grid-template-columns:5fr 7fr;overflow:hidden}
+  .sp-l{background:var(--yellow);padding:var(--m);display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+  .sp-l .script{font-size:clamp(48px,5.6vw,80px);line-height:1;color:var(--red);transform:rotate(-7deg);transform-origin:left bottom;margin-bottom:-6px;margin-left:6px}
+  .sp-l .caps{font-size:clamp(96px,12.4vw,176px);color:var(--ink)}
+  .sp-l p{max-width:19em;margin:20px 0 24px;font-size:18px}
+  .sp-l .sticker{position:relative;align-self:flex-start;margin-bottom:28px;transform:rotate(-10deg)}
+  .sp-r{position:relative}
+  .sp-r > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:6% 50%}
+  .split .index{top:24px;right:var(--m)}
+  .cartbox{--k:.6;position:absolute;z-index:5;left:calc(41.666% - 600px * var(--k) * .28);bottom:4vh;width:calc(600px * var(--k));height:calc(916px * var(--k))}
+  .cart{position:absolute;left:0;top:0;width:600px;height:916px;transform:scale(var(--k));transform-origin:0 0}
+  .cart > *{position:absolute;display:block}
+  .c-shade{left:-40px;top:880px;width:680px;height:56px;background:radial-gradient(closest-side,rgba(42,29,22,.5),rgba(42,29,22,0))}
+  .c-img{left:-62.28px;top:0;width:750.93px;height:850.19px}
+  .c-sign{left:82.53px;top:53.23px;width:433.97px;height:54.67px;display:grid;place-items:center;mix-blend-mode:multiply;font:800 38px/1 "Bricolage Grotesque";letter-spacing:-.03em;color:var(--coffee)}
+  .c-sign b{color:var(--red)}
+  .c-wheel{top:762px;width:152px;height:152px} .c-wheel.l{left:52px} .c-wheel.r{left:396px}
+  .c-pc{width:120px;filter:drop-shadow(0 6px 6px rgba(42,29,22,.3))}
+  .tag{left:560px;top:112px;width:0;height:0}
+  .tag::before{content:"";position:absolute;left:0;top:0;width:2px;height:120px;background:var(--ink);transform:rotate(-8deg);transform-origin:top}
+  .tag span{position:absolute;left:-10px;top:112px;width:300px;padding:22px 22px 20px 44px;background:var(--cream);border:2px solid var(--ink);border-radius:6px 30px 30px 6px;
+    transform:rotate(-8deg);transform-origin:16px 50%;font:700 25px/1.3 "DM Sans";color:var(--ink);box-shadow:0 10px 20px rgba(42,29,22,.25)}
+  .tag span::before{content:"";position:absolute;left:16px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--ink)}
+  .tag span small{display:block;font:700 18px/1 "DM Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+  .split .ph{right:14px}
+  @media (max-width:760px){
+    .split{display:block;height:auto}
+    .sp-l{padding-top:calc(var(--m)*2);padding-bottom:310px}
+    .tag{display:none}
+    .sp-l .caps{font-size:30vw}
+    .sp-l .sticker{position:absolute;right:18px;top:26px;width:104px;height:104px} .sp-l .sticker b{font-size:28px}
+    .sp-r{height:460px}
+    .sp-r > img{object-position:0% 50%}
+    .cartbox{--k:.44;left:50%;margin-left:calc(-300px * .44);bottom:auto;top:calc(100% - 460px - 916px * .44 * .62)}
+    .split .index{top:auto;bottom:16px;left:var(--m);right:auto}
+    .split .index span:not(.on){display:none}
+  }
+
+  /* ===== info as a poster: the opening hours are the picture ===== */
+  .poster{position:relative;overflow:hidden;padding-top:calc(var(--m)*2.2);padding-bottom:0}
+  .poster > .kick{color:var(--red)}
+  .hours-big{font:800 15.2vw/.8 "Bricolage Grotesque";color:var(--red);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;margin:22px 0 0 -.03em}
+  .hours-big .script{font-size:.26em;color:var(--ink);vertical-align:.9em;margin:0 .06em;display:inline-block;transform:rotate(-8deg)}
+  .poster .sub{font:800 clamp(22px,2.2vw,30px)/1.1 "Bricolage Grotesque";text-transform:uppercase;margin-top:22px}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);column-gap:var(--gap);width:68%;margin-top:calc(var(--m)*1.4);padding-bottom:calc(var(--m)*2.2);position:relative;z-index:2}
+  .col{border-top:3px solid var(--ink);padding-top:16px}
+  .col .n{font:800 15px/1 "Bricolage Grotesque";color:var(--red)}
+  .col h3{font-size:34px;margin:12px 0 12px}
+  .col p{font-size:16px}
+  .col .btn{margin-top:16px;padding:12px 20px;font-size:15px}
+  .col ul{list-style:none} .col li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(210,54,42,.5);font-size:16px}
+  .col li span{font-weight:700;font-variant-numeric:tabular-nums}
+  .col .ph-t{margin-top:10px;font-size:12px;color:#93675A}
+  .seller{position:absolute;z-index:1;right:-36px;bottom:40px;height:min(470px,37vw);width:auto}
+  .facts{position:relative;z-index:3;margin:0 calc(-1 * var(--m));background:var(--yellow);border-top:var(--rule);border-bottom:var(--rule);padding:20px var(--m);display:flex;gap:18px 40px;flex-wrap:wrap;
+    font:800 clamp(22px,2.3vw,32px)/1 "Bricolage Grotesque";text-transform:uppercase}
+  .facts span{display:inline-flex;align-items:center;gap:40px} .facts img{height:20px;width:auto;transform:rotate(-25deg)}
+  @media (max-width:760px){
+    .hours-big{font-size:33vw;white-space:normal;line-height:.82}
+    .hours-big .script{display:block;font-size:.3em;margin:4px 0 6px;transform:rotate(-6deg)}
+    .cols{grid-template-columns:1fr;width:auto}
+    .col{margin-bottom:22px}
+    .seller{position:relative;right:auto;bottom:auto;height:auto;width:62%;margin:-10px 0 0 auto}
+    .cols{padding-bottom:10px}
+    .facts{flex-direction:column;gap:10px;font-size:22px} .facts img{display:none}
+  }
+
+  /* ===== 19.00: photo, type at the top, two notes cross into the next page ===== */
+  .opener{position:relative;padding:var(--m);background:var(--red)}
+  .frame{position:relative;height:min(calc(100vh - 2*var(--m)),820px);min-height:540px;overflow:hidden}
+  .frame > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,60% 50%)}
+  .frame.top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,22,40,.82) 0%,rgba(18,22,40,.4) 34%,rgba(18,22,40,0) 58%)}
+  .t-body{position:absolute;z-index:3;left:28px;top:26px;right:28px;color:var(--cream)}
+  .t-body .row1{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+  .t-body .time{font:800 32px/1 "Bricolage Grotesque";border:2px solid currentColor;padding:6px 12px 4px}
+  .t-body .script{font-size:clamp(48px,5vw,72px);color:var(--yellow);line-height:1;display:inline-block;transform:rotate(-6deg);margin-left:8px}
+  .t-body .caps{display:block;font-size:clamp(90px,14vw,200px);margin-top:-10px}
+  .t-body p{max-width:28em;font-size:18px;margin-top:12px}
+  .opener .index{right:calc(var(--m) + 24px);bottom:calc(var(--m) + 22px)}
+  .cross{position:absolute;z-index:9;left:calc(var(--m) + 4%);bottom:-120px;display:flex;gap:28px}
+  .note{width:300px;background:var(--cream);padding:24px 24px 20px;box-shadow:0 16px 30px rgba(42,29,22,.28)}
+  .note .stars{color:var(--red);letter-spacing:3px;font-size:14px}
+  .note q{display:block;quotes:none;margin:10px 0 12px;font-size:17px;line-height:1.45}
+  .note b{font:700 13px/1 "DM Sans";letter-spacing:.12em;text-transform:uppercase}
+  .cross .note:nth-child(1){transform:rotate(-4deg)} .cross .note:nth-child(2){transform:rotate(3.5deg) translateY(26px)}
+  @media (max-width:760px){
+    .frame{height:calc(100svh - 2*var(--m));min-height:620px}
+    .t-body{left:16px;right:16px;top:16px}
+    .t-body .caps{font-size:17.6vw}
+    .t-body p{font-size:16px}
+    .opener .index{right:auto;left:calc(var(--m) + 16px);bottom:calc(var(--m) + 150px)} .opener .index span:not(.on){display:none}
+    .cross{left:var(--m);right:var(--m);bottom:-150px;gap:0}
+    .note{width:62%} .cross .note:nth-child(2){margin-left:-24%;transform:rotate(4deg) translateY(56px)}
+    .note q{font-size:15px}
+  }
+
+  /* ===== reviews: notes pinned on pattern paper around one giant quote ===== */
+  .notes{background:var(--cream) url(img/pattern.webp) 0 0/300px;padding-top:240px;padding-bottom:calc(var(--m)*2)}
+  .notes .head{background:var(--cream);border:var(--rule);padding:28px 32px;max-width:760px;margin-bottom:56px}
+  .notes .head .kick{color:var(--red);display:block;margin-bottom:14px}
+  .notes .head .caps{font-size:clamp(44px,5.6vw,84px)}
+  .notes .head .script{color:var(--red);font-size:.62em;display:inline-block;transform:rotate(-5deg)}
+  .wall{row-gap:30px;align-items:start}
+  .quote{grid-column:1 / span 6;grid-row:1 / span 2;background:var(--red);color:var(--cream);padding:40px;transform:rotate(-1.5deg);box-shadow:0 18px 34px rgba(42,29,22,.3)}
+  .quote .stars{color:var(--yellow);letter-spacing:4px}
+  .quote q{display:block;quotes:none;font:800 clamp(34px,3.7vw,54px)/1.02 "Bricolage Grotesque";text-transform:uppercase;margin:18px 0 22px}
+  .quote .script{color:var(--yellow);font-size:36px}
+  .wall .note{width:auto}
+  .wall .n1{grid-column:7 / span 3;transform:rotate(3deg)}
+  .wall .n2{grid-column:10 / span 3;transform:rotate(-2.5deg) translateY(46px)}
+  .wall .n3{grid-column:7 / span 3;transform:rotate(-3.5deg) translateY(18px)}
+  .wall .n4{grid-column:10 / span 3;transform:rotate(2deg) translateY(60px)}
+  .socials{display:flex;gap:12px;flex-wrap:wrap;margin-top:96px}
+  .socials .btn.line{background:var(--cream)}
+  @media (max-width:760px){
+    .notes{padding-top:250px}
+    .notes .head{padding:20px}
+    .quote{grid-column:1 / -1;grid-row:auto;padding:26px}
+    .wall .note{grid-column:1 / -1 !important}
+    .wall .n1{transform:rotate(2deg);margin-right:18%} .wall .n2{transform:rotate(-2deg);margin-left:16%} .wall .n3,.wall .n4{display:none}
+    .socials{margin-top:40px}
+  }
+
+  /* ===== 22.00: dark, HABIS! crosses the photo, the wordmark is cut by the page ===== */
+  .foot{position:relative;background:var(--coffee);color:var(--cream);padding:calc(var(--m)*2) var(--m) 0;overflow:hidden}
+  .f-top{position:relative;min-height:620px}
+  .f-photo{position:absolute;right:0;top:0;width:62%;aspect-ratio:16/10;border:10px solid #F3E8D8;transform:rotate(1.4deg);box-shadow:0 24px 40px rgba(0,0,0,.4)}
+  .f-photo img{width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+  .foot .sticker{left:calc(38% - 60px);top:-34px}
+  .foot .index{right:20px;top:20px}
+  .f-copy{position:relative;z-index:5;padding-top:150px;max-width:58%}
+  .f-copy .script{font-size:clamp(52px,5.4vw,78px);color:var(--yellow);line-height:1;display:inline-block;transform:rotate(-7deg);margin-left:10px}
+  .f-copy .caps{display:block;font-size:clamp(120px,17vw,240px);margin-top:-6px}
+  .f-copy p{max-width:22em;margin:22px 0 24px;font-size:18px}
+  .f-info{display:flex;gap:28px 56px;flex-wrap:wrap;align-items:flex-end;margin-top:80px;padding-top:26px;border-top:1.5px solid rgba(251,243,230,.3)}
+  .f-info .kick{color:var(--yellow);display:block;margin-bottom:10px}
+  .f-info .draws{display:flex;gap:16px;margin-left:auto} .f-info .draws img{height:84px;width:auto;filter:brightness(0) invert(.92) sepia(.3)}
+  .f-word{font:800 calc((100vw - 2 * var(--m)) / 4.2)/.74 "Bricolage Grotesque";letter-spacing:-.04em;white-space:nowrap;margin:30px 0 0 -.03em;transform:translateY(.1em)}
+  .f-word b{color:var(--red)}
+  .f-small{display:flex;justify-content:space-between;font-size:12px;opacity:.6;margin-top:22px}
+  @media (max-width:760px){
+    .f-top{min-height:0}
+    .f-photo{position:relative;width:100%;transform:rotate(1.5deg);border-width:7px}
+    .foot .sticker{left:auto;right:6px;top:-40px;width:100px;height:100px} .foot .sticker b{font-size:27px}
+    .foot .index span:not(.on){display:none}
+    .f-copy{max-width:none;padding-top:0;margin-top:-56px}
+    .f-copy .caps{font-size:30vw}
+    .f-info .draws{margin-left:0}
+    .f-word{margin-top:30px}
+    .f-small{flex-direction:column;gap:4px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 15.00 ===== -->
+<header class="hero">
+  <div class="bar wrap">
+    <a class="mark" href="#">gorengan<b>.</b></a>
+    <nav><a href="#menu">Menu</a><a href="#lokasi">Lokasi</a><a href="#tetangga">Kata tetangga</a></nav>
+    <span class="open"><i></i>Buka · sampai 22.00</span>
+  </div>
+  <div class="h-photo"><img src="img/op-1500.webp" alt="Adonan bakwan dituang ke minyak panas di wajan"><!-- placeholder photo --></div>
+  <span class="ph">Foto contoh</span>
+  <div class="index"><span class="on">15.00</span><span>16.30</span><span>19.00</span><span>22.00</span></div>
+  <div class="sticker"><b>15.00</b><small>Minyak sudah panas</small></div>
+  <div class="h-copy">
+    <span class="kick">Satu sore di gerobak</span>
+    <p>Digoreng sedikit-sedikit sepanjang sore, jadi yang kamu ambil selalu masih panas.</p>
+    <div class="ctas"><a class="btn cream" href="#menu">Pilih gorengan ↓</a><a class="btn line" href="#">Pesan lewat WhatsApp</a></div>
+  </div>
+  <img class="p1 shadow" src="../img/g/bakwan-2.webp" alt="">
+  <img class="p2 shadow" src="../img/g/tahu-isi-1.webp" alt="">
+  <img class="p3 shadow" src="../img/g/mendoan-2.webp" alt="">
+  <span class="h-script script">hari ini</span>
+  <h1 class="h-word caps">Gorengan</h1>
+</header>
+
+<div class="ribbon" aria-hidden="true"><div>
+  <span>Buka 15.00–22.00<img src="../img/chili-1.webp" alt=""></span><span>Kriuk<img src="../img/chili-1.webp" alt=""></span><span>Panas<img src="../img/chili-1.webp" alt=""></span><span>Murah<img src="../img/chili-1.webp" alt=""></span><span>Digoreng tiap hari<img src="../img/chili-1.webp" alt=""></span><span>Cabe rawit gratis<img src="../img/chili-1.webp" alt=""></span><span>Buka 15.00–22.00<img src="../img/chili-1.webp" alt=""></span><span>Kriuk<img src="../img/chili-1.webp" alt=""></span>
+</div></div>
+
+<!-- ===== menu ===== -->
+<section class="menu wrap" id="menu">
+  <div class="grid q-head">
+    <div class="lead"><span class="kick">Menu · 6 jenis</span><h2 class="caps">Pilih yang <span class="script">kamu</span> mau.</h2></div>
+    <p class="side">Mulai Rp1.500 per biji. Klik gorengan untuk lihat lebih dekat, lalu masukkan ke kantong.</p>
+  </div>
+
+  <div class="band">
+    <span class="bignum">01</span>
+    <img class="hero-piece shadow" src="../img/g/bakwan-1.webp" alt="Bakwan">
+    <div class="feat">
+      <div class="sticker red"><b>Rp2.000</b><small>per biji</small></div>
+      <span class="kick">Paling laris</span>
+      <h3 class="caps">Bakwan</h3>
+      <p>Kol, wortel dan daun bawang dalam adonan tepung, pinggirnya kriuk. Habis duluan, datang sebelum jam 19.00.</p>
+      <a class="btn red" href="#">+ Masukkan kantong</a>
+    </div>
+  </div>
+
+  <div class="grid board">
+    <div class="list">
+      <span class="kick">Daftar harga</span>
+      <div class="row"><img src="../img/g/tahu-isi-1.webp" alt=""><h3 class="caps">Tahu isi</h3><span class="dots"></span><span class="pr">Rp2.000</span><a class="plus" href="#" aria-label="Tambah tahu isi">+</a></div>
+      <div class="row"><img src="../img/g/mendoan-1.webp" alt=""><h3 class="caps">Tempe mendoan</h3><span class="dots"></span><span class="pr">Rp2.000</span><a class="plus" href="#" aria-label="Tambah tempe mendoan">+</a></div>
+      <div class="row"><img src="../img/g/pisang-goreng-1.webp" alt=""><h3 class="caps">Pisang goreng</h3><span class="dots"></span><span class="pr">Rp2.500</span><a class="plus" href="#" aria-label="Tambah pisang goreng">+</a></div>
+      <div class="row"><img src="../img/g/cireng-1.webp" alt=""><h3 class="caps">Cireng</h3><span class="dots"></span><span class="pr">Rp1.500</span><a class="plus" href="#" aria-label="Tambah cireng">+</a></div>
+      <div class="row"><img src="../img/g/risoles-1.webp" alt=""><h3 class="caps">Risoles</h3><span class="dots"></span><span class="pr">Rp3.000</span><a class="plus" href="#" aria-label="Tambah risoles">+</a></div>
+      <p class="ph-t">Harga dan deskripsi contoh.</p>
+    </div>
+    <figure class="print tape"><img src="img/food-top.webp" alt="Enam jenis gorengan di atas kertas bungkus"><!-- placeholder photo --><figcaption>semua masih panas</figcaption><span class="ph">Foto contoh</span></figure>
+  </div>
+</section>
+
+<!-- ===== 16.30 ===== -->
+<section class="split" id="lokasi">
+  <div class="sp-l">
+    <div class="sticker"><b>16.30</b><small>Gerobak sampai</small></div>
+    <span class="script">di sini</span>
+    <h2 class="caps">Mang<br>kal</h2>
+    <p>Tiap sore di tempat yang sama, depan minimarket. Cari tenda garis merah.</p>
+    <div class="ctas"><a class="btn ink" href="#">Buka Google Maps →</a></div>
+  </div>
+  <div class="sp-r"><img src="img/op-1630.webp" alt="Gang tempat gerobak mangkal"><!-- placeholder photo --><span class="ph">Foto contoh</span></div>
+  <div class="index"><span>15.00</span><span class="on">16.30</span><span>19.00</span><span>22.00</span></div>
+  <div class="cartbox" aria-hidden="true"><div class="cart">
+    <div class="c-shade"></div>
+    <img class="c-img" src="../img/cart.webp" alt="">
+    <div class="c-sign">gorengan<b>.</b></div>
+    <img class="c-pc" src="../img/g/bakwan-3.webp" alt="" style="left:78px;top:452px;transform:rotate(-12deg)">
+    <img class="c-pc" src="../img/g/tahu-isi-2.webp" alt="" style="left:176px;top:458px;transform:rotate(8deg)">
+    <img class="c-pc" src="../img/g/mendoan-3.webp" alt="" style="left:268px;top:452px;transform:rotate(-4deg)">
+    <img class="c-pc" src="../img/g/pisang-goreng-2.webp" alt="" style="left:356px;top:456px;transform:rotate(14deg)">
+    <img class="c-pc" src="../img/g/risoles-2.webp" alt="" style="left:420px;top:460px;transform:rotate(-10deg)">
+    <img class="c-wheel l" src="../img/cart-wheel.webp" alt=""><img class="c-wheel r" src="../img/cart-wheel.webp" alt="">
+    <div class="tag"><span><small>Mangkal di</small>Jl. Contoh Raya 12, depan minimarket</span></div>
+  </div></div>
+</section>
+
+<!-- ===== info poster ===== -->
+<section class="poster wrap">
+  <span class="kick">Siapa · di mana · kapan</span>
+  <div class="hours-big">15.00<span class="script">sampai</span>22.00</div>
+  <p class="sub">Buka tiap hari. Sabtu dan Minggu mulai jam 14.00.</p>
+  <div class="grid cols">
+    <div class="col"><span class="n">01</span><h3 class="caps">Siapa</h3><p>Gerobak gorengan keluarga. Kami goreng sedikit-sedikit sepanjang hari, jadi yang kamu ambil selalu masih panas.</p><p class="ph-t">Teks contoh.</p></div>
+    <div class="col"><span class="n">02</span><h3 class="caps">Di mana</h3><p>Jl. Contoh Raya No. 12, depan minimarket, Kota Contoh.</p><a class="btn red" href="#">Buka Google Maps →</a><p class="ph-t">Alamat contoh.</p></div>
+    <div class="col"><span class="n">03</span><h3 class="caps">Kapan</h3><ul><li>Senin – Jumat<span>15.00 – 21.00</span></li><li>Sabtu – Minggu<span>14.00 – 22.00</span></li></ul><p class="ph-t">Jam contoh.</p></div>
+  </div>
+  <img class="seller" src="img/draw-seller.webp" alt="">
+  <div class="facts"><span>6 jenis gorengan<img src="../img/chili-1.webp" alt=""></span><span>Mulai Rp1.500 per biji<img src="../img/chili-1.webp" alt=""></span><span>Digoreng baru tiap hari</span></div>
+</section>
+
+<!-- ===== 19.00 ===== -->
+<section class="opener" id="tetangga">
+  <div class="frame top" style="--pos:62% 50%">
+    <img src="img/op-1900.webp" alt="Tetangga membeli gorengan di gerobak waktu magrib"><!-- placeholder photo -->
+    <div class="t-body">
+      <div class="row1"><span class="time">19.00</span><span class="kick">Tetangga mampir</span></div>
+      <span class="script">kata</span>
+      <h2 class="caps">Tetangga</h2>
+      <p>Yang paling tahu rasanya adalah yang beli tiap sore.</p>
+    </div>
+    <span class="ph">Foto contoh</span>
+  </div>
+  <div class="index"><span>15.00</span><span>16.30</span><span class="on">19.00</span><span>22.00</span></div>
+  <div class="cross">
+    <article class="note tape"><span class="stars">★★★★★</span><q>Bakwannya kriuk sampai gigitan terakhir. Cabe rawitnya juga nggak pelit.</q><b>Dimas</b></article>
+    <article class="note tape"><span class="stars">★★★★★</span><q>Mendoannya tipis dan masih panas waktu sampai rumah. Langganan tiap sore.</q><b>Sari</b></article>
+  </div>
+</section>
+
+<!-- ===== reviews ===== -->
+<section class="notes wrap">
+  <div class="head"><span class="kick">Ulasan · 4,9 dari 5</span><h2 class="caps">Langganan <span class="script">tiap</span> sore.</h2></div>
+  <div class="grid wall">
+    <article class="quote"><span class="stars">★★★★★</span><q>Minyaknya bersih, nggak bikin eneg. Beli sepuluh, habis sendiri.</q><span class="script">Intan</span></article>
+    <article class="note tape n1"><span class="stars">★★★★★</span><q>Tahu isinya penuh sayur, bukan cuma tepung. Ini yang dicari.</q><b>Ayu</b></article>
+    <article class="note tape n2"><span class="stars">★★★★★</span><q>Pisang gorengnya manis, kulitnya renyah. Paling enak dimakan langsung.</q><b>Wulan</b></article>
+    <article class="note tape n3"><span class="stars">★★★★★</span><q>Tiap pulang kerja mampir. Belum pernah kecewa.</q><b>Tono</b></article>
+    <article class="note tape n4"><span class="stars">★★★★★</span><q>Harganya masuk akal, porsinya bikin kenyang. Anak-anak suka.</q><b>Budi</b></article>
+  </div>
+  <div class="socials"><a class="btn red" href="#">Tulis ulasan di Google</a><a class="btn line" href="#">@gorengan di Instagram</a><a class="btn line" href="#">@gorengan di TikTok</a></div>
+</section>
+
+<!-- ===== 22.00 ===== -->
+<div class="ribbon" aria-hidden="true"><div>
+  <span>Buka 15.00–22.00<img src="../img/chili-1.webp" alt=""></span><span>Sampai besok<img src="../img/chili-1.webp" alt=""></span><span>Kriuk<img src="../img/chili-1.webp" alt=""></span><span>Panas<img src="../img/chili-1.webp" alt=""></span><span>Buka 15.00–22.00<img src="../img/chili-1.webp" alt=""></span><span>Sampai besok<img src="../img/chili-1.webp" alt=""></span><span>Kriuk<img src="../img/chili-1.webp" alt=""></span><span>Panas<img src="../img/chili-1.webp" alt=""></span>
+</div></div>
+<footer class="foot">
+  <div class="f-top">
+    <div class="f-photo"><img src="img/op-2200.webp" alt="Etalase gerobak yang sudah kosong di malam hari"><!-- placeholder photo --><span class="ph">Foto contoh</span>
+      <div class="index"><span>15.00</span><span>16.30</span><span>19.00</span><span class="on">22.00</span></div></div>
+    <div class="sticker"><b>22.00</b><small>Etalase kosong</small></div>
+    <div class="f-copy">
+      <span class="script">sampai besok</span>
+      <h2 class="caps">Habis!</h2>
+      <p>Besok kami goreng lagi dari jam 15.00. Mau aman? Pesan dulu lewat WhatsApp.</p>
+      <a class="btn red" href="#">Pesan lewat WhatsApp</a>
+    </div>
+  </div>
+  <div class="f-info">
+    <div><span class="kick">Mangkal di</span>Jl. Contoh Raya No. 12 · Kota Contoh</div>
+    <div><span class="kick">Buka</span>Senin – Jumat 15.00 – 21.00 · Sabtu – Minggu 14.00 – 22.00</div>
+    <div class="draws"><img src="img/draw-chili.webp" alt=""><img src="img/draw-wok.webp" alt=""></div>
+  </div>
+  <div class="f-small"><span>© gorengan. Digoreng tiap hari.</span><span>Alamat, jam dan foto contoh.</span></div>
+  <div class="f-word">gorengan<b>.</b></div>
+</footer>
+
+</body>
+</html>

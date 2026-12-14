@@ -1,0 +1,131 @@
+{
+  "bursts": [
+    [
+      {
+        "sweep": "progress",
+        "from": 0,
+        "to": 0.4,
+        "ms": 3000
+      },
+      {
+        "sweep": "progress",
+        "from": 0.4,
+        "to": 0.5,
+        "ms": 1500,
+        "after": 900
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.5,
+        "to": 0.72,
+        "ms": 1500
+      },
+      {
+        "probe": "mendoan",
+        "after": 1600
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.72,
+        "to": 0.81,
+        "ms": 1400
+      },
+      {
+        "probe": "dropping",
+        "after": 500
+      },
+      {
+        "probe": "filled",
+        "after": 2400
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.81,
+        "to": 0.96,
+        "ms": 2200
+      },
+      {
+        "probe": "panned",
+        "after": 2600
+      }
+    ],
+    [
+      {
+        "call": "add",
+        "args": [
+          0,
+          400,
+          620,
+          1310,
+          52
+        ]
+      },
+      {
+        "call": "add",
+        "args": [
+          1,
+          700,
+          620,
+          1310,
+          52
+        ],
+        "after": 120
+      },
+      {
+        "call": "order",
+        "args": [
+          true
+        ],
+        "after": 300
+      },
+      {
+        "probe": "order open",
+        "after": 400
+      },
+      {
+        "call": "order",
+        "args": [
+          false
+        ],
+        "after": 900
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.96,
+        "to": 0.7,
+        "ms": 2000
+      },
+      {
+        "probe": "emptied",
+        "after": 800
+      },
+      {
+        "sweep": "progress",
+        "from": 0.7,
+        "to": 0,
+        "ms": 9000,
+        "after": 200
+      }
+    ]
+  ],
+  "settle": 3500,
+  "limits": {
+    "mletter": {
+      "opacity": 0.02
+    },
+    "mkicker": {
+      "opacity": 0.02
+    },
+    "mbody": {
+      "opacity": 0.02
+    }
+  }
+}
