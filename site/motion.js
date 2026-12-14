@@ -64,7 +64,8 @@ const toPill = (t, start, { x0, y0, x1, y1, spin }) => {
   };
 };
 
-export default function motion({ engine, clock, node }) {
+export default function motion({ engine, node }) {
+  const now = () => engine.time().current; // the engine's clock: the page's, or the check's
   const raw = engine.value(0);
   // Smooth scroll, Lenis-like: critically damped, rests in about 0.7 s.
   const scroll = engine.smooth(raw, { stiffness: 90, damping: 19 });
@@ -109,7 +110,7 @@ export default function motion({ engine, clock, node }) {
   // --- Chrome: hidden on the first frame, in on the first scroll.
   const chrome = {};
   for (const name of ["mark", "pesan", "dots"]) {
-    const el = engine.element(node(name), { opacity: 0, y: -12, scale: 1 });
+    const el = engine.element(node(name), { opacity: 0, y: -12 });
     onScroll(el, (v) => {
       const a = soft(seg(v, 4, 34));
       return { opacity: a, y: (1 - a) * -12 };
@@ -251,9 +252,9 @@ export default function motion({ engine, clock, node }) {
   let index = 0;
   const go = (m) => {
     if (m === index) return;
-    const now = clock.now();
-    hideBlock(index, now);
-    showBlock(m, now + 240);
+    const at = now();
+    hideBlock(index, at);
+    showBlock(m, at + 240);
     index = m;
     pieces.forEach((pc, i) => {
       const target = rollFor(i, m);
@@ -340,7 +341,7 @@ export default function motion({ engine, clock, node }) {
   TRAYS.forEach((_, j) => {
     const at = fillAt(j);
     engine.cross(raw, at / TOTAL, (dir) => {
-      if (dir === "forward") fill(j, clock.now() + (at === T.dropAt ? j * 140 : 0));
+      if (dir === "forward") fill(j, now() + (at === T.dropAt ? j * 140 : 0));
       else if (at === T.dropAt && j === 0) emptyAll(); // leaving the case upward empties it
     });
   });
@@ -349,10 +350,10 @@ export default function motion({ engine, clock, node }) {
   const flies = Array.from({ length: 6 }, (_, n) =>
     engine.element(node("fly", { n }), { x: 0, y: 0, scale: 0.62, rotate: 0, opacity: 0 }),
   );
+  // In the add lane the kick settles back at scale 1, even on a kick still ringing.
   const add = (n, x0, y0, x1, y1) => {
-    const now = clock.now();
     flies[n % flies.length].run(toPill, { x0, y0, x1, y1, spin: n % 2 ? 160 : -160 });
-    chrome.pesan.run(kick, { speed: { scale: 2.6 }, rest: { scale: 1 }, stiffness: 520, damping: 22 }, { lane: "bump", at: now + FLY_MS - 40 });
+    chrome.pesan.run(kick, { speed: { scale: 2.6 }, stiffness: 520, damping: 22 }, { lane: "bump", at: now() + FLY_MS - 40 });
   };
 
   // --- The order list under the pill.

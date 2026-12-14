@@ -427,6 +427,20 @@ function moving(element, run, time) {
     }
   }
 }
+function runStatus(element, run, time) {
+  const i = segmentAt(run, time, run.segments.length);
+  const segment = run.segments[i];
+  if (segment === void 0) return "waiting";
+  switch (segment.kind) {
+    case "stop":
+      return "stopped";
+    case "move": {
+      const learned = learn(element, run, i);
+      if (run.time !== void 0) return ended(learned, time) ? "ended" : "running";
+      return segment.step(time - segment.from, learned.start) === null ? "ended" : "running";
+    }
+  }
+}
 function ended(learned, time) {
   return learned.endedAt !== void 0 && sampleTime(time) >= learned.endedAt;
 }
@@ -513,14 +527,20 @@ function learnMove(element, run, i, segment) {
     const speed = {};
     for (const [name, value] of Object.entries(now))
       speed[name] = (value - (before[name] ?? value)) * 1e3;
-    const probe = segment.step(0, { at, pose: now, speed });
+    const mode = lane.mode;
+    const probe = segment.step(0, { at, pose: now, speed, mode });
     const props = new Set(probe === null ? [] : Object.keys(probe));
+    for (const name of props)
+      if (!(name in now)) {
+        now[name] = identity(name);
+        speed[name] = 0;
+      }
     const held = {};
     if (i > 0) {
       for (const [name, value] of Object.entries(runPose(element, run, at, i) ?? {}))
         if (!props.has(name)) held[name] = value;
     }
-    const begun = { at, pose: pick(now, props), speed: pick(speed, props) };
+    const begun = { at, pose: pick(now, props), speed: pick(speed, props), mode };
     const done = run.time !== void 0 && segment.step(readValue(run.time, at), begun) === null;
     const learned = {
       start: begun,
@@ -631,6 +651,19 @@ function createStarts() {
     const second = heap[b];
     return first !== void 0 && second !== void 0 && first.at < second.at;
   };
+  const siftDown = (start) => {
+    let i = start;
+    while (true) {
+      const left = 2 * i + 1;
+      const right = left + 1;
+      let least = i;
+      if (before(left, least)) least = left;
+      if (before(right, least)) least = right;
+      if (least === i) return;
+      swap(i, least);
+      i = least;
+    }
+  };
   return {
     push: (at, item) => {
       heap.push({ at, item });
@@ -647,17 +680,20 @@ function createStarts() {
       const last = heap.pop();
       if (last === void 0 || heap.length === 0) return;
       heap[0] = last;
-      let i = 0;
-      while (true) {
-        const left = 2 * i + 1;
-        const right = left + 1;
-        let least = i;
-        if (before(left, least)) least = left;
-        if (before(right, least)) least = right;
-        if (least === i) return;
-        swap(i, least);
-        i = least;
+      siftDown(0);
+    },
+    forget: (item) => {
+      let write = 0;
+      for (let read = 0; read < heap.length; read += 1) {
+        const entry = heap[read];
+        if (entry !== void 0 && entry.item !== item) {
+          heap[write] = entry;
+          write += 1;
+        }
       }
+      if (write === heap.length) return;
+      heap.length = write;
+      for (let i = (heap.length >> 1) - 1; i >= 0; i -= 1) siftDown(i);
     }
   };
 }
@@ -810,8 +846,9 @@ function createEngine(options) {
         return settling(weight.value, now);
     }
   };
+  const removedBy = (element2, now) => element2.removeAt !== void 0 && now >= element2.removeAt;
   const active = (element2, now) => {
-    if (element2.written === void 0 || element2.removing) return true;
+    if (element2.written === void 0 || element2.removeAt !== void 0) return true;
     for (const lane of lanesInOrder(element2)) {
       if (weightSettling(lane.weight, now) || envelopeAt(lane.events, now, lane.epoch).fading || lane.events.some((event) => event.at > now))
         return true;
@@ -831,6 +868,7 @@ function createEngine(options) {
   };
   const detach = (element2) => {
     elements.delete(element2);
+    starts.forget(element2);
     readers.delete(element2);
     for (const used of uses.get(element2) ?? []) users.get(used)?.delete(element2);
     uses.delete(element2);
@@ -1010,7 +1048,7 @@ function createEngine(options) {
     };
     const leaving = [];
     for (const element2 of [...elements]) {
-      if (element2.removing && element2.exit.runs.length === 0) {
+      if (removedBy(element2, now) && element2.exit.runs.length === 0) {
         leaving.push(element2);
         continue;
       }
@@ -1026,7 +1064,7 @@ function createEngine(options) {
         const exit = element2.exit.runs[0];
         return exit !== void 0 && moving(element2, exit, now);
       };
-      if (element2.removing && !recover(now, exitMoving, onError)) {
+      if (removedBy(element2, now) && !recover(now, exitMoving, onError)) {
         leaving.push(element2);
         continue;
       }
@@ -1076,23 +1114,24 @@ function createEngine(options) {
       rest: { ...rest },
       lanes: [createLane(MAIN, "replace", 0, 0, FULL)],
       exit: createLane("", "replace", Number.POSITIVE_INFINITY, -1, FULL),
-      removing: false,
+      removeAt: void 0,
       written: void 0
     };
     elements.add(state);
     byId.set(id, state);
-    const live = () => elements.has(state) && !state.removing;
+    const live = () => elements.has(state) && !removedBy(state, clock.now());
     const own = {
       poseOf: (other, time) => {
         readers.add(state);
         return world.poseOf(other, time);
       }
     };
-    const begin = (lane, runId, step, startAt, time) => {
+    const begin = (lane, runId, step, startAt, time, moveName) => {
       const run = {
         id: runId,
         seq: seq++,
         lane,
+        move: moveName === "" ? "anonymous" : moveName,
         startAt,
         time,
         segments: [],
@@ -1176,7 +1215,14 @@ function createEngine(options) {
           const now = settleBefore();
           const lane = state.lanes.find((candidate) => candidate.name === laneName) ?? declare(state, laneName, "add", void 0, void 0);
           const startAt = Math.max(runOptions.at ?? now, now);
-          const made = begin(lane, runId, (t, start) => move(t, start, params, own), startAt, time);
+          const made = begin(
+            lane,
+            runId,
+            (t, start) => move(t, start, params, own),
+            startAt,
+            time,
+            move.name
+          );
           if (time !== void 0) use(state, time);
           try {
             relearn(now, around(state));
@@ -1240,25 +1286,49 @@ function createEngine(options) {
         markCut(state);
         schedule();
       },
+      runs: () => {
+        if (!elements.has(state)) return [];
+        const now = clock.now();
+        return lanesInOrder(state).flatMap((lane) => lane.runs).filter((run) => !run.dropped).sort((a, b) => a.seq - b.seq).map((run) => ({
+          lane: run.lane.name,
+          move: run.move,
+          at: run.startAt,
+          state: runStatus(state, run, now)
+        }));
+      },
       remove: (...args) => {
         failed = void 0;
         let bound;
         let step;
-        if (args.length === 2) {
-          const [exit, params] = args;
+        let exitName = "";
+        let removeOptions;
+        const isExit = (given) => typeof given[0] === "function";
+        if (isExit(args)) {
+          const [exit, params, opts] = args;
           bound = (use2) => use2(exit, params);
           step = (t, start) => exit(t, start, params, own);
+          exitName = exit.name;
+          removeOptions = opts;
+        } else {
+          removeOptions = args[0];
         }
-        emit({ kind: "remove", time: clock.now(), element: id, exit: bound });
-        if (!live()) return;
+        emit({
+          kind: "remove",
+          time: clock.now(),
+          element: id,
+          exit: bound,
+          at: removeOptions?.at
+        });
+        if (!live() || state.removeAt !== void 0) return;
         const now = settleBefore();
-        const exitRun = step === void 0 ? void 0 : begin(state.exit, ids++, step, now, void 0);
-        state.removing = true;
+        const at = Math.max(removeOptions?.at ?? now, now);
+        const exitRun = step === void 0 ? void 0 : begin(state.exit, ids++, step, at, void 0, exitName);
+        state.removeAt = at;
         try {
           relearn(now, around(state));
         } catch (error) {
           if (exitRun !== void 0) drop(exitRun);
-          state.removing = false;
+          state.removeAt = void 0;
           relearn(now, around(state));
           throw error;
         }
@@ -1479,6 +1549,12 @@ function registerTimeline(entry) {
   const existing = Reflect.get(globalThis, TIMELINES);
   if (Array.isArray(existing)) existing.push(entry);
   else Reflect.set(globalThis, TIMELINES, [entry]);
+  return () => {
+    const list = Reflect.get(globalThis, TIMELINES);
+    if (!Array.isArray(list)) return;
+    const index = list.indexOf(entry);
+    if (index !== -1) list.splice(index, 1);
+  };
 }
 
 // src/core/timeline.ts
@@ -1509,11 +1585,15 @@ function createTimeline(options) {
     throw new RangeError(`gerak: timeline ms must be finite and above 0, got ${ms}`);
   let sceneClock;
   let written = /* @__PURE__ */ new Set();
+  let order = [];
+  let seen = /* @__PURE__ */ new Set();
   let lastPoses = /* @__PURE__ */ new Map();
   let startCuts = /* @__PURE__ */ new Set();
+  const kept = /* @__PURE__ */ new Set();
   let showDirty = false;
   let time = 0;
   let playing = false;
+  let disposed = false;
   let scheduled = false;
   let anchorNow = 0;
   let anchorScene = 0;
@@ -1528,6 +1608,8 @@ function createTimeline(options) {
     const previous = rebuild ? written : void 0;
     if (rebuild) {
       written = /* @__PURE__ */ new Set();
+      order = [];
+      seen = /* @__PURE__ */ new Set();
       lastPoses = /* @__PURE__ */ new Map();
       startCuts = /* @__PURE__ */ new Set();
     }
@@ -1538,6 +1620,11 @@ function createTimeline(options) {
         sceneClock = nextClock;
         const buildWriter = {
           write: (node, pose) => {
+            kept.delete(node);
+            if (!seen.has(node)) {
+              seen.add(node);
+              order.push(node);
+            }
             written.add(node);
             lastPoses.set(node, { ...pose });
             showDirty = true;
@@ -1548,8 +1635,9 @@ function createTimeline(options) {
             lastPoses.delete(node);
             startCuts.delete(node);
             previous?.delete(node);
+            kept.add(node);
             showDirty = true;
-            writer.detach(node);
+            writer.detach(node, { keep: true });
           },
           cut: (node) => {
             if (nextClock.now() === 0) startCuts.add(node);
@@ -1567,8 +1655,9 @@ function createTimeline(options) {
       if (previous !== void 0) {
         for (const node of previous) {
           if (!written.has(node)) {
+            kept.add(node);
             showDirty = true;
-            writer.detach(node);
+            writer.detach(node, { keep: true });
           }
         }
       }
@@ -1587,7 +1676,7 @@ function createTimeline(options) {
   };
   const onTick = () => {
     scheduled = false;
-    if (!playing) return;
+    if (disposed || !playing) return;
     const raw = anchorScene + (clock.now() - anchorNow);
     if (!loop2 && raw >= ms) {
       playing = false;
@@ -1598,7 +1687,7 @@ function createTimeline(options) {
     show(loop2 ? wrap(raw, ms) : raw);
   };
   const poses = () => {
-    const labels = labelNodes(lastPoses.keys());
+    const labels = labelNodes(order);
     const out2 = {};
     for (const [node, pose] of lastPoses) {
       const key = labels.get(node);
@@ -1607,7 +1696,7 @@ function createTimeline(options) {
     return out2;
   };
   const cuts = () => {
-    const labels = labelNodes(lastPoses.keys());
+    const labels = labelNodes(order);
     const out2 = [];
     for (const node of lastPoses.keys()) {
       if (!startCuts.has(node)) continue;
@@ -1617,7 +1706,7 @@ function createTimeline(options) {
     return out2;
   };
   show(0);
-  registerTimeline({ ms, loop: loop2, poses, cuts });
+  const unregister = registerTimeline({ ms, loop: loop2, poses, cuts });
   return {
     get ms() {
       return ms;
@@ -1629,6 +1718,7 @@ function createTimeline(options) {
       return playing;
     },
     play: () => {
+      if (disposed) throw new Error("gerak: timeline used after dispose");
       if (playing) return;
       if (!loop2 && time >= ms) show(0);
       playing = true;
@@ -1638,10 +1728,12 @@ function createTimeline(options) {
       notify();
     },
     pause: () => {
+      if (disposed) return;
       playing = false;
       notify();
     },
     seek: (target) => {
+      if (disposed) throw new Error("gerak: timeline used after dispose");
       if (!Number.isFinite(target))
         throw new RangeError(`gerak: timeline seek time must be finite, got ${target}`);
       const clamped = clamp(target, 0, ms);
@@ -1654,6 +1746,17 @@ function createTimeline(options) {
       return () => {
         listeners.delete(listener);
       };
+    },
+    dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      playing = false;
+      const hadKept = kept.size > 0;
+      for (const node of kept) writer.detach(node);
+      kept.clear();
+      if (hadKept) writer.flush?.();
+      unregister();
+      listeners.clear();
     }
   };
 }
@@ -1675,8 +1778,8 @@ function createCollectingWriter(clock) {
     cut: (node) => {
       cuts.push({ time: clock.now(), node });
     },
-    detach: (node) => {
-      detached.push({ time: clock.now(), node });
+    detach: (node, options) => {
+      detached.push({ time: clock.now(), node, keep: options?.keep === true });
     },
     flush: () => {
       flushes.push(clock.now());
@@ -1716,17 +1819,25 @@ function optionsOf(name, params, targets) {
 function settle(t, from, speed, to, options) {
   let end = 0;
   for (const [name, target] of Object.entries(to)) {
-    const offset = (from[name] ?? target) - target;
+    const offset = (from[name] ?? identity(name)) - target;
     end = Math.max(end, springLanding(offset, speed[name] ?? 0, options));
   }
   if (t >= end + 1) return null;
   if (t >= end) return { ...to };
   const pose = {};
   for (const [name, target] of Object.entries(to)) {
-    const offset = (from[name] ?? target) - target;
+    const offset = (from[name] ?? identity(name)) - target;
     pose[name] = target + spring(offset, speed[name] ?? 0, t / 1e3, options).offset;
   }
   return pose;
+}
+function kickRest(mode, name, began) {
+  switch (mode) {
+    case "add":
+      return identity(name);
+    case "replace":
+      return began;
+  }
 }
 var springTo = (t, start, params) => settle(t, start.pose, start.speed, params.to, optionsOf("springTo", params, params.to));
 var kick = (t, start, params) => {
@@ -1734,9 +1845,10 @@ var kick = (t, start, params) => {
   const from = {};
   const to = {};
   for (const [name, added] of Object.entries(params.speed)) {
+    const began = start.pose[name] ?? identity(name);
     speed[name] = (start.speed[name] ?? 0) + added;
-    from[name] = start.pose[name] ?? 0;
-    to[name] = params.rest?.[name] ?? from[name];
+    from[name] = began;
+    to[name] = params.rest?.[name] ?? kickRest(start.mode, name, began);
   }
   const options = optionsOf("kick", params, params.speed);
   checkFinite("kick", to);
@@ -1770,8 +1882,8 @@ var follow = (t, start, params, world) => {
   const share = u * u * (3 - 2 * u);
   const pose = {};
   for (const name of params.props ?? ["x", "y"]) {
-    const goal = (lead[name] ?? 0) + (offset[name] ?? 0);
-    const own = (start.pose[name] ?? goal) + (start.speed[name] ?? 0) * t / 1e3;
+    const goal = (lead[name] ?? identity(name)) + (offset[name] ?? 0);
+    const own = (start.pose[name] ?? identity(name)) + (start.speed[name] ?? 0) * t / 1e3;
     pose[name] = share === 1 ? goal : own + (goal - own) * share;
   }
   return pose;
@@ -1944,7 +2056,7 @@ var oscillate = (t, start, params) => {
   const factor = Math.sin(2 * Math.PI * wrapped / params.ms);
   const pose = {};
   for (const [name, amplitude] of Object.entries(params.by))
-    pose[name] = (start.pose[name] ?? 0) + amplitude * factor;
+    pose[name] = (start.pose[name] ?? identity(name)) + amplitude * factor;
   return pose;
 };
 function loop(move, options) {

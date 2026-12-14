@@ -230,7 +230,7 @@ const node = (name, props = {}) => {
   }
 };
 
-const m = motion({ engine, clock, node });
+const m = motion({ engine, node });
 
 // --- Camera: cover the screen with the 1920x1080 box, centred.
 function fitCam() {

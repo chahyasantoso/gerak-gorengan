@@ -116,16 +116,5 @@
       }
     ]
   ],
-  "settle": 3500,
-  "limits": {
-    "mletter": {
-      "opacity": 0.02
-    },
-    "mkicker": {
-      "opacity": 0.02
-    },
-    "mbody": {
-      "opacity": 0.02
-    }
-  }
+  "settle": 3500
 }

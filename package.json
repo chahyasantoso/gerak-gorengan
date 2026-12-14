@@ -1,0 +1,8 @@
+{
+  "name": "gerak-gorengan",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "gerak": "file:../gerak"
+  }
+}

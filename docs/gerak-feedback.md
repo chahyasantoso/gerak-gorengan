@@ -3,6 +3,20 @@
 Written 2026-12-14 while building `site/` (sections 1 to 3) with gerak from `C:\Data\dev\gerak`. Each item: what
 happened, then a suggestion. Ordered by how much time it cost.
 
+**Status 2026-12-15:** gerak fixed every item except 4d (a layer covered by another layer waits on a brief; gerak
+backlog D60). See `C:\Data\dev\gerak\plan\gorengan-plan.md`. The site now uses those fixes and both checks are clean:
+
+- 1: the module takes `{ engine, node }` and reads `engine.time().current`. The check fails a module that asks for
+  `clock`.
+- 2: gerak is installed with `npm install C:/Data/dev/gerak`; `npx gerak` works and the junction is gone.
+- 3: page check scroll steps take `of`: `{ "scroll": 1350, "of": 1660 }`.
+- 4a and 5: a key missing from the rest pose starts at its neutral value, and `kick` in an add lane settles at
+  neutral. The pill's `scale: 1` rest key and the kick's `rest` are gone.
+- 4b: the live region is back to a 1 px box with `clip-path: inset(50%)`.
+- 4c: the motion check ignores opacity steps under 0.01. The `limits` in `check/motion.json` are gone.
+- 6: `npx gerak docs <method>` works.
+- 7: `element.runs()`, and `runs` per probe in the motion check's report.
+
 ## 1. The motion module can run without `clock`, and the check does not notice
 
 - **What happened:** `motion.js` used `clock.now()` to schedule triggered runs (menu rolls, the drop). `page.js`

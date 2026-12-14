@@ -27,30 +27,34 @@ The user approved every built part. All copy and prices are draft Bahasa Indones
 
 ## Checks (gerak)
 
-gerak is the user's own library at `C:\Data\dev\gerak`; the browser bundle is vendored as `site/vendor/gerak.browser.js`.
-`npx gerak` does not work here: call the bin directly. `node_modules/gerak` is a directory junction to the gerak repo
-so the check can resolve `gerak/moves`; do not delete it or commit it.
+gerak is the user's own library at `C:\Data\dev\gerak`. It is installed from its folder (`npm install
+C:/Data/dev/gerak`, so `package.json` has `"gerak": "file:../gerak"` and `"type": "module"`); npm links the folder, so
+`npx gerak` runs and the check resolves `gerak/moves`. After gerak changes, run `npm run build` in gerak, then copy
+`C:\Data\dev\gerak\dist\gerak.browser.js` over `site/vendor/gerak.browser.js` (the page loads the vendored copy
+through its importmap). `npx gerak docs <name>` prints the entry for an export or a method (`lane`, `cross`, `runs`).
 
 ```
 cd site
-node C:/Data/dev/gerak/dist/tools/bin.js check motion.js check/motion.json > ../work/check-motion.json
+npx gerak check motion.js check/motion.json > ../work/check-motion.json
 cd ..
-node C:/Data/dev/gerak/dist/tools/bin.js check . site/index.html site/check/page.json --sheet work/s3/page-sheet.png > work/check-page.json
+npx gerak check . site/index.html site/check/page.json --sheet work/s3/page-sheet.png > work/check-page.json
 ```
 
-Both were clean at the end of the session. `check/page.json` scroll steps are shares of the timeline (`v / TOTAL`,
-TOTAL = 1660): recompute them when the timeline changes.
+Both were clean on 2026-12-15 (gerak with the gorengan fixes). `check/page.json` scroll steps are in vh:
+`{ "scroll": 1350, "of": 1660 }`, where `of` is TOTAL. When the timeline changes, update `of` and each `scroll`.
+In the motion check, a `probe` step also reports each element's runs (`runs` in the report): lane, move, start and
+state.
 
 ## Code map (`site/`)
 
 - `content.js`: all data, no browser globals. `T` is the timeline in vh (scroll position v = progress × TOTAL).
   `PIECES` (six pieces in menu order: positions in D4, sizes, hero scale, story, price), `STEPS` (section 1 copy),
   `MENU`, `CASE`, `TRAYS`, `LAND`, `DROP`, `fillAt(j)`, `CASE_COPY`, `rupiah()`.
-- `motion.js`: the gerak motion module `motion({ engine, clock, node })`. Inputs: `progress`, `jump`, `add`
-  (fly a piece to the pill), `order` (show the order list).
+- `motion.js`: the gerak motion module `motion({ engine, node })`. It reads the time with `engine.time().current`
+  (there is no `clock` argument). Inputs: `progress`, `jump`, `add` (fly a piece to the pill), `order` (show the
+  order list).
 - `page.js`: builds the DOM from `content.js`, maps node names to elements, fits the 1920×1080 camera box to cover
   the window, draws the scrubbed video frames on the canvas, handles taps, the cart and the order list.
-  It must pass `clock` to the module.
 - `styles.css`, `index.html`, `check/motion.json`, `check/page.json`.
 - Assets: `img/` (stills d1, d2, d3, d4, d4-empty; cut-outs p-*.webp; e1-case, e2-case; pile-1..6 tiles),
   `frames/v2`, `frames/v4` (WebP 1280×720, about 32 MB), `vendor/`.
