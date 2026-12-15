@@ -111,39 +111,39 @@ Scroll lengths are in screen heights (vh). Status in brackets.
 - **Order:** pisang goreng, bakwan, cireng, tahu isi, risoles, mendoan. Long pieces roll fully like the round ones.
 - No tap in the menu: with one piece on screen there is nothing to pick.
 
-### Transition 2 to 3: into the case (about 100vh) [built]
+### Transition 2 to 3: onto the heaps (about 100vh) [built]
 
-- **Slide (scroll):** after mendoan, the cream menu page slides up and the cart's glass case comes up from below, like
-  the 1 to 2 page slide. The menu text leaves with the same parallax fade; "AMBIL SENDIRI." rises in on the cream wall
-  above the case, top left.
-- **Drop (triggered):** once the case is in place, five pieces per tray fall in through the glass (they show only
-  inside it, as if dropped in from the top), land one after another with a small bounce, and about 1.4 s later the
-  tray's photographed pile from E2 fades in over them. The four trays on screen fill on arrival, one after another;
-  trays 5 and 6 fill as the pan brings them in. Scrolling back up out of the case empties all six; coming back fills
-  them again. Panning back keeps them full.
+- **Slide (scroll):** after mendoan, the cream menu page slides up and the heaps' page comes up from below with the
+  six heaps and their price cards already on it, like the 1 to 2 page slide. The menu text leaves with the same
+  parallax fade; "AMBIL SENDIRI." rises in on the cream above the heaps, top left.
+- **Rain (triggered):** once the page is in place, cut-out pieces fall onto the heaps from above the screen under
+  gravity, turning, and land on their spots with two small bounces: one shower over all six heaps in a loose order,
+  about 2.5 s from the trigger to the last landing. Scrolling back above the trigger lifts the pieces away (the
+  heaps stay); coming back rains them in again.
+- Tried and set aside: each heap's photo growing as a soft dome under the rain. It did not look piled up.
 
-### 3. Pick and buy: how do I order? (about 320vh) [built]
+### 3. Pick and buy: how do I order? (about 100vh at rest) [built]
 
-- **Stills E1 and E2:** the cart's glass case straight on, six paper-lined steel trays in a row, warm lamp light.
-  E1 is empty; E2 is the same frame with six piles in menu order. About 1.5 screens wide, top of the case at about
-  45% of the height, so the case is cut by the bottom and side edges.
-- **Pan (scroll):** scrolling moves the case sideways from tray 1 to tray 6.
+- **Six open heaps (gunungan), no case, no background:** front view, in menu order across the bottom of the screen,
+  alternating front and back. The back heaps are a little bigger and raised, so the peaks read as a skyline; the
+  last heap stands on the bottom edge because nothing covers its base. Each heap is a Flow photo plus 15 or 16
+  cut-out pieces of the same kind placed loosely on its front face (seeded, denser and darker toward the base).
+- **Hover (mouse and trackpad):** the pieces near the pointer make way and spring back when it moves on.
 - **Price cards (draft, "contoh"):** pisang goreng 2.000, bakwan 1.500, cireng 1.500, tahu isi 2.000, risoles 2.500,
-  mendoan 1.500.
-- **Tap a pile (triggered):** a small piece arcs from the pile to the "Pesan" pill, the pill bumps and its count goes
-  up. Each tray is one button with its price card; a tray that has not filled yet does nothing. A tray off screen
-  scrolls into view when it takes keyboard focus. Screen readers hear "Risoles masuk kantong. 3 item."
+  mendoan 1.500. A card near a cropped screen edge moves inward to stay on screen.
+- **Tap a heap (triggered):** the pieces under the tap hop, a piece arcs from there to the "Pesan" pill, the pill
+  bumps and its count goes up. Each heap is one button shaped like its outline, and its price card is a second
+  target for it. Before the page is in place the heaps do nothing. Screen readers hear "Risoles masuk kantong.
+  3 item."
 - **The order list:** the pill opens a small list under it: count, name and cost per kind, the total, the note
   "Contoh saja: pesanan ini belum terkirim ke mana pun.", Kosongkan (empty) and Tutup (close). Esc or a click
   outside closes it.
 - **Draft copy:** "AMBIL SENDIRI." "Ketuk tumpukan buat masuk kantong."
-- Known: the case's cream wood (`#bbab94`) is a little darker than the page cream, so its top rail shows as a
-  slightly darker band. The falling pieces are the top-down menu cut-outs squashed for the case's angle; side-view
-  cut-outs per kind would match the piles better.
 
 ### Transition 3 to 4: zoom out to the street (about 200vh) [planned]
 
-- **Stage 1, in code:** the case and its piles shrink together until the case is the size it is in still F.
+- **Open:** this stage was written for the glass case, which is gone. The heaps need their own way into F.
+- **Stage 1, in code (old):** the case and its piles shrink together until the case is the size it is in still F.
 - **Stage 2, video:** still F is the whole cart at night, lights on, the piles in its case. It crossfades in (the
   piles are small by then, so the switch does not show). **Video V5, F to G:** the camera pulls back to the market.
 
@@ -171,9 +171,10 @@ Scroll lengths are in screen heights (vh). Status in brackets.
 | D1 to D4 | Top-down wok on the cream counter: empty, raw pieces, golden, strainer lifting | made |
 | D4 empty | D4 with the strainer empty, for the handoff | made |
 | Pieces | Six golden hero pieces, transparent cut-outs | made |
-| E1, E2 | The glass case straight on, 4:1 (4096×1024): empty, and with six piles | made |
-| Pile tiles | E2 cut into six soft-edged tiles, one per tray | made |
-| Pile pieces | Side-view cut-outs per kind for the falling pieces | optional |
+| E1, E2 | The glass case straight on, 4:1 (4096×1024): empty, and with six piles | made, no longer used |
+| Pile tiles | E2 cut into six soft-edged tiles, one per tray | made, no longer used |
+| Heaps | Six open heaps, front view, transparent, one per kind | made |
+| Heap pieces | Two sheets of ten loose pieces per kind, same light, cut into transparent pieces | made |
 | F | The whole cart at night, lights on, piles in the case | to do |
 | G | Still B relit at night | to do |
 
@@ -181,12 +182,13 @@ Scroll lengths are in screen heights (vh). Status in brackets.
 tilt down, V2 raw in, V3 frying (replaced by a crossfade), V4 strainer lift are made (93 credits); V5 pull-back to
 do. Frames cut with ffmpeg as WebP at 1280×720, loaded coarse first; the frames carry no sound.
 
-**In code:** text, chrome, the pieces' moves, the drop and piles, the cart, the canvas frame player, all with gerak.
+**In code:** text, chrome, the pieces' moves, the rain and the heaps, the cart, the canvas frame player, all with gerak.
 
 ## Order of work
 
 1. Sections 1 and 2 built as a test (done).
-2. Transition 2 to 3 and section 3: the slide, the drop, the pan, prices, tap to add, the order list (done).
+2. Transition 2 to 3 and section 3: the slide, the rain, the heaps, prices, tap to add, the order list (done; the
+   glass case was replaced by the heaps on 2026-12-15).
 3. Section 0 and its two videos on the page.
 4. F, G, V5, then transition 3 to 4 and section 4.
 5. Finish: a reduced-motion version (each section's still, crossfades instead of video and rolls), loading, then the
@@ -215,3 +217,6 @@ do. Frames cut with ffmpeg as WebP at 1280×720, loaded coarse first; the frames
   instead of a curve of six with tap to open. The 1 to 2 transition became a page slide upward. The scroll-versus-
   trigger rule was added.
 - Earlier alternative, still dropped: the scrapbook look.
+- 2026-12-15: section 3's glass case (E1, E2, pile tiles, the sideways pan) was replaced by six open heaps that
+  rain in, with a hover nudge, after the user found the piles in the case unconvincing. The user chose cut-outs over
+  3D for now; a three.js version is possible later.

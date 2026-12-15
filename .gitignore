@@ -1,2 +1,4 @@
 # gerak, linked by npm from its folder (C:\Data\dev\gerak): see package.json.
 node_modules/
+*.cdr
+

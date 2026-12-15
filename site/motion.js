@@ -1,27 +1,10 @@
-// All motion for section 1 (fry), section 2 (menu), section 3 (glass case) and the moves between.
+// All motion for section 1 (fry), section 2 (menu), section 3 (heaps) and the moves between.
 // A gerak motion module: no browser globals; the page calls the inputs.
 //
 // The rule: what moves the page or the camera follows the scroll; what happens inside a
 // section is triggered by the scroll and then plays on its own clock.
 import { clamp, ease, easeTo, kick, mix, springTo } from "gerak/moves";
-import {
-  CASE,
-  DOT_BOUNDS,
-  DROP,
-  FRAMES,
-  HERO,
-  LAND,
-  MENU,
-  OFF,
-  PARALLAX,
-  PIECES,
-  STEPS,
-  T,
-  TOTAL,
-  TRAYS,
-  fillAt,
-  menuStop,
-} from "./content.js";
+import { DOT_BOUNDS, FRAMES, HEAPS, HERO, MENU, OFF, PARALLAX, PIECES, STEPS, T, TOTAL, menuStop } from "./content.js";
 
 const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
 const soft = ease.sineInOut; // slope 0 at both ends, so a fast scroll never snaps
@@ -33,20 +16,55 @@ const ROLL_LEFT = OFF.left - HERO.x;
 const ROLL_RIGHT = OFF.right - HERO.x;
 const rollFor = (i, m) => (i < m ? ROLL_LEFT : i > m ? ROLL_RIGHT : 0);
 
-// A piece falling into a tray: it drops under gravity, bounces once, then fades out at `fadeAt`
-// while the photographed pile fades in over it. Times in ms from the run's start.
-const BOUNCE = 110;
-const dropIn = (t, start, { y0, y1, turn0, turn1, fall, fadeAt }) => {
-  if (t > fadeAt + 420) return null;
-  let y = y1;
-  if (t <= fall) y = mix(y0, y1, ease.quadIn(t / fall));
-  else if (t <= fall + BOUNCE) y = y1 - 16 * ease.quadOut((t - fall) / BOUNCE);
-  else if (t <= fall + 2 * BOUNCE) y = y1 - 16 * (1 - ease.quadIn((t - fall - BOUNCE) / BOUNCE));
-  return {
-    y,
-    turn: mix(turn0, turn1, ease.sineOut(Math.min(1, t / fall))),
-    opacity: Math.min(1, t / 60) * (1 - soft(seg(t, fadeAt, fadeAt + 420))),
-  };
+// A piece raining onto a heap: it falls from above the screen under gravity, turning, lands on its
+// spot, bounces twice (lower each time) and rests there. `y` is its offset from the spot in camera
+// px (y0 < 0 is above). Times in ms from the run's start.
+const GRAVITY = 0.0064; // camera px per ms², so a 1000 px fall takes about 560 ms
+const BOUNCES = [
+  { h: 20, ms: 150 },
+  { h: 6, ms: 90 },
+];
+const SETTLE = BOUNCES.reduce((a, b) => a + b.ms, 0);
+const fallMs = (y0) => Math.sqrt((2 * -y0) / GRAVITY);
+const rainIn = (t, start, { y0, fall, turn0, turn1 }) => {
+  if (t > fall + SETTLE + 60) return null;
+  const opacity = Math.min(1, t / 80); // above the screen while it comes in
+  if (t >= fall + SETTLE) return { y: 0, turn: turn1, opacity };
+  let y = 0;
+  if (t <= fall) {
+    y = y0 * (1 - (t / fall) ** 2);
+  } else {
+    let u = t - fall;
+    for (const b of BOUNCES) {
+      if (u <= b.ms) {
+        y = -b.h * Math.sin((Math.PI * u) / b.ms);
+        break;
+      }
+      u -= b.ms;
+    }
+  }
+  return { y, turn: mix(turn0, turn1, ease.sineOut(Math.min(1, t / fall))), opacity };
+};
+
+// A growing heap's step (which of its stills shows): `from`, then one more (dir 1) or one fewer
+// (dir -1) at each of `times` (ms from the run's start). Steps are whole: the check takes them as such.
+const stepAt = (t, start, { times, from, dir }) => {
+  if (t > times[times.length - 1] + 100) return null;
+  let n = 0;
+  for (const x of times) if (t >= x) n++;
+  return { step: from + dir * n };
+};
+
+// 0..n-1 in a fixed shuffled order (Fisher-Yates on a small integer generator).
+const shuffled = (n, seed) => {
+  const a = Array.from({ length: n }, (_, i) => i);
+  let s = seed >>> 0;
+  for (let i = n - 1; i > 0; i--) {
+    s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+    const k = (s >>> 8) % (i + 1);
+    [a[i], a[k]] = [a[k], a[i]];
+  }
+  return a;
 };
 
 // A piece thrown from a pile to the order pill (screen px): it appears, arcs up and over,
@@ -82,15 +100,17 @@ export default function motion({ engine, node }) {
 
   const [a2, b2] = T.v2;
   const [a4, b4] = T.v4;
-  const still = (id, fn) => {
-    const el = engine.element(node("still", { id }), { opacity: 0 });
+  // A still that switches on under a cover is named "coveredStill": its fade is never seen, so the
+  // motion check gives that name an opacity limit. Visible stills keep "still" and are judged.
+  const still = (id, fn, name = "still") => {
+    const el = engine.element(node(name, { id }), { opacity: 0 });
     onScroll(el, (v) => ({ opacity: fn(v) }));
   };
-  // Each still switches on while the film covers it, except the golden crossfade and the swap.
-  still("d2", (v) => seg(v, b2 - 9, b2 - 1));
-  still("d3", (v) => soft(seg(v, T.gold[0], T.gold[1])));
-  still("d4", (v) => seg(v, b4 - 9, b4 - 1));
-  still("d4e", (v) => seg(v, T.swap[0] + 6, T.swap[1]));
+  still("d2", (v) => seg(v, b2 - 9, b2 - 1), "coveredStill"); // under the film
+  still("d3", (v) => soft(seg(v, T.gold[0], T.gold[1]))); // the golden crossfade, seen
+  still("d4", (v) => seg(v, b4 - 9, b4 - 1), "coveredStill"); // under the film
+  // The swap: the piece layers appear over their own photos in D4, then D4-empty fades in under them.
+  still("d4e", (v) => seg(v, T.swap[0] + 6, T.swap[1]), "coveredStill");
 
   const film = engine.element(node("film"), { opacity: 0, frame: 0 });
   const swapAt = (T.gold[0] + T.gold[1]) / 2;
@@ -282,69 +302,170 @@ export default function motion({ engine, node }) {
     }
   });
 
-  // --- Section 3: the glass case comes up from below like a page, then pans sideways.
-  const glass = engine.element(node("case"), { x: 0, y: CASE.y + 1080 });
-  onScroll(glass, (v) => ({
-    x: -CASE.pan * seg(v, T.pan[0], T.pan[1]),
-    y: CASE.y + (1 - page2At(v)) * 1080,
-  }));
+  // --- Section 3: the heaps' page comes up from below like a page (it follows the scroll).
+  const heapsY = (v) => (1 - page2At(v)) * 1080;
+  const heapsPage = engine.element(node("heaps"), { y: 1080 });
+  onScroll(heapsPage, (v) => ({ y: heapsY(v) }));
   const copy3 = engine.element(node("copy3"), { page: 1080 * PARALLAX.in, opacity: 0 });
   onScroll(copy3, (v) => ({
     page: (1 - page2At(v)) * 1080 * PARALLAX.in,
     opacity: soft(seg(v, T.page2[0] + 35, T.page2[1])),
   }));
 
-  // The drop (triggered): five pieces per tray fall in through the glass and bounce, then the
-  // tray's photographed pile from E2 fades in over them.
-  const FALL = 460;
-  const STAGGER = 110;
-  const settled = (LAND.length - 1) * STAGGER + FALL + 2 * BOUNCE + 260; // last landing, then a beat
-  const trays = TRAYS.map((tr, j) => {
-    const drops = LAND.map((l, k) => {
-      const el = engine.element(node("drop", { j, k }), {
-        x: tr.cx + l.dx,
-        y: DROP.top - 90,
-        scaleX: DROP.scale,
-        scaleY: DROP.scale * DROP.squash,
-        turn: l.turn - 70,
-        opacity: 0,
-      });
+  // The rain (triggered when the page is in place): the heaps came up with the page, photo and
+  // price card, and the cut-out pieces fall onto them from above the screen: one shower over all
+  // six, in a loose fixed order. Scrolling back above the trigger lifts the pieces away again; the
+  // heaps stay with the page.
+  const SHOWER = 1900; // from the first landing to the last
+  const LEAD = 650; // the longest fall fits in this, so no piece starts before the trigger
+  const ABOVE = 160; // pieces start this far above the camera's top edge
+  const heaps = HEAPS.map((hp, j) => ({
+    pieces: hp.pieces.map((q, i) => {
+      const y0 = -(q.y + ABOVE); // offset from the spot to above the screen (page at rest)
+      const spin = (i % 2 ? 1 : -1) * (70 + ((i * 37) % 60));
+      const el = engine.element(node("heapPiece", { j, i }), { x: 0, y: y0, turn: q.rot + spin, opacity: 0 });
       el.lane("drop", { mode: "replace", order: 1 });
-      return el;
+      el.lane("nudge", { mode: "add", order: 2 });
+      return { el, x: q.x, y: q.y, y0, turn0: q.rot + spin, turn1: q.rot, nudge: [], tx: 0, ty: 0 };
+    }),
+    runs: [],
+    full: false,
+    readyAt: Infinity,
+    grow: hp.grow && growing(j, hp.grow),
+  }));
+
+  // The growing version (input `video`, off by default): a heap with a clip starts as its low mound
+  // and steps up to the full heap; its drops fall like the rain, each landing as its step comes in,
+  // and stay on the pile. Its rain pieces stay out. `step` -1 shows the photo, 0.. the clip's stills.
+  let video = false;
+  function growing(j, G) {
+    const box = engine.element(node("heapGrow", { j }), { step: -1 });
+    box.lane("grow", { mode: "replace", order: 1 });
+    const first = G.steps[0];
+    const drops = G.drops.map((d, i) => {
+      const y0 = -(d.y + ABOVE);
+      const spin = (i % 2 ? 1 : -1) * (80 + ((i * 41) % 50));
+      const el = engine.element(node("heapDrop", { j, i }), { x: 0, y: y0, turn: d.rot + spin, opacity: 0 });
+      el.lane("drop", { mode: "replace", order: 1 });
+      // Lands when its step comes in: the first step at LEAD, like the shower's first piece.
+      return { el, y0, turn0: d.rot + spin, turn1: d.rot, land: LEAD + d.ms - first };
     });
-    const tile = engine.element(node("tile", { j }), { opacity: 0 });
-    tile.lane("drop", { mode: "replace", order: 1 });
-    return { drops, tile, runs: [], full: false };
-  });
-  const fill = (j, at) => {
-    const tr = trays[j];
-    if (tr.full) return;
-    tr.full = true;
-    stopRuns(tr.runs);
-    tr.drops.forEach((el, k) => {
-      const l = LAND[k];
-      const start = at + k * STAGGER;
-      const params = { y0: DROP.top - 90, y1: l.y, turn0: l.turn - 70, turn1: l.turn, fall: FALL };
-      params.fadeAt = at + settled - start;
-      tr.runs.push(el.run(dropIn, params, { lane: "drop", at: start }));
+    return { box, drops, times: G.steps.map((ms) => LEAD + ms - first), last: G.states.length - 1, at: Infinity };
+  }
+  const grows = (hp) => video && hp.grow;
+  const stepNow = (g) => g.times.filter((x) => g.at + x <= now()).length;
+  const setStep = (g, step) => g.box.run(easeTo, { to: { step }, ms: 1 }, { lane: "grow" });
+
+  // Every piece of every heap gets a landing slot from one fixed shuffle (no Math.random: the
+  // check needs the same order in every pass and at every frame rate).
+  const all = heaps.flatMap((hp) => hp.pieces.map((pc) => ({ hp, pc })));
+  const slot = shuffled(all.length, 20261215);
+  const landAt = (n) => LEAD + (slot[n] / Math.max(1, all.length - 1)) * SHOWER;
+
+  const rain = (at) => {
+    for (const hp of heaps) {
+      stopRuns(hp.runs);
+      hp.full = true;
+      hp.readyAt = at;
+    }
+    all.forEach(({ hp, pc }, n) => {
+      if (grows(hp)) return;
+      const fall = fallMs(pc.y0);
+      const land = landAt(n);
+      hp.runs.push(
+        pc.el.run(rainIn, { y0: pc.y0, fall, turn0: pc.turn0, turn1: pc.turn1 }, { lane: "drop", at: at + land - fall }),
+      );
+      hp.readyAt = Math.max(hp.readyAt, at + land + SETTLE);
     });
-    tr.runs.push(tr.tile.run(easeTo, { to: { opacity: 1 }, ms: 420, ease: soft }, { lane: "drop", at: at + settled }));
-  };
-  const emptyAll = () => {
-    for (const tr of trays) {
-      tr.full = false;
-      stopRuns(tr.runs);
-      for (const el of tr.drops) el.release("drop", { ms: 200 });
-      tr.tile.release("drop", { ms: 300 });
+    for (const hp of heaps.filter(grows)) {
+      const g = hp.grow;
+      g.at = at;
+      hp.runs.push(g.box.run(stepAt, { times: g.times, from: 0, dir: 1 }, { lane: "grow", at }));
+      for (const d of g.drops) {
+        const fall = fallMs(d.y0);
+        hp.runs.push(d.el.run(rainIn, { y0: d.y0, fall, turn0: d.turn0, turn1: d.turn1 }, { lane: "drop", at: at + d.land - fall }));
+      }
+      hp.readyAt = at + g.times[g.times.length - 1] + SETTLE;
     }
   };
-  TRAYS.forEach((_, j) => {
-    const at = fillAt(j);
-    engine.cross(raw, at / TOTAL, (dir) => {
-      if (dir === "forward") fill(j, now() + (at === T.dropAt ? j * 140 : 0));
-      else if (at === T.dropAt && j === 0) emptyAll(); // leaving the case upward empties it
-    });
+  const emptyAll = () => {
+    for (const hp of heaps) {
+      hp.full = false;
+      hp.readyAt = Infinity;
+      stopRuns(hp.runs);
+      for (const pc of hp.pieces) {
+        stopRuns(pc.nudge);
+        pc.tx = pc.ty = 0;
+        pc.el.release("drop", { ms: 260 });
+        pc.el.release("nudge", { ms: 200 });
+      }
+      if (!grows(hp)) continue;
+      // The heap steps back down to its mound, quickly; the drops still in the air lift away.
+      const g = hp.grow;
+      const n = stepNow(g);
+      g.at = Infinity;
+      for (const d of g.drops) d.el.release("drop", { ms: 260 });
+      if (n > 0) hp.runs.push(g.box.run(stepAt, { times: Array.from({ length: n }, (_, i) => i * 60), from: n, dir: -1 }, { lane: "grow" }));
+    }
+  };
+  engine.cross(raw, T.dropAt / TOTAL, (dir) => {
+    if (dir === "forward") rain(now());
+    else emptyAll();
   });
+  // Turn the growing version on or off (the page does it once, from its URL). A heap that has had
+  // its rain shows its full step; one still waiting, its mound.
+  const setVideo = (on) => {
+    video = Boolean(on);
+    for (const hp of heaps) {
+      if (!hp.grow) continue;
+      stopRuns(hp.runs);
+      for (const d of hp.grow.drops) d.el.release("drop", { ms: 0 });
+      hp.grow.at = hp.full ? now() - 1e6 : Infinity;
+      setStep(hp.grow, video ? (hp.full ? hp.grow.last : 0) : -1);
+    }
+  };
+
+  // --- The pointer (camera px). Hovering pushes the pieces near it away; they spring back when it
+  // moves on. A tap makes the pieces near it hop. Only heaps that have settled take part.
+  const REACH = 170; // camera px
+  const PUSH = 44; // the most a piece moves, right under the pointer
+  const settledHeaps = () => heaps.filter((hp) => hp.full && !grows(hp) && now() >= hp.readyAt);
+  const near = (pc, x, y) => {
+    const dx = pc.x - x;
+    const dy = pc.y + heapsY(scroll.current * TOTAL) - y;
+    const d = Math.hypot(dx, dy);
+    return d < REACH ? { ux: dx / Math.max(d, 1), uy: dy / Math.max(d, 1), f: 1 - d / REACH } : null;
+  };
+  const point = (x, y) => {
+    const on = x !== null && x !== undefined;
+    for (const hp of heaps) {
+      const live = on && hp.full && !grows(hp) && now() >= hp.readyAt;
+      for (const pc of hp.pieces) {
+        const n = live ? near(pc, x, y) : null;
+        const tx = n ? n.ux * PUSH * n.f : 0;
+        const ty = n ? n.uy * PUSH * n.f : 0;
+        if (Math.abs(tx - pc.tx) < 1.5 && Math.abs(ty - pc.ty) < 1.5) continue;
+        pc.tx = tx;
+        pc.ty = ty;
+        stopRuns(pc.nudge);
+        pc.nudge.push(
+          pc.el.run(springTo, { to: { x: tx, y: ty, turn: tx * 0.25 }, stiffness: 190, damping: 15 }, { lane: "nudge" }),
+        );
+      }
+    }
+  };
+  const poke = (x, y) => {
+    for (const hp of settledHeaps()) {
+      for (const pc of hp.pieces) {
+        const n = near(pc, x, y);
+        if (!n) continue;
+        stopRuns(pc.nudge);
+        pc.tx = pc.ty = 0;
+        const speed = { x: n.ux * 260 * n.f, y: -760 * n.f, turn: (n.ux < 0 ? -1 : 1) * 220 * n.f };
+        pc.nudge.push(pc.el.run(kick, { speed, stiffness: 240, damping: 13 }, { lane: "nudge" }));
+      }
+    }
+  };
 
   // --- Tap a pile: a piece flies to the pill (screen px, from the page), the pill bumps.
   const flies = Array.from({ length: 6 }, (_, n) =>
@@ -366,5 +487,8 @@ export default function motion({ engine, node }) {
     jump: (n) => raw.set(n, { jump: true }),
     add,
     order: (open) => showOrder(Boolean(open)),
+    point: (x, y) => point(x ?? null, y ?? null), // the pointer over the heaps, camera px; none to clear
+    poke, // a tap at camera px: the pieces near it hop
+    video: setVideo, // true: the heaps with a clip grow in steps under the drops
   };
 }

@@ -3,22 +3,7 @@
 import { createEngine } from "gerak";
 import { createDomWriter, createFrameClock, ready, scrollValue, splitText } from "gerak/dom";
 import motion from "./motion.js";
-import {
-  CASE,
-  CASE_COPY,
-  DROP,
-  FRAMES,
-  LAND,
-  MENU,
-  PIECES,
-  STEPS,
-  T,
-  TOTAL,
-  TRAYS,
-  fillAt,
-  menuStop,
-  rupiah,
-} from "./content.js";
+import { FRAMES, HEAPS, HEAP_COPY, MENU, PIECES, STEPS, T, TOTAL, menuStop, rupiah } from "./content.js";
 
 const $ = (id) => document.getElementById(id);
 const cam = $("cam");
@@ -50,7 +35,7 @@ function buildBlocks(column, list, isMenu) {
 }
 const s1 = buildBlocks($("copy1"), STEPS, false);
 const s2 = buildBlocks($("copy2"), MENU, true);
-const s3 = buildBlocks($("copy3"), [CASE_COPY], true);
+const s3 = buildBlocks($("copy3"), [HEAP_COPY], true);
 const allBoxes = [...s1.boxes, ...s2.boxes, ...s3.boxes];
 allBoxes[0].removeAttribute("aria-hidden");
 
@@ -73,51 +58,78 @@ const pieceEls = PIECES.map((p) => {
   return el;
 });
 
-// --- The glass case: E1, the falling pieces (clipped to the glass), the pile tiles cut from E2,
-// and one button per tray with its price card.
-const caseEl = $("case");
-caseEl.style.setProperty("--drop-top", `${DROP.top}px`);
-caseEl.style.setProperty("--drop-bottom", `${CASE.h - DROP.bottom}px`);
-const dropEls = TRAYS.map((tr, j) =>
-  LAND.map(() => {
+// --- The heaps: per heap, its photo, its cut-out pieces, a button shaped like the heap's outline,
+// and its price card on the peak (the card is a second pointer target for the same button).
+const heapsEl = $("heaps");
+const pct = (n) => `${(n * 100).toFixed(2)}%`;
+// ?heaps=video: the heaps that have a clip grow in steps under the drops (a version on trial).
+const VIDEO = new URLSearchParams(location.search).get("heaps") === "video";
+const heapEls = HEAPS.map((hp, j) => {
+  const p = PIECES[j];
+  const box = document.createElement("div");
+  box.className = "heap";
+  Object.assign(box.style, { left: `${hp.left}px`, top: `${hp.top}px`, width: `${hp.w}px`, height: `${hp.h}px` });
+  box.style.setProperty("--z", String(hp.z));
+  box.style.setProperty("--px", pct((hp.peak.x - hp.left) / hp.w));
+  box.style.setProperty("--py", pct((hp.peak.y - hp.top) / hp.h));
+  box.style.setProperty("--outline", `polygon(${hp.outline.map(([x, y]) => `${pct(x)} ${pct(y)}`).join(", ")})`);
+
+  const photo = document.createElement("img");
+  photo.className = "heap-img";
+  photo.alt = "";
+  photo.draggable = false;
+  photo.src = hp.img;
+  box.append(photo);
+
+  // The growing version: the clip's stills over the photo, one shown at a time (by --step).
+  if (VIDEO && hp.grow) {
+    box.classList.add("is-grow");
+    hp.grow.states.forEach((src, k) => {
+      const img = document.createElement("img");
+      img.className = "heap-img heap-state";
+      img.alt = "";
+      img.draggable = false;
+      img.src = src;
+      img.style.setProperty("--k", String(k));
+      box.append(img);
+    });
+  }
+
+  const cutOut = (q, src) => {
     const el = document.createElement("div");
-    el.className = "drop";
-    el.style.setProperty("--w", `${PIECES[j].box[0]}px`);
-    el.style.setProperty("--h", `${PIECES[j].box[1]}px`);
+    el.className = "hp";
+    Object.assign(el.style, { left: `${q.x - hp.left}px`, top: `${q.y - hp.top}px`, width: `${q.w}px` });
+    el.style.setProperty("--flip", q.flip ? "-1" : "1");
+    el.style.setProperty("--dim", String(q.dim));
     const img = document.createElement("img");
     img.alt = "";
-    img.src = PIECES[j].img;
+    img.draggable = false;
+    img.decoding = "async";
+    if (src) img.src = src;
     el.append(img);
-    $("drops").append(el);
+    box.append(el);
     return el;
-  }),
-);
-const tileEls = TRAYS.map((tr, j) => {
-  const img = document.createElement("img");
-  img.className = "tile";
-  img.alt = "";
-  img.src = `img/pile-${j + 1}.webp`;
-  Object.assign(img.style, {
-    left: `${tr.tile.x}px`,
-    top: `${tr.tile.y}px`,
-    width: `${tr.tile.w}px`,
-    height: `${tr.tile.h}px`,
-  });
-  $("tiles").append(img);
-  return img;
-});
-const trayBtns = TRAYS.map((tr, j) => {
-  const p = PIECES[j];
+  };
+  const pieces = hp.pieces.map((q) => cutOut(q, q.img));
+  // The drops get their images only when the growing version is on.
+  const drops = (hp.grow?.drops ?? []).map((d) => cutOut(d, VIDEO ? d.img : null));
+
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "tray";
-  btn.style.setProperty("--cx", `${tr.cx}px`);
+  btn.className = "heap-hit";
   btn.setAttribute("aria-label", `Tambah ${p.name}, ${rupiah(p.price)}`);
-  btn.innerHTML = `<span class="card"><span class="card-name"></span><span class="card-price"></span><span class="card-add">+ Tambah</span></span>`;
-  btn.querySelector(".card-name").textContent = p.name;
-  btn.querySelector(".card-price").textContent = rupiah(p.price);
-  $("trays").append(btn);
-  return btn;
+  box.append(btn);
+
+  const card = document.createElement("span");
+  card.className = "card";
+  card.setAttribute("aria-hidden", "true");
+  card.innerHTML = `<span class="card-name"></span><span class="card-price"></span><span class="card-add">+ Tambah</span>`;
+  card.querySelector(".card-name").textContent = p.name;
+  card.querySelector(".card-price").textContent = rupiah(p.price);
+  box.append(card);
+
+  heapsEl.append(box);
+  return { box, photo, pieces, drops, btn, card, fly: hp.pieces[0].img };
 });
 
 // Pieces that fly from a pile to the pill: a small pool, reused in turn.
@@ -189,6 +201,7 @@ const node = (name, props = {}) => {
     case "plate":
       return $("plate");
     case "still":
+    case "coveredStill":
       return $(props.id);
     case "film":
       return film;
@@ -215,14 +228,16 @@ const node = (name, props = {}) => {
       return s2.letters[props.m][props.i];
     case "piece":
       return pieceEls[props.i];
-    case "case":
+    case "heaps":
     case "copy3":
     case "order":
       return $(name);
-    case "drop":
-      return dropEls[props.j][props.k];
-    case "tile":
-      return tileEls[props.j];
+    case "heapPiece":
+      return heapEls[props.j].pieces[props.i];
+    case "heapGrow":
+      return heapEls[props.j].box;
+    case "heapDrop":
+      return heapEls[props.j].drops[props.i];
     case "fly":
       return flyEls[props.n];
     default:
@@ -231,27 +246,44 @@ const node = (name, props = {}) => {
 };
 
 const m = motion({ engine, node });
+if (VIDEO) m.video(true);
 
 // --- Camera: cover the screen with the 1920x1080 box, centred.
+const camFit = { s: 1, x: 0, y: 0 };
+const toCam = (e) => [(e.clientX - camFit.x) / camFit.s, (e.clientY - camFit.y) / camFit.s];
 function fitCam() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const s = Math.max(w / 1920, h / 1080);
-  cam.style.transform = `translate(${(w - 1920 * s) / 2}px, ${(h - 1080 * s) / 2}px) scale(${s})`;
+  Object.assign(camFit, { s, x: (w - 1920 * s) / 2, y: (h - 1080 * s) / 2 });
+  cam.style.transform = `translate(${camFit.x}px, ${camFit.y}px) scale(${s})`;
   // The copy columns slide in camera px too, so they keep pace with the page.
   $("stage").style.setProperty("--cam-s", String(s));
+  fitCards();
+}
+// The price cards stay on screen: where the window crops the camera's sides, a card near the edge
+// moves inward off its peak (screen px margins: 24 on the left, clear of the step dots on the right).
+function fitCards() {
+  const lo = (24 - camFit.x) / camFit.s;
+  const hi = (window.innerWidth - Math.max(24, window.innerWidth * 0.022 + 64) - camFit.x) / camFit.s;
+  HEAPS.forEach((hp, j) => {
+    const half = heapEls[j].card.offsetWidth / 2;
+    const x = Math.min(Math.max(hp.peak.x, lo + half), hi - half);
+    heapEls[j].card.style.setProperty("--shift", `${(x - hp.peak.x).toFixed(1)}px`);
+  });
 }
 fitCam();
 window.addEventListener("resize", fitCam);
+document.fonts?.ready.then(fitCards); // the cards' widths change when the web fonts arrive
 
 // --- Scroll: progress through the pinned track, fed to the module.
 const scroll = scrollValue(engine, { section: $("track"), span: "pin" });
 engine.watch(scroll.value, (n) => m.progress(n));
 
 // Screen readers: only the copy block on screen is exposed.
-const caseOn = (v) => v >= (T.page2[0] + T.page2[1]) / 2;
+const heapsOn = (v) => v >= (T.page2[0] + T.page2[1]) / 2;
 const blockAt = (v) => {
-  if (caseOn(v)) return allBoxes.length - 1;
+  if (heapsOn(v)) return allBoxes.length - 1;
   if (v >= (T.page[0] + T.page[1]) / 2) {
     let m = 0;
     for (let j = 1; j < PIECES.length; j++) if (v >= menuStop(j)) m = j;
@@ -265,11 +297,21 @@ const blockAt = (v) => {
 };
 let shown = 0;
 let vNow = 0;
+let pointing = false;
 engine.watch(scroll.value, (n) => {
   vNow = n * TOTAL;
-  // The case's buttons are reachable only while the case is on screen; a tray not yet filled waits.
-  caseEl.inert = !caseOn(vNow);
-  trayBtns.forEach((btn, j) => btn.setAttribute("aria-disabled", String(vNow < fillAt(j))));
+  // The heaps' buttons are reachable only while their page is on screen, and work once it is in
+  // place (the rain starts there).
+  heapsEl.inert = !heapsOn(vNow);
+  const off = vNow < T.dropAt;
+  for (const h of heapEls) {
+    h.btn.setAttribute("aria-disabled", String(off));
+    h.box.classList.toggle("is-off", off);
+  }
+  if (off && pointing) {
+    pointing = false;
+    m.point();
+  }
   const k = blockAt(vNow);
   if (k === shown) return;
   allBoxes[shown].setAttribute("aria-hidden", "true");
@@ -302,27 +344,45 @@ function renderOrder() {
   $("order-total").textContent = rupiah(sum);
 }
 let flyN = 0;
-trayBtns.forEach((btn, j) => {
-  btn.addEventListener("click", () => {
-    if (btn.getAttribute("aria-disabled") === "true") return;
-    const from = btn.getBoundingClientRect();
-    const to = $("pesan-count").getBoundingClientRect();
-    const n = flyN++ % flyEls.length;
-    flyEls[n].querySelector("img").src = PIECES[j].img;
-    m.add(n, from.left + from.width / 2, from.top + from.height * 0.62, to.left + to.width / 2, to.top + to.height / 2);
-    counts[j] += 1;
-    $("live").textContent = `${PIECES[j].name} masuk kantong. ${total()} item.`;
-    setTimeout(renderOrder, 600); // the count changes as the piece lands
+// Add one of heap j: a piece flies from (x, y) in screen px to the pill.
+function addFrom(j, x, y) {
+  if (heapEls[j].btn.getAttribute("aria-disabled") === "true") return;
+  const to = $("pesan-count").getBoundingClientRect();
+  const n = flyN++ % flyEls.length;
+  flyEls[n].querySelector("img").src = heapEls[j].fly;
+  m.add(n, x, y, to.left + to.width / 2, to.top + to.height / 2);
+  counts[j] += 1;
+  $("live").textContent = `${PIECES[j].name} masuk kantong. ${total()} item.`;
+  setTimeout(renderOrder, 600); // the count changes as the piece lands
+}
+heapEls.forEach((h, j) => {
+  // A pointer click starts the piece where it was clicked and makes the pieces there hop; a
+  // keyboard press (no pointer, detail 0) starts it at the price card.
+  h.btn.addEventListener("click", (e) => {
+    if (e.detail > 0) {
+      m.poke(...toCam(e));
+      addFrom(j, e.clientX, e.clientY);
+    } else {
+      const r = h.card.getBoundingClientRect();
+      addFrom(j, r.left + r.width / 2, r.top + r.height / 2);
+    }
   });
-  // Keyboard: a tray off screen scrolls into view when it takes focus.
-  btn.addEventListener("focus", () => {
-    const r = btn.getBoundingClientRect();
-    if (r.left >= 0 && r.right <= window.innerWidth) return;
-    const f = Math.min(1, Math.max(0, (TRAYS[j].cx - 1300) / CASE.pan));
-    const v = Math.max(T.page2[1] + 4, T.pan[0] + f * (T.pan[1] - T.pan[0]));
-    window.scrollTo(0, $("track").offsetTop + (v / 100) * window.innerHeight);
-  });
+  h.card.addEventListener("click", (e) => addFrom(j, e.clientX, e.clientY));
 });
+
+// Hover (mouse and trackpad only): the pieces near the pointer make way and spring back.
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const stage = $("stage");
+  stage.addEventListener("pointermove", (e) => {
+    if (vNow < T.dropAt) return;
+    pointing = true;
+    m.point(...toCam(e));
+  });
+  stage.addEventListener("pointerleave", () => {
+    pointing = false;
+    m.point();
+  });
+}
 
 const orderEl = $("order");
 let closing = 0;
@@ -364,6 +424,6 @@ $("mark").addEventListener("click", (e) => {
 });
 
 // --- Load: the stills first (the checks wait for them), then the film frames.
-const stills = [...document.querySelectorAll(".still, .case-img, .tile")].map((img) => img.decode().catch(() => {}));
+const stills = [...document.querySelectorAll(".still, .heap-img, .hp img")].map((img) => img.decode().catch(() => {}));
 ready(Promise.all(stills));
 loadFrames();

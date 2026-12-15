@@ -3,8 +3,10 @@
 Written 2026-12-14 while building `site/` (sections 1 to 3) with gerak from `C:\Data\dev\gerak`. Each item: what
 happened, then a suggestion. Ordered by how much time it cost.
 
-**Status 2026-12-15:** gerak fixed every item except 4d (a layer covered by another layer waits on a brief; gerak
-backlog D60). See `C:\Data\dev\gerak\plan\gorengan-plan.md`. The site now uses those fixes and both checks are clean:
+**Status 2026-12-15:** gerak fixed every item except 4d. 4d was flagged by the motion check, which has no page, so
+gerak keeps it as a documented limit (backlog D60, option A's pixel test kept as the design if it is ever built).
+The site names its covered stills `coveredStill` with an opacity limit and runs the last sweep at 4500 ms instead of
+9000. See `C:\Data\dev\gerak\plan\gorengan-plan.md`. The site now uses those fixes and both checks are clean:
 
 - 1: the module takes `{ engine, node }` and reads `engine.time().current`. The check fails a module that asks for
   `clock`.

@@ -96,95 +96,91 @@ body {
   );
 }
 
-/* Section 3: the glass case, 2900x725 camera px; the engine moves it as one group. */
-.case {
+/* Section 3: six heaps, in camera px; the engine moves the whole page of them as one group. */
+.heaps {
   position: absolute;
   left: 0;
   top: 0;
-  width: 2900px;
-  height: 725px;
+  width: 1920px;
+  height: 1080px;
 }
 
-.case-img {
+/* A heap's box holds its photo, its pieces, its tap target and its price card. It makes no
+   stacking context (no z-index, no transform), so every card can stand above every heap. */
+.heap {
+  position: absolute;
+}
+
+/* The heap's photo comes up with the page; the rain adds the cut-out pieces on top. */
+.heap-img {
   position: absolute;
   inset: 0;
+  z-index: var(--z);
   display: block;
   width: 100%;
   height: 100%;
+  pointer-events: none;
   user-select: none;
 }
 
-/* Falling pieces show only inside the glass, as if dropped in through the top. */
-.drops {
+/* The growing version (?heaps=video): the engine writes --step on the heap's box; -1 shows the
+   photo, 0 and up the clip's still with that --k. Steps are whole numbers, so each test is 0 or 1. */
+.heap.is-grow > .heap-img:not(.heap-state) {
+  opacity: clamp(0, (-0.5 - var(--step, -1)) * 1000, 1);
+}
+
+.heap-state {
+  opacity: min(
+    clamp(0, (var(--step, -1) - var(--k) + 1) * 1000, 1),
+    clamp(0, (var(--k) + 1 - var(--step, -1)) * 1000, 1)
+  );
+}
+
+/* A cut-out piece on a heap, centred on its rest spot. The engine moves the box (the fall, the
+   nudge) and writes --turn, which turns the image inside; --flip and --dim are fixed. */
+.hp {
   position: absolute;
-  inset: 0;
-  clip-path: inset(var(--drop-top) 0 var(--drop-bottom) 0);
+  z-index: var(--z);
+  translate: -50% -50%;
   pointer-events: none;
 }
 
-.drop {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--w);
-  height: var(--h);
-  margin-left: calc(var(--w) / -2);
-  margin-top: calc(var(--h) / -2);
-}
-
-/* The engine squashes .drop for the case's angle; the image turns inside it. */
-.drop img {
+.hp img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transform: rotate(calc(var(--turn, 0) * 1deg));
+  height: auto;
+  transform: rotate(calc(var(--turn, 0) * 1deg)) scaleX(var(--flip, 1));
+  filter: brightness(var(--dim, 1));
+  user-select: none;
 }
 
-.tiles,
-.trays {
+/* The tap target is the heap's own outline, so a tap on the cream above it, or on the heap behind
+   it, goes to the right heap. */
+.heap-hit {
   position: absolute;
   inset: 0;
-}
-
-.tiles {
-  pointer-events: none;
-}
-
-.tile {
-  position: absolute;
-  display: block;
-}
-
-/* One button per tray: the whole tray is the target; the price card sits on the glass above it. */
-.tray {
-  position: absolute;
-  top: 168px;
-  left: calc(var(--cx) - 175px);
-  width: 350px;
-  height: 380px;
+  z-index: var(--z);
   padding: 0;
   border: 0;
-  border-radius: 26px;
   background: transparent;
   cursor: pointer;
+  clip-path: var(--outline);
   font: inherit;
   color: inherit;
 }
 
-.tray:focus-visible {
-  outline: 6px solid #f3eadc;
-  outline-offset: 4px;
-}
-
-.tray[aria-disabled="true"] {
+.heap.is-off .heap-hit,
+.heap.is-off .card {
   cursor: default;
 }
 
+/* The price card stands on the heap's peak like a tag stuck in the pile, above every heap. It is
+   a second pointer target for the same button. */
 .card {
   position: absolute;
-  left: 50%;
-  top: 14px;
+  left: calc(var(--px) + var(--shift, 0px));
+  bottom: calc(100% - var(--py) + 10px);
+  z-index: 5;
   translate: -50% 0;
   display: grid;
   justify-items: center;
@@ -194,6 +190,7 @@ body {
   border-radius: 16px;
   background: #f3eadc;
   box-shadow: 0 8px 22px rgba(30, 14, 6, 0.32);
+  cursor: pointer;
 }
 
 .card-name {
@@ -215,13 +212,20 @@ body {
   color: var(--brown);
 }
 
-.tray:not([aria-disabled="true"]):hover .card,
-.tray:not([aria-disabled="true"]):focus-visible .card {
+.heap-hit:focus-visible ~ .card {
+  outline: 6px solid #f3eadc;
+  outline-offset: 4px;
+}
+
+.heap:not(.is-off) .heap-hit:hover ~ .card,
+.heap:not(.is-off) .heap-hit:focus-visible ~ .card,
+.heap:not(.is-off) .card:hover {
   translate: -50% -8px;
 }
 
-.tray:not([aria-disabled="true"]):hover .card-add,
-.tray:not([aria-disabled="true"]):focus-visible .card-add {
+.heap:not(.is-off) .heap-hit:hover ~ .card .card-add,
+.heap:not(.is-off) .heap-hit:focus-visible ~ .card .card-add,
+.heap:not(.is-off) .card:hover .card-add {
   display: block;
 }
 
@@ -323,7 +327,7 @@ body {
   font-size: clamp(16px, 1.25vw, 20px);
 }
 
-/* Section 3's copy sits higher, on the wall above the case, on one line. */
+/* Section 3's copy sits higher, on the cream above the heaps, on one line. */
 #copy3 {
   top: -11vh;
   width: min(64vw, 980px);

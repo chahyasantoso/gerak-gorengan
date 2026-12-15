@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gunungan, still (prototype)</title>
+    <!-- Prototype of the new section 3: six heaps, no case. A still only; nothing moves yet. -->
+    <link rel="stylesheet" href="../../site/styles.css" />
+    <style>
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .scene {
+        position: relative;
+        height: 100vh;
+        height: 100svh;
+        overflow: hidden;
+      }
+
+      .scene-copy {
+        position: absolute;
+        left: 5vw;
+        top: 13vh;
+        width: min(64vw, 980px);
+      }
+
+      /* The heaps sit on one band that rises from the bottom edge. Wide screens show the whole band;
+         narrow ones are wider than the screen and will pan with the scroll later. */
+      .band {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: max(100vw, 115vh);
+        aspect-ratio: 1 / 0.4;
+      }
+
+      @media (max-width: 600px) {
+        .heap .card {
+          min-width: 0;
+          padding: 7px 14px 9px;
+          border-radius: 12px;
+        }
+
+        .heap .card-name {
+          font-size: 12px;
+        }
+
+        .heap .card-price {
+          font-size: 21px;
+        }
+      }
+
+      .heap {
+        position: absolute;
+      }
+
+      .heap-img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .piece {
+        position: absolute;
+        translate: -50% -50%;
+        height: auto;
+        pointer-events: none;
+      }
+
+      /* The price card stands just above the heap's peak, like a tag stuck in the pile. */
+      .heap .card {
+        top: auto;
+        left: var(--px);
+        bottom: calc(100% - var(--py) + 10px);
+        z-index: 3;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="scene">
+      <header class="chrome">
+        <a class="mark" href="#">gorengan.</a>
+        <button class="pesan" type="button" aria-label="Pesanan, 0 item">Pesan <span class="count">0</span></button>
+      </header>
+
+      <div class="scene-copy">
+        <p class="kicker">Etalase</p>
+        <h2 class="title">AMBIL SENDIRI.</h2>
+        <p class="body">Ketuk tumpukan buat masuk kantong. Harga masih contoh.</p>
+      </div>
+
+      <div class="band" id="band" role="group" aria-label="Etalase"></div>
+    </main>
+
+    <script type="module">
+      import { PIECES, rupiah } from "../../site/content.js";
+      import { HEAP_LAYOUT } from "../../site/heaps.js";
+
+      const KINDS = ["pisang", "bakwan", "cireng", "tahu", "risoles", "mendoan"];
+      // Sizes can be tried from the URL while the prototype is tuned, e.g. still.html?w=0.46&raise=0.2
+      const q = new URLSearchParams(location.search);
+      const num = (key, value) => (q.has(key) ? Number(q.get(key)) : value);
+      const BAND = 0.4; // band height / band width
+      const WIDTH = num("w", 0.42); // a front heap's width, share of the band
+      const BACK = num("back", 1.08); // back heaps' size against the front ones...
+      const RAISE = num("raise", 0.32); // ...and how much higher they stand, share of a front heap's height
+      const SINK = num("sink", 0.05); // front heaps' bases sit this share below the bottom edge
+
+      const layout = HEAP_LAYOUT; // built into the site by build_heaps.py
+      const band = document.getElementById("band");
+
+      KINDS.forEach((kind, k) => {
+        const L = layout.kinds[kind];
+        const back = k % 2 === 1; // menu order alternates front, back, front...
+        const w = WIDTH * (back ? BACK : 1);
+        const h = (w * L.h) / L.w; // heap height, share of the band width
+        const frontH = (WIDTH * L.h) / L.w;
+        // The last heap is a back one with nothing in front of it on its right, so it stands on the
+        // bottom edge too; raised, its flat base would show above the cream.
+        const raised = back && k < KINDS.length - 1;
+        const bottom = raised ? RAISE * frontH : -SINK * h;
+        const cx = (k + 0.5) / KINDS.length;
+
+        const heap = document.createElement("div");
+        heap.className = "heap";
+        heap.style.cssText = `left:${(cx - w / 2) * 100}%; width:${w * 100}%; bottom:${(bottom / BAND) * 100}%; z-index:${back ? 1 : 2}`;
+        heap.style.setProperty("--px", `${L.peak[0] * 100}%`);
+        heap.style.setProperty("--py", `${L.peak[1] * 100}%`);
+
+        const img = new Image();
+        img.className = "heap-img";
+        img.src = `../../site/img/heaps/${L.heap}`;
+        img.alt = "";
+        heap.append(img);
+
+        for (const p of L.pieces) {
+          const el = new Image();
+          el.className = "piece";
+          el.src = `../../site/img/heaps/${p.file}`;
+          el.alt = "";
+          el.style.cssText = `left:${p.x * 100}%; top:${p.y * 100}%; width:${p.w * 100}%; rotate:${p.rot}deg; scale:${p.flip ? -1 : 1} 1; filter:brightness(${p.dim})`;
+          heap.append(el);
+        }
+
+        const piece = PIECES[k];
+        const card = document.createElement("span");
+        card.className = "card";
+        card.innerHTML = `<span class="card-name"></span><span class="card-price"></span>`;
+        card.querySelector(".card-name").textContent = piece.name;
+        card.querySelector(".card-price").textContent = rupiah(piece.price);
+        heap.append(card);
+
+        band.append(heap);
+      });
+    </script>
+  </body>
+</html>

@@ -1,5 +1,7 @@
 // Shared by the page and the motion module. No browser globals here.
 // All copy is DRAFT Bahasa Indonesia, to be rewritten by the owner.
+import { HEAP_LAYOUT } from "./heaps.js";
+import { HEAP_VIDEO } from "./heaps-video.js";
 
 // Scroll is measured in "vh units" along the pinned track: v = progress * TOTAL.
 export const T = {
@@ -21,10 +23,9 @@ export const T = {
   menuOn: 790, // scrolling back above this hands the pieces back to the scroll
   menu: 860, // menu stop 1 (bakwan); each stop is a trigger, the roll then plays on its own
   stop: 80, // scroll between stops
-  page2: [1240, 1340], // the menu slides up like a page, the glass case comes up from below
-  dropAt: 1336, // the case is in place: the trays on screen fill (a trigger)
-  pan: [1380, 1580], // the case moves sideways, tray 1 to tray 6 (follows the scroll)
-  end: 1660, // rest on tray 6
+  page2: [1240, 1340], // the menu slides up like a page, the heaps' page comes up from below
+  dropAt: 1336, // the page is in place: pieces rain in and the six heaps build up (a trigger)
+  end: 1440, // rest on the heaps
 };
 
 // The six pieces, in menu order.
@@ -99,7 +100,7 @@ export const PIECES = [
 // Menu stop m (1..5): scrolling past it rolls piece m in; scrolling back rolls it out again.
 export const menuStop = (m) => T.menu + (m - 1) * T.stop;
 
-// The page ends resting on tray 6 of the glass case.
+// The page ends resting on the heaps.
 export const TOTAL = T.end;
 
 // How much faster than the page the copy moves as section 1 leaves and section 2 arrives.
@@ -146,45 +147,73 @@ export const MENU = PIECES.map((p, j) => ({
   body: p.story,
 }));
 
-// Step index on the right edge: frying x3, the menu, the glass case.
+// Step index on the right edge: frying x3, the menu, the heaps.
 export const DOT_BOUNDS = [-1e6, 104, 451, 730, 1290, 1e6];
 
-// --- Section 3: the glass case. E1 (empty) and E2 (piles) are 4096x1024; on the page the case is
-// CASE.w camera px wide, its top at CASE.y, and it pans left by CASE.pan over T.pan.
-const F = 2900 / 4096;
-export const CASE = { w: 2900, h: 725, y: 400, pan: 2900 - 1920, f: F };
-
-// Each tray: the centre of its paper (case px), the pile tile cut from E2 (case px), and where
-// five falling pieces land (offsets from the centre; back-row pieces sit higher).
-const tray = (cx, tile) => ({
-  cx: cx * F,
-  tile: { x: tile[0] * F, y: tile[1] * F, w: tile[2] * F, h: tile[3] * F },
-});
-export const TRAYS = [
-  tray(658, [0, 250, 955, 550]),
-  tray(1192, [899, 250, 585, 550]),
-  tray(1768, [1428, 250, 647, 550]),
-  tray(2325, [2019, 250, 659, 550]),
-  tray(2920, [2622, 250, 626, 550]),
-  tray(3490, [3192, 250, 904, 550]),
-];
-export const LAND = [
-  { dx: -92, y: 428, turn: -18 },
-  { dx: 6, y: 436, turn: 24 },
-  { dx: 96, y: 426, turn: -6 },
-  { dx: -44, y: 380, turn: 40 },
-  { dx: 52, y: 384, turn: -32 },
-];
-export const DROP = { top: 177, bottom: 545, scale: 0.58, squash: 0.62 }; // the glass, in case px
-
-// Where each tray fills: on arrival when it is on screen, else when the pan brings its centre
-// to x 1700 of the camera.
-export const fillAt = (j) => {
-  const f = Math.min(1, Math.max(0, (TRAYS[j].cx - 1700) / CASE.pan));
-  return f === 0 ? T.dropAt : T.pan[0] + f * (T.pan[1] - T.pan[0]);
+// --- Section 3: six heaps (gunungan) rising from the bottom edge, in menu order, alternating front
+// and back: the back ones a little bigger and raised, so the peaks read as a skyline. All in camera
+// px. Each heap is its photo plus cut-out pieces on its front face (heaps.js, made by
+// work/s3b/build_heaps.py); the pieces rain in on arrival and move under the pointer.
+const HEAP = {
+  w: 0.42 * 1920, // a front heap's width
+  back: 1.08, // a back heap's size against a front one...
+  raise: 0.32, // ...and how much higher it stands, share of a front heap's height
+  sink: 0.05, // bases sit this share of the heap's height below the bottom edge
 };
+export const HEAP_DIR = "img/heaps/";
+export const HEAPS = PIECES.map((p, j) => {
+  const L = HEAP_LAYOUT.kinds[p.id];
+  const back = j % 2 === 1;
+  // The last heap is a back one with nothing in front of it on its right, so it stands on the
+  // bottom edge too; raised, its flat base would show above the cream.
+  const raised = back && j < PIECES.length - 1;
+  const w = HEAP.w * (back ? HEAP.back : 1);
+  const h = (w * L.h) / L.w;
+  const bottom = raised ? 1080 - HEAP.raise * ((HEAP.w * L.h) / L.w) : 1080 + HEAP.sink * h;
+  const left = ((j + 0.5) / PIECES.length) * 1920 - w / 2;
+  const top = bottom - h;
+  return {
+    id: p.id,
+    img: HEAP_DIR + L.heap,
+    left,
+    top,
+    w,
+    h,
+    z: back ? 1 : 2,
+    peak: { x: left + L.peak[0] * w, y: top + L.peak[1] * h },
+    outline: L.outline,
+    // Each piece: its centre and width in camera px, its turn and flip at rest, and its brightness.
+    pieces: L.pieces.map((q) => ({
+      img: HEAP_DIR + q.file,
+      x: left + q.x * w,
+      y: top + q.y * h,
+      w: q.w * w,
+      rot: q.rot,
+      flip: q.flip,
+      dim: q.dim,
+    })),
+    grow: growFor(p.id, L, left, top, w, h),
+  };
+});
 
-export const CASE_COPY = {
+// The growing version (the page's ?heaps=video, one heap so far): the heap starts as a low mound and
+// grows in the steps of its stop-motion clip (heaps-video.js, made by work/s3b/video_module.py).
+// At each step, cut-out pieces drop onto the spots where the pile grows, as it grows, and stay. Each drop: its
+// spot and step time (ms in the clip), and one of the heap's own cut-outs, in turn.
+function growFor(id, L, left, top, w, h) {
+  const V = HEAP_VIDEO[id];
+  if (!V) return null;
+  let n = 0;
+  const drops = V.steps.flatMap((s, k) =>
+    s.drops.map((d) => {
+      const q = L.pieces[n++ % L.pieces.length];
+      return { step: k + 1, ms: s.ms, x: left + d.x * w, y: top + d.y * h, img: HEAP_DIR + q.file, w: q.w * w, rot: q.rot, flip: q.flip, dim: q.dim };
+    }),
+  );
+  return { states: V.states.map((s) => HEAP_DIR + s), steps: V.steps.map((s) => s.ms), drops };
+}
+
+export const HEAP_COPY = {
   kicker: "Etalase",
   title: "AMBIL SENDIRI.",
   body: "Ketuk tumpukan buat masuk kantong. Harga masih contoh.",

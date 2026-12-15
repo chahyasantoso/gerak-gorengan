@@ -1,0 +1,41 @@
+{
+  "bursts": [
+    [
+      { "call": "video", "args": [true] },
+      { "sweep": "progress", "from": 0, "to": 0.461, "ms": 3000, "after": 200 },
+      { "sweep": "progress", "from": 0.461, "to": 0.576, "ms": 1500, "after": 900 }
+    ],
+    [
+      { "sweep": "progress", "from": 0.576, "to": 0.83, "ms": 1500 },
+      { "probe": "mound", "after": 1600 }
+    ],
+    [
+      { "sweep": "progress", "from": 0.83, "to": 1, "ms": 1400 },
+      { "probe": "growing", "after": 900 },
+      { "probe": "grown", "after": 2600 }
+    ],
+    [
+      { "sweep": "point", "from": 560, "to": 1100, "ms": 900, "args": [820] },
+      { "call": "point", "after": 300 },
+      { "call": "poke", "args": [1155, 720], "after": 600 },
+      { "call": "add", "args": [0, 400, 620, 1310, 52], "after": 200 }
+    ],
+    [
+      { "sweep": "progress", "from": 1, "to": 0.83, "ms": 2000 },
+      { "probe": "back to mound", "after": 800 },
+      { "sweep": "progress", "from": 0.83, "to": 1, "ms": 800, "after": 200 },
+      { "sweep": "progress", "from": 1, "to": 0.83, "ms": 600, "after": 1100 },
+      { "probe": "stopped mid-growth", "after": 700 },
+      { "sweep": "progress", "from": 0.83, "to": 0, "ms": 4500, "after": 200 }
+    ]
+  ],
+  "settle": 3500,
+  "limits": {
+    "coveredStill": {
+      "opacity": 1
+    },
+    "heapGrow": {
+      "steps": ["step"]
+    }
+  }
+}

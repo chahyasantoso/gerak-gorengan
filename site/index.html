@@ -17,7 +17,7 @@
     </script>
   </head>
   <body>
-    <!-- Test build: section 1 (fry), section 2 (menu), section 3 (glass case). Copy and prices are DRAFT. -->
+    <!-- Test build: section 1 (fry), section 2 (menu), section 3 (heaps). Copy and prices are DRAFT. -->
     <main class="track" id="track">
       <div class="stage" id="stage">
         <div class="cam" id="cam">
@@ -29,12 +29,8 @@
             <img class="still" id="d4e" src="img/d4-empty.jpg" alt="" />
             <canvas class="film" id="film" width="1280" height="720"></canvas>
           </div>
-          <div class="case" id="case" inert>
-            <img class="case-img" id="e1" src="img/e1-case.jpg" alt="" />
-            <div class="drops" id="drops" aria-hidden="true"></div>
-            <div class="tiles" id="tiles" aria-hidden="true"></div>
-            <div class="trays" id="trays" role="group" aria-label="Etalase"></div>
-          </div>
+          <!-- Six heaps: page.js builds each one (photo, cut-out pieces, tap target, price card). -->
+          <div class="heaps" id="heaps" role="group" aria-label="Etalase" inert></div>
           <div class="pieces" id="pieces" aria-hidden="true"></div>
         </div>
 
@@ -59,7 +55,7 @@
           <div class="order" id="order" role="dialog" aria-labelledby="order-title" hidden>
             <p class="order-title" id="order-title" tabindex="-1">Kantongmu</p>
             <ul class="order-list" id="order-list"></ul>
-            <p class="order-empty" id="order-empty">Masih kosong. Ketuk tumpukan di etalase.</p>
+            <p class="order-empty" id="order-empty">Masih kosong. Ketuk tumpukan gorengan.</p>
             <p class="order-total"><span>Total</span> <span id="order-total">Rp 0</span></p>
             <p class="order-note">Contoh saja: pesanan ini belum terkirim ke mana pun.</p>
             <div class="order-actions">
