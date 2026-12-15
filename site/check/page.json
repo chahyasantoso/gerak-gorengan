@@ -1,41 +1,56 @@
 {
   "track": "[data-piece]",
   "name": "data-piece",
-  "follow": ["plate", "film", "mark", "pesan", "heaps"],
+  "follow": ["plate", "film", "mark", "pesan", "s3", "market", "cart", "heaps"],
   "bursts": [
     [
-      { "frame": "0 oil", "after": 600 },
-      { "scroll": 150, "of": 1440, "ms": 1200 },
-      { "frame": "150 pieces in", "after": 1000 },
-      { "scroll": 500, "of": 1440, "ms": 1600 },
-      { "frame": "500 strainer lifts", "after": 1000 },
-      { "scroll": 690, "of": 1440, "ms": 1000 },
-      { "frame": "690 page slides", "after": 900 },
-      { "scroll": 800, "of": 1440, "ms": 800 },
-      { "frame": "800 pisang goreng", "after": 1000 },
-      { "scroll": 870, "of": 1440, "ms": 500 },
-      { "frame": "870 bakwan", "after": 1600 },
-      { "scroll": 1200, "of": 1440, "ms": 1600 },
-      { "frame": "1200 mendoan", "after": 1800 },
-      { "scroll": 1290, "of": 1440, "ms": 700 },
-      { "frame": "1290 heaps rise", "after": 700 },
-      { "scroll": 1440, "of": 1440, "ms": 600 },
-      { "frame": "1440 raining", "after": 350 },
-      { "frame": "1440 filled", "after": 2600 },
-      { "hover": "[aria-label^='Tambah Cireng']", "after": 300 },
-      { "frame": "hover cireng", "after": 450 },
-      { "click": "[aria-label^='Tambah Risoles']", "after": 300 },
-      { "frame": "tap risoles", "after": 260 },
-      { "click": "#pesan", "after": 1000 },
-      { "frame": "order list", "after": 500 },
-      { "click": "#order-close", "after": 300 }
+      { "scroll": 1300, "of": 1840, "ms": 3000 },
+      { "frame": "1300 mound", "after": 1500 },
+      { "scroll": 1440, "of": 1840, "ms": 600 },
+      { "frame": "+300", "after": 300 },
+      { "frame": "+600", "after": 300 },
+      { "frame": "+900", "after": 300 },
+      { "frame": "+1200", "after": 300 },
+      { "frame": "+1500", "after": 300 },
+      { "frame": "+1800", "after": 300 },
+      { "frame": "+2100", "after": 300 },
+      { "frame": "+2400", "after": 300 },
+      { "frame": "+2700", "after": 300 },
+      { "frame": "+3000", "after": 300 },
+      { "frame": "grown", "after": 1500 }
     ],
     [
-      { "scroll": 1311, "of": 1440, "ms": 1500 },
-      { "frame": "1311 left the heaps", "after": 800 },
-      { "scroll": 1350, "of": 1440, "ms": 600 },
-      { "frame": "1350 refill", "after": 1000 },
-      { "scroll": 0, "of": 1440, "ms": 6000, "after": 2600 }
+      { "hover": "#heaps > .heap:first-child .heap-hit", "after": 300 },
+      { "frame": "pisang hover", "after": 350 },
+      { "click": "#heaps > .heap:first-child .heap-hit", "after": 400 },
+      { "frame": "pisang tap", "after": 120 }
+    ],
+    [
+      { "scroll": 1320, "of": 1840, "ms": 400 },
+      { "frame": "1320 vanishing", "after": 100 },
+      { "scroll": 1440, "of": 1840, "ms": 300 },
+      { "frame": "back mid-fade", "after": 400 },
+      { "frame": "refilled", "after": 3200 }
+    ],
+    [
+      { "scroll": 1470, "of": 1840, "ms": 600 },
+      { "frame": "1470 cart handoff", "after": 900 },
+      { "scroll": 1630, "of": 1840, "ms": 1200 },
+      { "frame": "1630 pulling back", "after": 1200 },
+      { "scroll": 1840, "of": 1840, "ms": 1200 },
+      { "frame": "1840 cart", "after": 1400 },
+      { "scroll": 1440, "of": 1840, "ms": 1800 },
+      { "frame": "1440 heaps again", "after": 1600 }
+    ],
+    [
+      { "scroll": 1311, "of": 1840, "ms": 1200 },
+      { "frame": "1311 stepping down", "after": 200 },
+      { "frame": "1311 mound again", "after": 2400 }
+    ],
+    [
+      { "scroll": 1656, "of": 1840, "ms": 900 },
+      { "frame": "1656 held for the rain", "after": 600 },
+      { "frame": "1656 caught up", "after": 3600 }
     ]
   ],
   "settle": 2500

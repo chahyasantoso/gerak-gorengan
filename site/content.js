@@ -25,7 +25,45 @@ export const T = {
   stop: 80, // scroll between stops
   page2: [1240, 1340], // the menu slides up like a page, the heaps' page comes up from below
   dropAt: 1336, // the page is in place: pieces rain in and the six heaps build up (a trigger)
-  end: 1440, // rest on the heaps
+  heapsEnd: 1440, // rest on the heaps
+  cartIn: [1440, 1480], // the heading and the price cards leave
+  cart: [1480, 1780], // the camera pulls back from the case to the whole cart in the market
+  end: 1840, // rest on the cart
+};
+
+// Section 4's pull-back, in camera px. Three layers, all in place from section 3 on: the market, the
+// empty cart (its case frames the heaps) and the heaps. The camera backs away from `focus` (the
+// market's horizon): a layer's size goes from 1 to `end`, 1 / size growing linearly, as for a flat
+// layer at its own distance. Nearer layers shrink more; the heaps sit a little behind the case front.
+// Once the heading and the price cards have left, one still of the full heaps (`pile`) stands in for
+// them, so the pull-back scales a single picture.
+const FOCUS = [960, 483];
+const CART_S = 1.42; // cart image px to camera px at the start: its front posts are just off the screen
+export const PULL = {
+  focus: FOCUS,
+  end: { market: 0.85, cart: 0.304 / CART_S, heaps: 0.228 },
+  // The market plate at the start: the camera's box grown by 1 / 0.85 about the focus.
+  market: {
+    left: FOCUS[0] * (1 - 1 / 0.85),
+    top: FOCUS[1] * (1 - 1 / 0.85),
+    w: 1920 / 0.85,
+    h: 1080 / 0.85,
+  },
+  // The cart (a 2048 px square, image px) at the start: its front opening centred (x 1025.5) and its
+  // front rail's top (y 1028) on the heaps' lowest edge (1101), so the rail never shows the heaps' cut
+  // bottoms. Its picture is `pad` px wider on each side, for the shadow it stands in.
+  cart: {
+    left: 960 - 1025.5 * CART_S,
+    top: 1101 - 1028 * CART_S,
+    s: CART_S,
+    pad: 256,
+    w: 2560,
+    h: 2048,
+    opening: { l: 340, t: 215, r: 1711, b: 1028 }, // the case's front opening, image px
+  },
+  // The still of the full heaps, in the heaps' own px (it holds all they show through the opening at
+  // any size), drawn at `res` image px per camera px. Made by work/s4/pile_still.mjs.
+  pile: { src: "img/pile.webp", left: -24, top: -64, w: 1968, h: 1176, res: 1.5 },
 };
 
 // The six pieces, in menu order.
@@ -100,7 +138,7 @@ export const PIECES = [
 // Menu stop m (1..5): scrolling past it rolls piece m in; scrolling back rolls it out again.
 export const menuStop = (m) => T.menu + (m - 1) * T.stop;
 
-// The page ends resting on the heaps.
+// The page ends resting on the cart.
 export const TOTAL = T.end;
 
 // How much faster than the page the copy moves as section 1 leaves and section 2 arrives.
@@ -110,8 +148,9 @@ export const PARALLAX = { out: 1.3, in: 1.15 };
 export const HERO = { x: 1300, y: 545 };
 export const OFF = { right: 2350, left: -520 };
 
-// Frame counts of the two scrubbed clips, drawn on one canvas as one index.
-export const FRAMES = { v2: 120, v4: 144 };
+// Frame counts of the scrubbed clips: V2 and V4 drawn on one canvas as one index; with ?s4=clip
+// (a version kept for comparison) the cart's pull-back as a clip on its own canvas over the heaps.
+export const FRAMES = { v2: 120, v4: 144, clip: 144 };
 
 // The copy on the left in section 1. `in` and `out` are where its letters rise in and leave.
 // The last step does not leave in place: it slides up with the page and fades.
@@ -147,13 +186,14 @@ export const MENU = PIECES.map((p, j) => ({
   body: p.story,
 }));
 
-// Step index on the right edge: frying x3, the menu, the heaps.
-export const DOT_BOUNDS = [-1e6, 104, 451, 730, 1290, 1e6];
+// Step index on the right edge: frying x3, the menu, the heaps, the cart.
+export const DOT_BOUNDS = [-1e6, 104, 451, 730, 1290, 1460, 1e6];
 
 // --- Section 3: six heaps (gunungan) rising from the bottom edge, in menu order, alternating front
 // and back: the back ones a little bigger and raised, so the peaks read as a skyline. All in camera
-// px. Each heap is its photo plus cut-out pieces on its front face (heaps.js, made by
-// work/s3b/build_heaps.py); the pieces rain in on arrival and move under the pointer.
+// px. Each heap grows in the steps of its stop-motion clip (heaps-video.js, made by
+// work/s3b/video_module.py) as cut-out pieces (heaps.js, made by work/s3b/build_heaps.py) rain onto
+// it; the pieces then move under the pointer.
 const HEAP = {
   w: 0.42 * 1920, // a front heap's width
   back: 1.08, // a back heap's size against a front one...
@@ -174,7 +214,6 @@ export const HEAPS = PIECES.map((p, j) => {
   const top = bottom - h;
   return {
     id: p.id,
-    img: HEAP_DIR + L.heap,
     left,
     top,
     w,
@@ -182,27 +221,16 @@ export const HEAPS = PIECES.map((p, j) => {
     z: back ? 1 : 2,
     peak: { x: left + L.peak[0] * w, y: top + L.peak[1] * h },
     outline: L.outline,
-    // Each piece: its centre and width in camera px, its turn and flip at rest, and its brightness.
-    pieces: L.pieces.map((q) => ({
-      img: HEAP_DIR + q.file,
-      x: left + q.x * w,
-      y: top + q.y * h,
-      w: q.w * w,
-      rot: q.rot,
-      flip: q.flip,
-      dim: q.dim,
-    })),
     grow: growFor(p.id, L, left, top, w, h),
   };
 });
 
-// The growing version (the page's ?heaps=video, one heap so far): the heap starts as a low mound and
-// grows in the steps of its stop-motion clip (heaps-video.js, made by work/s3b/video_module.py).
-// At each step, cut-out pieces drop onto the spots where the pile grows, as it grows, and stay. Each drop: its
-// spot and step time (ms in the clip), and one of the heap's own cut-outs, in turn.
+// A heap starts as a low mound and grows in the steps of its clip. At each step, cut-out pieces drop
+// onto the spots where the pile grows, as it grows, and stay. Each drop: its spot and step (and its
+// time in the clip, ms), and one of the heap's own cut-outs, in turn: its width, turn, flip and brightness.
 function growFor(id, L, left, top, w, h) {
   const V = HEAP_VIDEO[id];
-  if (!V) return null;
+  if (!V) throw new Error(`no clip for the ${id} heap`);
   let n = 0;
   const drops = V.steps.flatMap((s, k) =>
     s.drops.map((d) => {

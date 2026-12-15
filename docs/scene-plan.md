@@ -114,20 +114,21 @@ Scroll lengths are in screen heights (vh). Status in brackets.
 ### Transition 2 to 3: onto the heaps (about 100vh) [built]
 
 - **Slide (scroll):** after mendoan, the cream menu page slides up and the heaps' page comes up from below with the
-  six heaps and their price cards already on it, like the 1 to 2 page slide. The menu text leaves with the same
-  parallax fade; "AMBIL SENDIRI." rises in on the cream above the heaps, top left.
-- **Rain (triggered):** once the page is in place, cut-out pieces fall onto the heaps from above the screen under
-  gravity, turning, and land on their spots with two small bounces: one shower over all six heaps in a loose order,
-  about 2.5 s from the trigger to the last landing. Scrolling back above the trigger lifts the pieces away (the
-  heaps stay); coming back rains them in again.
+  six heaps, still low mounds, and their price cards already on it, like the 1 to 2 page slide. The menu text
+  leaves with the same parallax fade; "AMBIL SENDIRI." rises in above the heaps, top left.
+- **Rain (triggered):** once the page is in place, each heap grows to the full heap in the steps of its stop-motion
+  clip while cut-out pieces fall onto it from above the screen under gravity, turning, and land where it grows with
+  two small bounces, and stay. All six at once. Scrolling back above the trigger fades the pieces out where they
+  lie and steps the heaps back down to their mounds; coming back grows them again.
+- Removed (2026-12-16): the first version, a shower onto whole heap photos.
 - Tried and set aside: each heap's photo growing as a soft dome under the rain. It did not look piled up.
 
 ### 3. Pick and buy: how do I order? (about 100vh at rest) [built]
 
 - **Six open heaps (gunungan), no case, no background:** front view, in menu order across the bottom of the screen,
   alternating front and back. The back heaps are a little bigger and raised, so the peaks read as a skyline; the
-  last heap stands on the bottom edge because nothing covers its base. Each heap is a Flow photo plus 15 or 16
-  cut-out pieces of the same kind placed loosely on its front face (seeded, denser and darker toward the base).
+  last heap stands on the bottom edge because nothing covers its base. Each heap is the last still of its
+  stop-motion clip with the pieces that dropped onto it lying where they landed.
 - **Hover (mouse and trackpad):** the pieces near the pointer make way and spring back when it moves on.
 - **Price cards (draft, "contoh"):** pisang goreng 2.000, bakwan 1.500, cireng 1.500, tahu isi 2.000, risoles 2.500,
   mendoan 1.500. A card near a cropped screen edge moves inward to stay on screen.
@@ -140,12 +141,22 @@ Scroll lengths are in screen heights (vh). Status in brackets.
   outside closes it.
 - **Draft copy:** "AMBIL SENDIRI." "Ketuk tumpukan buat masuk kantong."
 
-### Transition 3 to 4: zoom out to the street (about 200vh) [planned]
+### Transition 3 to 4: pull back to the whole cart (400vh) [built, parallax on trial]
 
-- **Open:** this stage was written for the glass case, which is gone. The heaps need their own way into F.
-- **Stage 1, in code (old):** the case and its piles shrink together until the case is the size it is in still F.
-- **Stage 2, video:** still F is the whole cart at night, lights on, the piles in its case. It crossfades in (the
-  piles are small by then, so the switch does not show). **Video V5, F to G:** the camera pulls back to the market.
+- The heaps stand in the case of the lime-green cart, the night market blurred behind it. Three layers from section
+  3 on: the market, the empty cart, the heaps.
+- **Handoff, 40vh:** the heading and the price cards leave; one still of the full heaps takes the live heaps' place
+  (the same pixels), so the pull-back scales a single picture.
+- **Pull-back, in code, 300vh:** the camera backs away; each layer shrinks at its own rate (the market least), the
+  heaps settle into the case behind its front frame, and the whole cart comes into view standing in the market, in
+  its own shadow (measured from Flow's cart photo, baked into the cart picture). It ends with the cart at about a
+  fifth of its first size.
+- **The rain comes first:** scrolled into the pull-back while pieces are still falling, the camera holds at the
+  heaps, and when the last piece rests it catches up with the scroll in about half a second. The scroll is never
+  blocked.
+- **Rest on the cart, 60vh.**
+- **Kept for comparison, `?s4=clip`:** the same move as video V5 (scrubbed, still F at its end) over the heaps in the
+  earlier glass case.
 
 ### 4. Ending: where to find us (about 100vh) [planned]
 
@@ -175,12 +186,12 @@ Scroll lengths are in screen heights (vh). Status in brackets.
 | Pile tiles | E2 cut into six soft-edged tiles, one per tray | made, no longer used |
 | Heaps | Six open heaps, front view, transparent, one per kind | made |
 | Heap pieces | Two sheets of ten loose pieces per kind, same light, cut into transparent pieces | made |
-| F | The whole cart at night, lights on, piles in the case | to do |
+| F | The whole cart at night, lights on, piles in the case | made (`work/s4/cart-wide.jpg`) |
 | G | Still B relit at night | to do |
 
 **Flow videos** (Omni 1.2 Flash, start and end still; they cost credits, checked before generating): V0 push-in, V1
-tilt down, V2 raw in, V3 frying (replaced by a crossfade), V4 strainer lift are made (93 credits); V5 pull-back to
-do. Frames cut with ffmpeg as WebP at 1280×720, loaded coarse first; the frames carry no sound.
+tilt down, V2 raw in, V3 frying (replaced by a crossfade), V4 strainer lift are made (93 credits); V5 pull-back from
+the case to still F is made (`scene-75`, 18 credits). Frames cut with ffmpeg as WebP at 1280×720, loaded coarse first; the frames carry no sound.
 
 **In code:** text, chrome, the pieces' moves, the rain and the heaps, the cart, the canvas frame player, all with gerak.
 
@@ -189,8 +200,8 @@ do. Frames cut with ffmpeg as WebP at 1280×720, loaded coarse first; the frames
 1. Sections 1 and 2 built as a test (done).
 2. Transition 2 to 3 and section 3: the slide, the rain, the heaps, prices, tap to add, the order list (done; the
    glass case was replaced by the heaps on 2026-12-15).
-3. Section 0 and its two videos on the page.
-4. F, G, V5, then transition 3 to 4 and section 4.
+3. Section 0 and its two videos on the page: the user chose not to build it and to go to step 4 (2026-12-15).
+4. F, V5 and transition 3 to 4 (done, 2026-12-16), then section 4: the cart leaves to the left, where to find us.
 5. Finish: a reduced-motion version (each section's still, crossfades instead of video and rolls), loading, then the
    phone layout.
 

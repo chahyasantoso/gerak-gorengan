@@ -1,0 +1,19 @@
+{
+  "clean": true,
+  "followed": {
+    "elements": 6,
+    "nodes": 8,
+    "moved": 13
+  },
+  "passes": [
+    "slow",
+    "overlapping"
+  ],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "jumps": [],
+  "settledOff": [],
+  "findings": [],
+  "info": [],
+  "errors": [],
+  "sheet": "work/s4/page-clip-sheet.png"
+}

@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 flow, s3b, sheet_path = sys.argv[1], sys.argv[2], sys.argv[3]
-KINDS = [("pisang", 46), ("bakwan", 47), ("cireng", 48), ("tahu", 49), ("risoles", 50), ("mendoan", 51)]
+KINDS = [("pisang", 46), ("bakwan", 47), ("cireng", 48), ("tahu", 57), ("risoles", 58), ("mendoan", 64)]
 CREAM = (216, 203, 187)
 CELL_W = 640
 
