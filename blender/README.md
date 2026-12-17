@@ -21,6 +21,7 @@ blender/.venv/bin/python blender/build.py tahu-isi     # one asset
 blender/.venv/bin/python blender/build.py tahu-isi --quick   # 2 quick renders, no full sheet
 blender/.venv/bin/python blender/piles.py              # four light pile versions of each piece (after build.py)
 blender/.venv/bin/python blender/looks/group.py        # all six side by side
+blender/.venv/bin/python blender/looks/gerobak_full.py # the whole gerobak with pile pieces in the trays
 blender/.venv/bin/python blender/looks/look_test.py    # tahu isi on the plate
 ```
 

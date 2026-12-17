@@ -1,0 +1,14 @@
+{
+  "name": "gerobak",
+  "tris": 9168,
+  "kb": 66.7,
+  "budget": {
+    "tris": 25000,
+    "kb": 1200
+  },
+  "ok": true,
+  "textures": [
+    "awning-stripes.png 512x512",
+    "wood-grain.png 512x512"
+  ]
+}

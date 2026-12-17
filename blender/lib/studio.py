@@ -22,8 +22,8 @@ def _setup_render(samples, res, transparent=False):
     s.cycles.samples = samples
     s.cycles.use_adaptive_sampling = True
     s.cycles.adaptive_threshold = 0.02
-    s.cycles.max_bounces = 8
-    s.cycles.transparent_max_bounces = 8
+    s.cycles.max_bounces = 12
+    s.cycles.transparent_max_bounces = 12
     try:
         s.cycles.use_denoising = True
         s.cycles.denoiser = "OPENIMAGEDENOISE"
