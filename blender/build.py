@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from lib import common, export, sheet  # noqa: E402
 
-ASSETS = ["plate", "tahu_isi", "pisang_goreng", "bakwan", "cireng", "risoles", "mendoan", "gerobak"]
+ASSETS = ["plate", "tahu_isi", "pisang_goreng", "bakwan", "cireng", "risoles", "mendoan", "gerobak", "props"]
 
 
 def build(mod_name, sheet_only=False, quick=False):

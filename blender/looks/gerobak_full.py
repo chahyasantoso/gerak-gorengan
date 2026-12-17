@@ -1,4 +1,5 @@
-"""Still of the whole gerobak with the pile pieces in its six trays, as the test page places them.
+"""Still of the whole gerobak with its props and the pile pieces in its six trays, as the test page
+places them.
 
     .venv/bin/python looks/gerobak_full.py   ->  looks/gerobak-full.webp
 """
@@ -25,6 +26,8 @@ def imported(path):
 def main(out=os.path.join(BLENDER, "looks", "gerobak-full.webp"), samples=96):
     reset()
     cart = {o.name: o for o in imported(os.path.join(BUILD, "gerobak.raw.glb"))}
+    if os.path.exists(os.path.join(BUILD, "props.raw.glb")):
+        imported(os.path.join(BUILD, "props.raw.glb"))
     for i, kind in enumerate(KINDS):
         tray = cart[f"tray-{i + 1}"]
         meshes = [o for o in imported(os.path.join(BUILD, f"{kind}-pile.raw.glb")) if o.type == "MESH"]

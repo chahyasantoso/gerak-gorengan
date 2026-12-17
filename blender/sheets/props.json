@@ -1,0 +1,11 @@
+{
+  "name": "props",
+  "tris": 6132,
+  "kb": 31.1,
+  "budget": {
+    "tris": 12000,
+    "kb": 150
+  },
+  "ok": true,
+  "textures": []
+}
