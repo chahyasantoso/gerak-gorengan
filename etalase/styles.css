@@ -41,9 +41,13 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 .brand { font: 400 26px/1 var(--serif); }
 .note { font-size: 13px; color: var(--mute); text-align: right; }
 
-/* One screen per scene, so scene i sits at i / 5 of the page's scroll. */
+/* A scene is `--screens` screens tall (content.js SPANS reads the same numbers); its words stay
+   pinned for all of them. */
 #scenes { position: relative; z-index: 1; }
-.scene {
+.scene { height: calc(var(--screens, 1) * 100vh); }
+.pin {
+  position: sticky;
+  top: 0;
   height: 100vh;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -63,6 +67,7 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 .kicker .num { color: var(--gold); margin-right: 0.6em; }
 .title {
   margin: 0;
+  overflow-wrap: normal;
   font: 400 clamp(44px, 5.6vw, 92px) / 0.98 var(--serif);
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -70,7 +75,7 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 .body { margin: 18px 0 0; max-width: 34ch; font-size: 17px; color: var(--mute); text-wrap: pretty; }
 
 @media (max-aspect-ratio: 1/1) {
-  .scene { align-items: end; padding-bottom: 7vh; }
+  .pin { align-items: end; padding-bottom: 7vh; }
   .copy {
     grid-column: 1 / -1;
     max-width: none;

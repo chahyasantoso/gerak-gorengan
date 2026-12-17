@@ -17,6 +17,7 @@ export const SCENES = [
   },
   {
     id: "putar",
+    screens: 2.5, // the cart turns a full circle while the words stay
     kicker: "Etalase",
     title: "Satu gerobak, enam rasa.",
     body: "Tahu isi, pisang goreng, bakwan, cireng, risoles, mendoan. Semuanya di balik kaca.",
@@ -53,11 +54,28 @@ export const SCENES = [
   },
 ];
 
-/** How much of the scroll each scene holds still around its stop, on each side. */
-export const HOLD = 0.035;
+/** How long each scene holds the camera still past its ends, in screens of scroll. */
+const HOLD_SCREENS = 0.18;
 
-/** Where scene `i` sits in the scroll, 0 to 1. */
-export const sceneAt = (i) => i / (SCENES.length - 1);
+/**
+ * Where each scene sits in the page's scroll, 0 to 1. A scene takes `screens` screens of page
+ * (one by default) and its words stay pinned through them, so it spans from where its top meets
+ * the top of the view (`start`) to where its bottom meets the bottom (`end`). A one-screen scene
+ * starts and ends at the same point.
+ */
+export const SPANS = (() => {
+  let top = 0;
+  const tops = SCENES.map((s) => {
+    const at = top;
+    top += s.screens ?? 1;
+    return [at, at + (s.screens ?? 1) - 1];
+  });
+  const range = top - 1; // the page scrolls its height less one screen
+  return tops.map(([a, b]) => ({ start: a / range, end: b / range, hold: HOLD_SCREENS / range }));
+})();
+
+/** Total height of the page, in screens. */
+export const SCREENS = SCENES.reduce((n, s) => n + (s.screens ?? 1), 0);
 
 const rad = (d) => (d * Math.PI) / 180;
 

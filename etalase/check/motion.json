@@ -2,6 +2,63 @@
   "bursts": [
     [
       {
+        "call": "title",
+        "args": [
+          30
+        ]
+      },
+      {
+        "call": "open",
+        "after": 100
+      },
+      {
+        "probe": "opening",
+        "after": 600
+      },
+      {
+        "probe": "opened",
+        "after": 2200
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0,
+        "to": 0.27,
+        "ms": 1800
+      },
+      {
+        "probe": "half turn",
+        "after": 900
+      },
+      {
+        "sweep": "progress",
+        "from": 0.27,
+        "to": 0.2,
+        "ms": 400,
+        "after": 100
+      },
+      {
+        "sweep": "progress",
+        "from": 0.2,
+        "to": 0.42,
+        "ms": 700,
+        "after": 200
+      },
+      {
+        "probe": "turned",
+        "after": 1000
+      },
+      {
+        "sweep": "progress",
+        "from": 0.42,
+        "to": 0,
+        "ms": 900,
+        "after": 300
+      }
+    ],
+    [
+      {
         "sweep": "progress",
         "from": 0,
         "to": 0.2,

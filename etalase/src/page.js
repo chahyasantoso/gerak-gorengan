@@ -7,7 +7,16 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { createEngine } from "gerak";
-import { composeWriters, createDomWriter, createFrameClock, isDomNode, ready, routeWriters, scrollValue } from "gerak/dom";
+import {
+  composeWriters,
+  createDomWriter,
+  createFrameClock,
+  isDomNode,
+  ready,
+  routeWriters,
+  scrollValue,
+  splitText,
+} from "gerak/dom";
 import { createThreeWriter, renderOnce } from "gerak/three";
 import { SCENES } from "./content.js";
 import motion from "./motion.js";
@@ -20,13 +29,16 @@ const MODELS = root.dataset.models ?? "../models/";
 const PACKED = root.dataset.packed === "1";
 if (new URLSearchParams(location.search).has("grid")) root.classList.add("show-grid");
 
-// --- The words: one section per scene, built from content.js.
+// --- The words: one section per scene, built from content.js. A scene `screens` tall keeps its
+// words pinned (position: sticky) while it scrolls.
 const scenesEl = $("scenes");
 for (const [i, s] of SCENES.entries()) {
   const sec = document.createElement("section");
   sec.className = "scene";
   sec.id = s.id;
-  sec.innerHTML = `<div class="copy"><p class="kicker"></p><h${i === 0 ? 1 : 2} class="title"></h${i === 0 ? 1 : 2}><p class="body"></p></div>`;
+  sec.style.setProperty("--screens", String(s.screens ?? 1));
+  const h = i === 0 ? "h1" : "h2";
+  sec.innerHTML = `<div class="pin"><div class="copy"><p class="kicker"></p><${h} class="title"></${h}><p class="body"></p></div></div>`;
   const num = document.createElement("span");
   num.className = "num";
   num.textContent = String(i + 1).padStart(2, "0");
@@ -35,6 +47,9 @@ for (const [i, s] of SCENES.entries()) {
   sec.querySelector(".body").textContent = s.body;
   scenesEl.append(sec);
 }
+const opening = scenesEl.firstElementChild;
+const openingLetters = splitText(opening.querySelector(".title"));
+const openingAround = [opening.querySelector(".kicker"), opening.querySelector(".body")];
 
 // --- The renderer, the studio and its light.
 const canvas = $("stage");
@@ -77,6 +92,23 @@ tilt.add(camera);
 let lens = SCENES[0].camera.lens;
 camera.setFocalLength(lens);
 
+// The cart and the lamp's light live in groups made now, so the engine has them from the start;
+// the models go inside once they load.
+const cartGroup = new THREE.Group();
+cartGroup.name = "cart";
+scene.add(cartGroup);
+const lampGroup = new THREE.Group();
+lampGroup.name = "lamp";
+scene.add(lampGroup);
+let glow = 0;
+let lampParts = null; // { material, light } once the cart has loaded
+const setGlow = (k) => {
+  glow = k;
+  if (!lampParts) return;
+  lampParts.material.emissiveIntensity = k;
+  lampParts.light.intensity = 1.6 * k;
+};
+
 const draw = () => renderer.render(scene, camera);
 
 // --- One engine: the DOM writer for the words, the three.js writer for the scene, one render a tick.
@@ -85,6 +117,7 @@ const three = createThreeWriter({
   render: frame.mark,
   view: { camera, canvas },
   custom: {
+    glow: (_lamp, k) => setGlow(k),
     lens: (cam, mm) => {
       lens = mm;
       cam.setFocalLength(mm);
@@ -94,14 +127,17 @@ const three = createThreeWriter({
 const writer = composeWriters(routeWriters(isDomNode, createDomWriter(), three), frame);
 const engine = createEngine({ clock: createFrameClock(), writer });
 
-const nodes = { rig, tilt, camera };
-const node = (name) => {
+const nodes = { rig, tilt, camera, cart: cartGroup, lamp: lampGroup };
+const node = (name, props = {}) => {
+  if (name === "letter") return openingLetters[props.i];
+  if (name === "intro") return openingAround[props.i];
   const found = nodes[name];
   if (!found) throw new Error(`no node named ${name}`);
   return found;
 };
 const m = motion({ engine, node });
 m.layout(window.innerWidth / window.innerHeight);
+m.title(openingLetters.length);
 
 const scroll = scrollValue(engine);
 engine.watch(scroll.value, (n) => m.progress(n));
@@ -201,13 +237,15 @@ const cartReady = Promise.all([
   shadows(cart);
   shadows(propsGltf.scene);
   cart.add(propsGltf.scene);
-  scene.add(cart);
-  // the hanging lamp glows and lights the case a little
+  cartGroup.add(cart);
+  // the hanging lamp glows and lights the case a little; the engine's `glow` sets both
   const bulb = parts.lamp;
   if (bulb) {
-    const glow = new THREE.PointLight("#ffc872", 1.6, 2.2, 1.6);
-    glow.position.copy(bulb.position).add(new THREE.Vector3(0, -0.03, 0));
-    bulb.parent.add(glow);
+    const light = new THREE.PointLight("#ffc872", 0, 2.2, 1.6);
+    light.position.copy(bulb.position).add(new THREE.Vector3(0, -0.03, 0));
+    bulb.parent.add(light);
+    lampParts = { material: bulb.material, light };
+    setGlow(glow);
   }
   fillTrays(parts, piles, kinds);
 });
@@ -216,6 +254,7 @@ const loaded = Promise.all([cartReady, light]).then(
   () => {
     root.classList.add("is-ready");
     draw();
+    m.open();
   },
   (error) => {
     $("loading").textContent = `Gerobaknya belum bisa dimuat (${error.message}).`;
