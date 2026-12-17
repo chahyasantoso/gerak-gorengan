@@ -4,6 +4,11 @@
 //
 // The rule: what the camera and the cart do follows the scroll; what happens when the page
 // opens (the title, the lamp) plays once on its own clock.
+//
+// `calm` is the version for people who ask their system for less motion: each scene is a still
+// framing, and the camera cuts to the next one halfway between (the page dips a veil of its own
+// colour over the cut, on `onCut`). Words and pieces fade in place; nothing turns, flies, rolls,
+// hops or springs past its mark.
 import { arc, ease, easeTo, keyframes, kick, springTo, stagger } from "gerak/moves";
 import { KINDS, ROLL, SCENES, SPANS, WHEEL_R, stage } from "./content.js";
 
@@ -205,6 +210,7 @@ const SWEEP_ORDER = [1, 0, 2]; // the title first: the cart reaches its long lin
 /** The name at the end: each letter rises in; the button after. */
 const LETTER_OFF = { opacity: 0, y: 70, rotate: 5 };
 const BUTTON_OFF = { opacity: 0, y: 20 };
+const CALM_OFF = { opacity: 0 };
 
 /**
  * Steam: a clock hand (`rotate`, in degrees) goes round while it rises, and the page spreads its
@@ -239,7 +245,26 @@ const riseDown = (t, start) => {
   return { rotate: r0 + d * ease.sineInOut(t / STEAM_RAMP) };
 };
 
-export default function motion({ engine, node }) {
+/** Calm: where the camera cuts from one scene's framing to the next, halfway between the two holds. */
+const CUTS = SCENES.slice(1).map((_, i) => (SPANS[i].end + SPANS[i + 1].start) / 2);
+/** Calm: which scene's framing shows at a point of the scroll. */
+const sceneAt = (s) => CUTS.filter((c) => s >= c).length;
+const MASUK = SCENES.findIndex((s) => s.id === "masuk");
+const SATU_I = SCENES.findIndex((s) => s.id === "satu");
+const AMBIL_I = SCENES.findIndex((s) => s.id === "ambil");
+/** Calm: a fade with no travel. */
+const fade = (el, to, ms, t0) => el.run(easeTo, { to: { opacity: to }, ms, ease: ease.sineInOut }, { at: t0 });
+
+/** The full motion. */
+export default function motion(scene) {
+  return build(scene, false);
+}
+/** The calm version, for reduced motion. */
+export function calmMotion(scene) {
+  return build(scene, true);
+}
+
+function build({ engine, node }, calm) {
   const now = () => engine.time().current;
   const raw = engine.value(0);
   // Smooth scroll: critically damped, rests in about 0.7 s, so a flick glides into its stop.
@@ -265,34 +290,44 @@ export default function motion({ engine, node }) {
     for (const part of PARTS) {
       const el = parts[part];
       if (cut) el.cut();
-      cameraRuns.push(el.run(keyframes, { stops: cameraStops(part, aspect), smooth: true }, { time: scroll }));
+      if (calm) {
+        // calm: each scene's framing, held still, cut over halfway to the next
+        const framings = SCENES.map((scene) => stage(scene.camera, aspect)[part]);
+        cameraRuns.push(el.run((s) => framings[sceneAt(s)], {}, { time: scroll }));
+      } else cameraRuns.push(el.run(keyframes, { stops: cameraStops(part, aspect), smooth: true }, { time: scroll }));
     }
   };
-  layout(16 / 9);
+
+  // The start of a run on the clock goes on a 30 fps beat, so a fast screen and a slow one start together.
+  const beat = 1000 / 30;
+  const onBeat = () => Math.ceil((now() - 0.5) / beat) * beat;
 
   // --- The cart turns on the scroll.
   const cart = engine.element(node("cart"), {});
-  cart.run(keyframes, TURN, { time: scroll });
-
-  // The roll away at closing time, on its own lane so the turn above keeps its keys.
-  cart.lane("roll", { mode: "replace" });
-  cart.run(keyframes, ROLL_STOPS, { time: scroll, lane: "roll" });
+  if (!calm) {
+    cart.run(keyframes, TURN, { time: scroll });
+    // The roll away at closing time, on its own lane so the turn above keeps its keys.
+    cart.lane("roll", { mode: "replace" });
+    cart.run(keyframes, ROLL_STOPS, { time: scroll, lane: "roll" });
+  }
 
   // --- The front glass and the six names, both on the scroll.
   const glass = engine.element(node("glass"), { open: 0 });
-  glass.run(keyframes, GLASS, { time: scroll });
+  if (calm) glass.run((s) => ({ open: sceneAt(s) >= MASUK && sceneAt(s) <= AMBIL_I ? 1 : 0 }), {}, { time: scroll });
+  else glass.run(keyframes, GLASS, { time: scroll });
   // The names play on the clock once the scroll passes their point, so a fast flick never
   // snaps them: in, one after another, when scrolling down; out together when going back.
-  const names = KINDS.map((_, i) => engine.element(node("name", { i }), NAME_FROM(i)));
+  const names = KINDS.map((_, i) => engine.element(node("name", { i }), calm ? { opacity: 0 } : NAME_FROM(i)));
   const namesIn = (t0) =>
     names.forEach((el, i) =>
-      el.run(easeTo, { to: NAME_AT, ms: 680, ease: ease.expoOut }, { at: t0 + stagger(i, names.length, { each: 70 }) }),
+      calm
+        ? fade(el, 1, 500, t0)
+        : el.run(easeTo, { to: NAME_AT, ms: 680, ease: ease.expoOut }, { at: t0 + stagger(i, names.length, { each: 70 }) }),
     );
   const namesOut = (t0) =>
-    names.forEach((el, i) => el.run(easeTo, { to: NAME_FROM(i), ms: 320, ease: ease.cubicIn }, { at: t0 }));
-  // The start goes on a 30 fps beat, so a fast screen and a slow one start the names together.
-  const beat = 1000 / 30;
-  const onBeat = () => Math.ceil((now() - 0.5) / beat) * beat;
+    names.forEach((el, i) =>
+      calm ? fade(el, 0, 300, t0) : el.run(easeTo, { to: NAME_FROM(i), ms: 320, ease: ease.cubicIn }, { at: t0 }),
+    );
   engine.cross(scroll, NAMES_AT(), (way) => (way === "forward" ? namesIn(onBeat()) : namesOut(onBeat())));
 
   // --- Satu per satu. The plate and the wash follow the scroll; which piece is on the plate
@@ -305,26 +340,36 @@ export default function motion({ engine, node }) {
     studio.run(easeTo, { to: { wash: on ? 1 : 0 }, ms: on ? 800 : 500, ease: ease.cubicInOut }, { at: t0, lane: "wash" });
   };
   const [nearFrom, nearTo] = PLATE_EDGES();
-  engine.cross(scroll, nearFrom, (way) => near(way === "forward", onBeat()));
-  engine.cross(scroll, nearTo, (way) => near(way !== "forward", onBeat()));
+  if (!calm) {
+    engine.cross(scroll, nearFrom, (way) => near(way === "forward", onBeat()));
+    engine.cross(scroll, nearTo, (way) => near(way !== "forward", onBeat()));
+  }
   const spin = engine.element(node("spin"), {});
-  spin.run(keyframes, SPIN, { time: scroll });
-  const pieces = KINDS.map((_, i) => engine.element(node("piece", { i }), PIECE_OFF));
-  const labels = KINDS.map((_, i) => engine.element(node("label", { i }), LABEL_OFF));
+  if (!calm) spin.run(keyframes, SPIN, { time: scroll });
+  const pieces = KINDS.map((_, i) => engine.element(node("piece", { i }), calm ? { opacity: 0 } : PIECE_OFF));
+  const labels = KINDS.map((_, i) => engine.element(node("label", { i }), calm ? { opacity: 0 } : LABEL_OFF));
   let shown = -1;
   const show = (i, t0) => {
     if (i === shown) return;
     const was = shown;
     shown = i;
-    if (was >= 0) {
+    if (was >= 0 && calm) {
+      fade(pieces[was], 0, 260, t0);
+      fade(labels[was], 0, 260, t0);
+    } else if (was >= 0) {
       pieces[was].run(easeTo, { to: PIECE_OFF, ms: 240, ease: ease.cubicIn }, { at: t0 });
       labels[was].run(springTo, { to: LABEL_OFF, stiffness: 320, damping: 36 }, { at: t0 });
     }
     // everything starts now, never later: a run waiting to start would take over from one
     // started after it, and a fast flick could leave the wrong piece up
-    if (i >= 0) {
+    if (i >= 0 && calm) {
+      fade(pieces[i], 1, 420, t0);
+      fade(labels[i], 1, 420, t0);
+    } else if (i >= 0) {
       pieces[i].run(springTo, { to: PIECE_ON, stiffness: 210, damping: 17 }, { at: t0 });
       labels[i].run(springTo, { to: LABEL_ON, stiffness: 150, damping: 25 }, { at: t0 });
+    }
+    if (i >= 0) {
       studio.run(easeTo, { to: { tint: i }, ms: 700, ease: ease.cubicInOut }, { at: t0 });
     }
   };
@@ -339,7 +384,8 @@ export default function motion({ engine, node }) {
   // Drag to spin the piece: the drag adds a turn on its own lane. On release it springs on to
   // the nearest whole turn ahead, so the piece always comes to rest facing you.
   const dragTurn = engine.value(0);
-  const dragged = engine.smooth(dragTurn, { stiffness: 140, damping: 17 });
+  // calm: critically damped, so a let-go piece settles without swinging past
+  const dragged = engine.smooth(dragTurn, { stiffness: 140, damping: calm ? 24 : 17 });
   spin.lane("drag", { mode: "add" });
   spin.run((t) => ({ rotateY: t }), {}, { time: dragged, lane: "drag" });
   /** A drag moved by `deg` degrees of turn. */
@@ -370,14 +416,16 @@ export default function motion({ engine, node }) {
   const [ambilFrom, ambilTo] = AMBIL_EDGES();
   const refill = (t0) => {
     [...taken].forEach((i, n) => {
-      piles[i].run(springTo, { to: { size: 1 }, stiffness: 240, damping: 20 }, { at: t0 + n * 45 });
+      if (calm) piles[i].run(easeTo, { to: { size: 1 }, ms: 1, ease: ease.linear }, { at: t0 });
+      else piles[i].run(springTo, { to: { size: 1 }, stiffness: 240, damping: 20 }, { at: t0 + n * 45 });
     });
     taken.clear();
   };
-  const bag = engine.element(node("bag"), { opacity: 0, y: -14 });
+  const bagOff = calm ? { opacity: 0 } : { opacity: 0, y: -14 };
+  const bag = engine.element(node("bag"), bagOff);
   bag.lane("bump", { mode: "add" });
   const bagShow = (on, t0) =>
-    bag.run(easeTo, { to: on ? { opacity: 1, y: 0 } : { opacity: 0, y: -14 }, ms: on ? 480 : 300, ease: ease.cubicOut }, { at: t0 });
+    bag.run(easeTo, { to: on ? { opacity: 1, y: 0 } : bagOff, ms: on ? 480 : 300, ease: ease.cubicOut }, { at: t0 });
   engine.cross(scroll, ambilFrom, (way) => {
     taking = way === "forward";
     bagShow(taking, onBeat());
@@ -389,7 +437,7 @@ export default function motion({ engine, node }) {
   });
   /** The pointer passed over piece `i`, moving this way (-1 left, 1 right). */
   const nudge = (i, dir = 1) => {
-    if (!piles[i] || taken.has(i)) return;
+    if (calm || !piles[i] || taken.has(i)) return;
     piles[i].run(kick, { speed: { ny: 0.22, nt: 160 * dir }, stiffness: 380, damping: 13 }, { lane: "nudge" });
   };
   let counted = () => {};
@@ -403,6 +451,16 @@ export default function motion({ engine, node }) {
     if (!taking || !piles[i] || taken.has(i)) return false;
     taken.add(i);
     const t0 = now();
+    if (calm) {
+      // calm: the piece leaves its tray and the count goes up; nothing flies
+      piles[i].run(easeTo, { to: { size: 0 }, ms: 1, ease: ease.linear }, { at: t0 });
+      const stop = engine.cross(engine.time(), t0 + 120, () => {
+        stop();
+        count += 1;
+        counted(count, i);
+      });
+      return true;
+    }
     piles[i].run(easeTo, { to: { size: 0 }, ms: 90, ease: ease.cubicIn }, { at: t0 });
     const flyer = engine.element(node("flyer", { i }), {});
     flyer.run(
@@ -428,9 +486,11 @@ export default function motion({ engine, node }) {
   // --- The lamp: off until the page opens, and out again at closing time.
   const lamp = engine.element(node("lamp"), { glow: 0 });
   const tutup = TUTUP();
+  const lampTo = (on, t0) => lamp.run(easeTo, { to: { glow: on ? 1 : 0 }, ms: on ? 900 : 700, ease: ease.sineInOut }, { at: t0 });
   engine.cross(scroll, tutup.lampOff, (way) => {
     if (!opened) return;
-    lamp.run(keyframes, way === "forward" ? LAMP_OUT : LAMP_BACK, { at: onBeat() });
+    if (calm) lampTo(way !== "forward", onBeat());
+    else lamp.run(keyframes, way === "forward" ? LAMP_OUT : LAMP_BACK, { at: onBeat() });
   });
 
   // --- Tutup: the evening comes in on the scroll; steam rises from the wok on the clock while
@@ -447,47 +507,73 @@ export default function motion({ engine, node }) {
     steam.run(easeTo, { to: { puff: 0 }, ms: 1100, ease: ease.cubicOut }, { at: t0 });
     hand.run(riseDown, {}, { at: t0 });
   };
-  engine.cross(scroll, tutup.steamFrom, (way) => (way === "forward" ? steamOn(onBeat()) : steamOff(onBeat())));
-  engine.cross(scroll, tutup.steamTo, (way) => (way === "forward" ? steamOff(onBeat()) : steamOn(onBeat())));
+  if (!calm) {
+    engine.cross(scroll, tutup.steamFrom, (way) => (way === "forward" ? steamOn(onBeat()) : steamOff(onBeat())));
+    engine.cross(scroll, tutup.steamTo, (way) => (way === "forward" ? steamOff(onBeat()) : steamOn(onBeat())));
+  }
 
   // --- The end of Tutup: the cart sweeps the words away, then the name and the button come in.
   // Both play on the clock when the scroll passes their point, as the names do.
   const closing = [0, 1, 2].map((i) => engine.element(node("closing", { i }), {}));
   const sweep = (away, t0) =>
     SWEEP_ORDER.forEach((i, n) => {
-      if (away) closing[i].run(easeTo, { to: SWEPT(i), ms: 460, ease: ease.cubicIn }, { at: t0 + n * 60 });
+      if (calm) {
+        // calm: the words and the cart fade where they are
+        fade(closing[i], away ? 0 : 1, away ? 420 : 500, t0);
+        if (n === 0) fade(cart, away ? 0 : 1, away ? 700 : 500, t0);
+      } else if (away) closing[i].run(easeTo, { to: SWEPT(i), ms: 460, ease: ease.cubicIn }, { at: t0 + n * 60 });
       else closing[i].run(springTo, { to: { opacity: 1, x: 0, rotate: 0 }, stiffness: 170, damping: 22 }, { at: t0 + n * 50 });
     });
   engine.cross(scroll, tutup.swipe, (way) => sweep(way === "forward", onBeat()));
   let outroLetters = [];
-  const outroButton = engine.element(node("outroButton"), BUTTON_OFF);
+  const letterOff = calm ? CALM_OFF : LETTER_OFF;
+  const buttonOff = calm ? CALM_OFF : BUTTON_OFF;
+  const outroButton = engine.element(node("outroButton"), buttonOff);
   let outroShown = () => {};
   const outro = (on, t0) => {
     outroShown(on);
-    if (on) {
+    if (on && calm) {
+      outroLetters.forEach((el) => fade(el, 1, 700, t0));
+      fade(outroButton, 1, 600, t0 + 300);
+    } else if (on) {
       outroLetters.forEach((el, i) =>
         el.run(easeTo, { to: { opacity: 1, y: 0, rotate: 0 }, ms: 820, ease: ease.expoOut }, { at: t0 + stagger(i, outroLetters.length, { each: 45 }) }),
       );
       outroButton.run(easeTo, { to: { opacity: 1, y: 0 }, ms: 600, ease: ease.cubicOut }, { at: t0 + outroLetters.length * 45 + 250 });
     } else {
-      outroLetters.forEach((el) => el.run(easeTo, { to: LETTER_OFF, ms: 280, ease: ease.cubicIn }, { at: t0 }));
-      outroButton.run(easeTo, { to: BUTTON_OFF, ms: 220, ease: ease.cubicIn }, { at: t0 });
+      outroLetters.forEach((el) => el.run(easeTo, { to: letterOff, ms: 280, ease: ease.cubicIn }, { at: t0 }));
+      outroButton.run(easeTo, { to: buttonOff, ms: 220, ease: ease.cubicIn }, { at: t0 });
     }
   };
   engine.cross(scroll, tutup.outro, (way) => outro(way === "forward", onBeat()));
   /** The name at the end has `count` letters; the page split it. Call once. */
   const outroWord = (count) => {
-    outroLetters = Array.from({ length: count }, (_, i) => engine.element(node("outroLetter", { i }), LETTER_OFF));
+    outroLetters = Array.from({ length: count }, (_, i) => engine.element(node("outroLetter", { i }), letterOff));
   };
+
+  // --- Calm: the plate shows with its scene's framing, cut in with it; the studio's wash fades
+  // over the cut. The page dips its veil at each cut (`onCut`).
+  let cutMade = () => {};
+  if (calm) {
+    plate.run((s) => ({ show: sceneAt(s) === SATU_I ? 1 : 0 }), {}, { time: scroll });
+    CUTS.forEach((c, k) =>
+      engine.cross(scroll, c, (way) => {
+        const i = way === "forward" ? k + 1 : k;
+        cutMade(i);
+        studio.run(easeTo, { to: { wash: i === SATU_I ? 1 : 0 }, ms: 700, ease: ease.sineInOut }, { at: onBeat(), lane: "wash" });
+      }),
+    );
+  }
+  layout(16 / 9);
 
   // --- The opening words: the title's letters rise in one after another, then the lines
   // around it. All wait unseen until `open`.
   let letters = [];
-  const around = [0, 1].map((i) => engine.element(node("intro", { i }), { opacity: 0, y: 14 }));
+  const around = [0, 1].map((i) => engine.element(node("intro", { i }), calm ? CALM_OFF : { opacity: 0, y: 14 }));
   /** The opening title has `count` letters; the page split it. Call once, before `open`. */
   const title = (count) => {
     letters = Array.from({ length: count }, (_, i) =>
-      engine.element(node("letter", { i }), { opacity: 0, y: 46, rotate: 4 }),
+      engine.element(node("letter", { i }), calm ? CALM_OFF : { opacity: 0, y: 46, rotate: 4 }),
     );
   };
 
@@ -497,6 +583,13 @@ export default function motion({ engine, node }) {
     if (opened) return;
     opened = true;
     const t0 = now();
+    if (calm) {
+      // calm: the words fade in together and the lamp warms up, with no flicker
+      letters.forEach((el) => fade(el, 1, 800, t0 + 120));
+      around.forEach((el) => fade(el, 1, 800, t0 + 420));
+      if (raw.current < tutup.lampOff) lampTo(true, t0 + 300);
+      return;
+    }
     const each = 26;
     letters.forEach((el, i) => {
       el.run(
@@ -518,6 +611,10 @@ export default function motion({ engine, node }) {
     progress: (n) => raw.set(n),
     /** A jump to a point in the scroll (a link to a scene): lands at once, with no glide. */
     jump: (n) => raw.set(n, { jump: true }),
+    /** Calm: calls `fn(scene)` when the camera cuts to a scene's framing, for the page's dip. */
+    onCut: (fn) => {
+      cutMade = fn;
+    },
     /** A drag on the plate turned the piece by this many degrees. */
     drag,
     /** The drag let go, at this speed in degrees a second. */

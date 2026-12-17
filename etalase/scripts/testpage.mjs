@@ -13,7 +13,7 @@ if (!out) throw new Error("usage: node etalase/scripts/testpage.mjs <out-folder>
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "models"), { recursive: true });
-for (const part of ["styles.css", "src", "vendor"]) cpSync(join(site, part), join(out, part), { recursive: true });
+for (const part of ["styles.css", "src", "vendor", "poster"]) cpSync(join(site, part), join(out, part), { recursive: true });
 const html = readFileSync(join(site, "index.html"), "utf8").replace(
   '<html lang="id">',
   '<html lang="id" data-packed="1" data-models="models/">',

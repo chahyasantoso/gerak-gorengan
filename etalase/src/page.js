@@ -13,13 +13,14 @@ import {
   createFrameClock,
   isDomNode,
   ready,
+  reducedMotion,
   routeWriters,
   scrollValue,
   splitText,
 } from "gerak/dom";
 import { createThreeWriter, renderOnce } from "gerak/three";
 import { KINDS, PIECE_LIFT, PLATE, SCENES, STUDIO, WHEEL_R } from "./content.js";
-import motion from "./motion.js";
+import motion, { calmMotion } from "./motion.js";
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -27,7 +28,13 @@ const root = document.documentElement;
 // them as base64 JSON (data-packed), for hosts that do not serve .glb or .hdr files.
 const MODELS = root.dataset.models ?? "../models/";
 const PACKED = root.dataset.packed === "1";
-if (new URLSearchParams(location.search).has("grid")) root.classList.add("show-grid");
+const query = new URLSearchParams(location.search);
+if (query.has("grid")) root.classList.add("show-grid");
+// Less motion when the system asks for it, or with ?calm in the address to see that version.
+const calm = query.has("calm") || reducedMotion();
+root.classList.toggle("calm", calm);
+// A phone: a lighter canvas and shadow, so the scroll stays smooth.
+const small = Math.min(window.innerWidth, window.innerHeight) < 600;
 
 // --- The words: one section per scene, built from content.js. A scene `screens` tall keeps its
 // words pinned (position: sticky) while it scrolls.
@@ -90,6 +97,7 @@ for (const [i, s] of SCENES.entries()) {
   scenesEl.append(sec);
 }
 const opening = scenesEl.firstElementChild;
+opening.querySelector(".title").tabIndex = -1; // the back-to-top button lands focus here
 // Tutup's three lines, which the cart sweeps away, and the name and button that follow
 const closingEl = $("tutup");
 const closingLines = [".kicker", ".title", ".body"].map((q) => closingEl.querySelector(`.copy ${q}`));
@@ -102,7 +110,7 @@ const openingAround = [opening.querySelector(".kicker"), opening.querySelector("
 // --- The renderer, the studio and its light.
 const canvas = $("stage");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.75 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.toneMapping = THREE.AgXToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -116,7 +124,7 @@ scene.environmentIntensity = 0.55;
 const key = new THREE.DirectionalLight("#fff4e6", 2.2);
 key.position.set(-2.2, 3.6, 2.6);
 key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
 Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.5, far: 9 });
 key.shadow.radius = 5;
 key.shadow.bias = -0.0004;
@@ -357,14 +365,25 @@ const node = (name, props = {}) => {
   if (!found) throw new Error(`no node named ${name}`);
   return found;
 };
-const m = motion({ engine, node });
+const m = (calm ? calmMotion : motion)({ engine, node });
+// calm: the page's own colour dips over each camera cut and fades off, so a cut reads softly
+m.onCut(() => {
+  $("veil").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: "cubic-bezier(0.33, 1, 0.68, 1)" });
+});
 m.outroWord(outroLetters.length);
 m.onOutro((on) => {
   outroEl.classList.toggle("on", on);
   outroButton.tabIndex = on ? 0 : -1;
 });
-// Back to the top: a smooth scroll, so the whole page plays back on the way up.
-outroButton.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+// Back to the top: a smooth scroll, so the whole page plays back on the way up; in the calm
+// version a jump, straight to the opening.
+outroButton.addEventListener("click", () => {
+  if (calm) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    m.jump(0);
+  } else window.scrollTo({ top: 0, behavior: "smooth" });
+  opening.querySelector(".title").focus({ preventScroll: true });
+});
 m.layout(window.innerWidth / window.innerHeight);
 m.title(openingLetters.length);
 

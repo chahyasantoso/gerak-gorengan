@@ -25,6 +25,11 @@
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
+<picture id="poster" aria-hidden="true">
+  <source media="(max-aspect-ratio: 1/1)" srcset="poster/poster-tall.webp">
+  <img src="poster/poster-wide.webp" alt="" decoding="async" fetchpriority="high">
+</picture>
+<div id="veil" aria-hidden="true"></div>
 <header class="bar">
   <span class="brand">Gorengan</span>
   <span class="note">Contoh situs · harga, tempat dan jam hanya contoh</span>

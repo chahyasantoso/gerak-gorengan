@@ -1,0 +1,552 @@
+{
+  "bursts": [
+    [
+      {
+        "call": "title",
+        "args": [
+          30
+        ]
+      },
+      {
+        "call": "outroWord",
+        "args": [
+          8
+        ]
+      },
+      {
+        "call": "open",
+        "after": 100
+      },
+      {
+        "probe": "opening",
+        "after": 600
+      },
+      {
+        "probe": "opened",
+        "after": 2200
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.0,
+        "to": 0.2318,
+        "ms": 1800
+      },
+      {
+        "probe": "half turn",
+        "after": 900
+      },
+      {
+        "sweep": "progress",
+        "from": 0.2318,
+        "to": 0.1717,
+        "ms": 400,
+        "after": 100
+      },
+      {
+        "sweep": "progress",
+        "from": 0.1717,
+        "to": 0.3606,
+        "ms": 700,
+        "after": 200
+      },
+      {
+        "probe": "turned",
+        "after": 1000
+      },
+      {
+        "sweep": "progress",
+        "from": 0.3606,
+        "to": 0.0,
+        "ms": 900,
+        "after": 300
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.0,
+        "to": 0.1717,
+        "ms": 1400,
+        "after": 300
+      },
+      {
+        "probe": "putar",
+        "after": 900
+      },
+      {
+        "sweep": "progress",
+        "from": 0.1717,
+        "to": 0.3434,
+        "ms": 900,
+        "after": 200
+      },
+      {
+        "probe": "masuk",
+        "after": 900
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.3434,
+        "to": 0.6868,
+        "ms": 1200
+      },
+      {
+        "probe": "ambil",
+        "after": 900
+      },
+      {
+        "sweep": "progress",
+        "from": 0.6868,
+        "to": 0.8585,
+        "ms": 700,
+        "after": 100
+      },
+      {
+        "probe": "tutup",
+        "after": 1200
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.8585,
+        "to": 0.4721,
+        "ms": 500
+      },
+      {
+        "sweep": "progress",
+        "from": 0.4721,
+        "to": 0.5323,
+        "ms": 300,
+        "after": 80
+      },
+      {
+        "probe": "back to satu",
+        "after": 1000
+      }
+    ],
+    [
+      {
+        "call": "jump",
+        "args": [
+          0.0
+        ]
+      },
+      {
+        "probe": "jumped to the top",
+        "after": 200
+      },
+      {
+        "sweep": "progress",
+        "from": 0.0,
+        "to": 0.2576,
+        "ms": 2500,
+        "after": 400
+      }
+    ],
+    [
+      {
+        "call": "layout",
+        "args": [
+          0.46
+        ]
+      },
+      {
+        "probe": "phone, top",
+        "after": 300
+      },
+      {
+        "sweep": "progress",
+        "from": 0.2576,
+        "to": 0.5151,
+        "ms": 1200,
+        "after": 200
+      },
+      {
+        "call": "layout",
+        "args": [
+          1.6
+        ]
+      },
+      {
+        "probe": "wide again",
+        "after": 900
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.3262,
+        "to": 0.4721,
+        "ms": 1600
+      },
+      {
+        "probe": "masuk",
+        "after": 1000
+      },
+      {
+        "sweep": "progress",
+        "from": 0.4721,
+        "to": 0.4035,
+        "ms": 500,
+        "after": 200
+      },
+      {
+        "probe": "half way back",
+        "after": 900
+      },
+      {
+        "sweep": "progress",
+        "from": 0.4035,
+        "to": 0.8585,
+        "ms": 1800,
+        "after": 200
+      },
+      {
+        "probe": "closed",
+        "after": 1200
+      }
+    ],
+    [
+      {
+        "call": "jump",
+        "args": [
+          0.3434
+        ]
+      },
+      {
+        "sweep": "progress",
+        "from": 0.3434,
+        "to": 0.4464,
+        "ms": 1600
+      },
+      {
+        "probe": "plate, tahu isi",
+        "after": 1400
+      },
+      {
+        "sweep": "progress",
+        "from": 0.4464,
+        "to": 0.5666,
+        "ms": 2400
+      },
+      {
+        "probe": "plate, cireng",
+        "after": 1400
+      },
+      {
+        "call": "drag",
+        "args": [
+          40
+        ]
+      },
+      {
+        "call": "drag",
+        "args": [
+          60
+        ],
+        "after": 50
+      },
+      {
+        "call": "drag",
+        "args": [
+          80
+        ],
+        "after": 50
+      },
+      {
+        "call": "release",
+        "args": [
+          900
+        ],
+        "after": 50
+      },
+      {
+        "probe": "spun",
+        "after": 2200
+      },
+      {
+        "sweep": "progress",
+        "from": 0.5666,
+        "to": 0.6696,
+        "ms": 1500
+      },
+      {
+        "probe": "plate, mendoan",
+        "after": 1400
+      },
+      {
+        "sweep": "progress",
+        "from": 0.6696,
+        "to": 0.3434,
+        "ms": 600
+      },
+      {
+        "probe": "flicked back",
+        "after": 1600
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.2576,
+        "to": 0.8155,
+        "ms": 700
+      },
+      {
+        "probe": "flicked past",
+        "after": 1600
+      }
+    ],
+    [
+      {
+        "call": "piles",
+        "args": [
+          73
+        ]
+      },
+      {
+        "call": "jump",
+        "args": [
+          0.601
+        ]
+      },
+      {
+        "sweep": "progress",
+        "from": 0.601,
+        "to": 0.7297,
+        "ms": 1500
+      },
+      {
+        "probe": "at the trays",
+        "after": 1200
+      },
+      {
+        "call": "nudge",
+        "args": [
+          4,
+          1
+        ]
+      },
+      {
+        "call": "nudge",
+        "args": [
+          5,
+          1
+        ],
+        "after": 60
+      },
+      {
+        "call": "nudge",
+        "args": [
+          6,
+          -1
+        ],
+        "after": 60
+      },
+      {
+        "call": "take",
+        "args": [
+          10,
+          {
+            "x": 0.1,
+            "y": 1.0,
+            "z": 0.1
+          },
+          {
+            "x": 0.6,
+            "y": 1.4,
+            "z": 1.2
+          }
+        ],
+        "after": 300
+      },
+      {
+        "probe": "tossing",
+        "after": 300
+      },
+      {
+        "call": "take",
+        "args": [
+          11,
+          {
+            "x": 0.1,
+            "y": 1.0,
+            "z": 0.1
+          },
+          {
+            "x": 0.6,
+            "y": 1.4,
+            "z": 1.2
+          }
+        ],
+        "after": 200
+      },
+      {
+        "call": "take",
+        "args": [
+          11,
+          {
+            "x": 0.1,
+            "y": 1.0,
+            "z": 0.1
+          },
+          {
+            "x": 0.6,
+            "y": 1.4,
+            "z": 1.2
+          }
+        ],
+        "after": 50
+      },
+      {
+        "probe": "bagged",
+        "after": 1500
+      },
+      {
+        "sweep": "progress",
+        "from": 0.7297,
+        "to": 0.8585,
+        "ms": 1200
+      },
+      {
+        "probe": "refilled",
+        "after": 2000
+      }
+    ],
+    [
+      {
+        "call": "jump",
+        "args": [
+          0.78
+        ]
+      },
+      {
+        "sweep": "progress",
+        "from": 0.78,
+        "to": 0.87,
+        "ms": 1200
+      },
+      {
+        "probe": "tutup, arrived",
+        "after": 1200
+      },
+      {
+        "sweep": "progress",
+        "from": 0.87,
+        "to": 0.9,
+        "ms": 900
+      },
+      {
+        "probe": "tutup, lamp out",
+        "after": 1400
+      },
+      {
+        "sweep": "progress",
+        "from": 0.9,
+        "to": 0.94,
+        "ms": 1200
+      },
+      {
+        "probe": "words swept",
+        "after": 1400
+      },
+      {
+        "sweep": "progress",
+        "from": 0.94,
+        "to": 1,
+        "ms": 1400
+      },
+      {
+        "probe": "the name",
+        "after": 2400
+      },
+      {
+        "sweep": "progress",
+        "from": 1,
+        "to": 0.92,
+        "ms": 900,
+        "after": 100
+      },
+      {
+        "probe": "rolled back a little",
+        "after": 1800
+      },
+      {
+        "sweep": "progress",
+        "from": 0.92,
+        "to": 0.84,
+        "ms": 600,
+        "after": 100
+      },
+      {
+        "probe": "back to ambil",
+        "after": 1800
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.5,
+        "to": 1,
+        "ms": 600
+      },
+      {
+        "probe": "flicked to the end",
+        "after": 2800
+      },
+      {
+        "sweep": "progress",
+        "from": 1,
+        "to": 0,
+        "ms": 1400,
+        "after": 100
+      },
+      {
+        "probe": "back to the top",
+        "after": 2800
+      }
+    ]
+  ],
+  "settle": 2000,
+  "limits": {
+    "rig": {
+      "steps": [
+        "x",
+        "y",
+        "z",
+        "rotateY"
+      ]
+    },
+    "tilt": {
+      "steps": [
+        "rotateX"
+      ]
+    },
+    "camera": {
+      "steps": [
+        "z",
+        "lens"
+      ]
+    },
+    "glass": {
+      "steps": [
+        "open"
+      ]
+    },
+    "plate": {
+      "steps": [
+        "show"
+      ]
+    },
+    "pile": {
+      "steps": [
+        "size"
+      ]
+    }
+  }
+}

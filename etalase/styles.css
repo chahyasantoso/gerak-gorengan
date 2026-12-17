@@ -44,11 +44,12 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 /* A scene is `--screens` screens tall (content.js SPANS reads the same numbers); its words stay
    pinned for all of them. */
 #scenes { position: relative; z-index: 1; }
-.scene { height: calc(var(--screens, 1) * 100vh); }
+.scene { height: calc(var(--screens, 1) * 100vh); height: calc(var(--screens, 1) * 100svh); }
 .pin {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   column-gap: var(--gutter);
@@ -67,6 +68,7 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 .kicker .num { color: var(--gold); margin-right: 0.6em; }
 .title {
   margin: 0;
+  outline: none;
   overflow-wrap: normal;
   font: 400 clamp(44px, 5.6vw, 92px) / 0.98 var(--serif);
   letter-spacing: -0.01em;
@@ -133,7 +135,12 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 .outro.on .outro-button { pointer-events: auto; }
 
 @media (max-aspect-ratio: 1/1) {
-  .pin { align-items: end; padding-bottom: 7vh; }
+  #poster img { left: 50%; width: auto; height: 100vh; transform: translate(-50%, -50%); }
+  .pin { align-items: end; padding-bottom: calc(7vh + env(safe-area-inset-bottom, 0px)); }
+  #bag { top: 58px; padding: 8px 14px; }
+  .bag-count { font-size: 24px; }
+  .outro { gap: 22px; }
+  .outro-button { padding: 16px 28px; }
   .names { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; gap: 8px var(--gutter); max-width: none; }
   .names li { font-size: 20px; padding-top: 8px; }
   .pieces { margin-top: 16px; }
@@ -148,6 +155,24 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
   .note { display: none; }
 }
 
+/* The loading poster: the opening scene rendered in Blender, laid where the canvas will draw it
+   (a wide screen keeps the width, as the 3D camera does; a tall one keeps the height), until the
+   cart has loaded. */
+#poster img {
+  position: fixed;
+  z-index: 0;
+  left: 0;
+  top: 50%;
+  width: 100vw;
+  height: auto;
+  transform: translateY(-50%);
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+.is-ready #poster img { opacity: 0; }
+/* The calm version's veil: the page's colour over the canvas while the camera cuts. */
+#veil { position: fixed; inset: 0; z-index: 0; background: var(--bg); opacity: 0; pointer-events: none; }
+
 #loading {
   position: fixed;
   left: 50%;
@@ -160,6 +185,9 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
   transition: opacity 0.4s;
 }
 .is-ready #loading { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  #loading, #poster img { transition-duration: 0.3s; }
+}
 
 /* The page grid, shown with ?grid in the address to check what lines up with what. */
 .grid {
