@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: static HTML/CSS/JS, no framework or build step. The existing prototypes in `archive/explore/` are plain HTML served from a static server, and a portfolio piece needs nothing more; it can be hosted anywhere.
+delegated: static HTML/CSS/JS, no framework or build step. The existing prototypes in `explore/` are plain HTML served from a static server, and a portfolio piece needs nothing more; it can be hosted anywhere.
 
 ## Users
 
@@ -39,13 +39,13 @@ Viewed on desktop first (about 1280 to 1440 wide). Phone matters later but is ou
 
 ## Brand Commitments
 
-None binding beyond Bahasa Indonesia copy. Earlier prototypes (`archive/explore/`, including a red, yellow and cream system and a "day at the stall" idea) are evidence of the subject, not authority over the new look. The user rejected a newspaper concept.
+None binding beyond Bahasa Indonesia copy. Earlier prototypes (`explore/`, including a red, yellow and cream system and a "day at the stall" idea) are evidence of the subject, not authority over the new look. The user rejected a newspaper concept.
 
 ## Evidence on Hand
 
-- Cut-out images: six gorengan in several angles (`archive/explore/img/g/`), wok, cart and cart wheel (`archive/explore/img/`), chilies.
-- AI-generated placeholder photos from Flow (`archive/explore/board/img/op-*.webp`, `food-top.webp`): a wok of oil, the cart on a street, neighbours at dusk, the empty case at night. Not real; labeled "Foto contoh".
-- Red line drawings (seller, cart, chili, wok) and a red stamp pattern (`archive/explore/board/img/`).
+- Cut-out images: six gorengan in several angles (`explore/img/g/`), wok, cart and cart wheel (`explore/img/`), chilies.
+- AI-generated placeholder photos from Flow (`explore/board/img/op-*.webp`, `food-top.webp`): a wok of oil, the cart on a street, neighbours at dusk, the empty case at night. Not real; labeled "Foto contoh".
+- Red line drawings (seller, cart, chili, wok) and a red stamp pattern (`explore/board/img/`).
 - None of these are required in the new design.
 - Absent, do not fabricate as real: prices, address, hours, ratings, testimonials, follower counts, press.
 
