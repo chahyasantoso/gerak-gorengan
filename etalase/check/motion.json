@@ -204,6 +204,91 @@
         "probe": "closed",
         "after": 1200
       }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.4,
+        "to": 0.52,
+        "ms": 1600
+      },
+      {
+        "probe": "plate, tahu isi",
+        "after": 1400
+      },
+      {
+        "sweep": "progress",
+        "from": 0.52,
+        "to": 0.66,
+        "ms": 2400
+      },
+      {
+        "probe": "plate, cireng",
+        "after": 1400
+      },
+      {
+        "call": "drag",
+        "args": [
+          40
+        ]
+      },
+      {
+        "call": "drag",
+        "args": [
+          60
+        ],
+        "after": 50
+      },
+      {
+        "call": "drag",
+        "args": [
+          80
+        ],
+        "after": 50
+      },
+      {
+        "call": "release",
+        "args": [
+          900
+        ],
+        "after": 50
+      },
+      {
+        "probe": "spun",
+        "after": 2200
+      },
+      {
+        "sweep": "progress",
+        "from": 0.66,
+        "to": 0.78,
+        "ms": 1500
+      },
+      {
+        "probe": "plate, mendoan",
+        "after": 1400
+      },
+      {
+        "sweep": "progress",
+        "from": 0.78,
+        "to": 0.4,
+        "ms": 600
+      },
+      {
+        "probe": "flicked back",
+        "after": 1600
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.3,
+        "to": 0.95,
+        "ms": 700
+      },
+      {
+        "probe": "flicked past",
+        "after": 1600
+      }
     ]
   ],
   "settle": 2000

@@ -4,7 +4,7 @@
 //
 // The rule: what the camera and the cart do follows the scroll; what happens when the page
 // opens (the title, the lamp) plays once on its own clock.
-import { ease, easeTo, keyframes, stagger } from "gerak/moves";
+import { ease, easeTo, keyframes, springTo, stagger } from "gerak/moves";
 import { KINDS, SCENES, SPANS, stage } from "./content.js";
 
 const PARTS = ["rig", "tilt", "camera"];
@@ -65,6 +65,45 @@ const NAME_FROM = (i) => ({ opacity: 0, x: (i % 2 ? 1 : -1) * 22, y: 26 + (i % 3
 const NAME_AT = { opacity: 1, x: 0, y: 0, rotate: 0 };
 /** Where on the scroll the names come in: a little before Masuk's hold, so they settle as it stops. */
 const NAMES_AT = () => at("masuk").start - at("masuk").hold * 1.2;
+
+/**
+ * Satu per satu: the six pieces take turns on the plate. The scene's span is cut in six; piece i
+ * is on the plate through its sixth and turns a full circle across it, so the turn is one spin
+ * of 360 per piece, shared by a group that holds them all.
+ */
+const SATU = () => {
+  const satu = at("satu");
+  const each = (satu.end - satu.start) / KINDS.length;
+  // where the plate shows a piece: from just before the scene stops the camera to just after
+  const edges = [satu.start - satu.hold, ...KINDS.slice(1).map((_, k) => satu.start + each * (k + 1)), satu.end + satu.hold];
+  return { satu, each, edges };
+};
+const SPIN = (() => {
+  const { satu } = SATU();
+  return {
+    stops: [
+      { at: 0, to: { rotateY: 0 } },
+      { at: satu.start, to: { rotateY: 0 } },
+      { at: satu.end, to: { rotateY: 360 * KINDS.length } },
+      { at: 1, to: { rotateY: 360 * KINDS.length } },
+    ],
+  };
+})();
+/** The plate and the studio's wash come in halfway through the camera's flight from the case, and leave halfway back. */
+const PLATE_EDGES = () => {
+  const masuk = at("masuk");
+  const satu = at("satu");
+  const ambil = at("ambil");
+  const a = masuk.end + masuk.hold;
+  const b = satu.start - satu.hold;
+  const c = satu.end + satu.hold;
+  const d = ambil.start - ambil.hold;
+  return [a + (b - a) * 0.45, c + (d - c) * 0.55];
+};
+const PIECE_OFF = { scale: 0, y: 0.05, rotateY: -50 };
+const PIECE_ON = { scale: 1, y: 0, rotateY: 0 };
+const LABEL_OFF = { opacity: 0, y: 18 };
+const LABEL_ON = { opacity: 1, y: 0 };
 
 /** The lamp coming on: a dim catch, two flickers, then it warms to full. Times in ms. */
 const LAMP_ON = {
@@ -130,6 +169,64 @@ export default function motion({ engine, node }) {
   const onBeat = () => Math.ceil((now() - 0.5) / beat) * beat;
   engine.cross(scroll, NAMES_AT(), (way) => (way === "forward" ? namesIn(onBeat()) : namesOut(onBeat())));
 
+  // --- Satu per satu. The plate and the wash follow the scroll; which piece is on the plate
+  // changes on the clock when the scroll passes an edge, like the names, so a flick never snaps it.
+  const plate = engine.element(node("plate"), { show: 0 });
+  const studio = engine.element(node("studio"), { tint: 0, wash: 0 });
+  studio.lane("wash", { mode: "replace" });
+  const near = (on, t0) => {
+    plate.run(easeTo, { to: { show: on ? 1 : 0 }, ms: on ? 520 : 360, ease: ease.cubicInOut }, { at: t0 });
+    studio.run(easeTo, { to: { wash: on ? 1 : 0 }, ms: on ? 800 : 500, ease: ease.cubicInOut }, { at: t0, lane: "wash" });
+  };
+  const [nearFrom, nearTo] = PLATE_EDGES();
+  engine.cross(scroll, nearFrom, (way) => near(way === "forward", onBeat()));
+  engine.cross(scroll, nearTo, (way) => near(way !== "forward", onBeat()));
+  const spin = engine.element(node("spin"), {});
+  spin.run(keyframes, SPIN, { time: scroll });
+  const pieces = KINDS.map((_, i) => engine.element(node("piece", { i }), PIECE_OFF));
+  const labels = KINDS.map((_, i) => engine.element(node("label", { i }), LABEL_OFF));
+  let shown = -1;
+  const show = (i, t0) => {
+    if (i === shown) return;
+    const was = shown;
+    shown = i;
+    if (was >= 0) {
+      pieces[was].run(easeTo, { to: PIECE_OFF, ms: 240, ease: ease.cubicIn }, { at: t0 });
+      labels[was].run(springTo, { to: LABEL_OFF, stiffness: 320, damping: 36 }, { at: t0 });
+    }
+    // everything starts now, never later: a run waiting to start would take over from one
+    // started after it, and a fast flick could leave the wrong piece up
+    if (i >= 0) {
+      pieces[i].run(springTo, { to: PIECE_ON, stiffness: 210, damping: 17 }, { at: t0 });
+      labels[i].run(springTo, { to: LABEL_ON, stiffness: 150, damping: 25 }, { at: t0 });
+      studio.run(easeTo, { to: { tint: i }, ms: 700, ease: ease.cubicInOut }, { at: t0 });
+    }
+  };
+  const { edges } = SATU();
+  edges.forEach((edge, k) => {
+    // past edge k (scrolling down) piece k is on, past the last edge none; going back, the one before
+    const ahead = k < KINDS.length ? k : -1;
+    const behind = k - 1;
+    engine.cross(scroll, edge, (way) => show(way === "forward" ? ahead : behind, onBeat()));
+  });
+
+  // Drag to spin the piece: the drag adds a turn on its own lane. On release it springs on to
+  // the nearest whole turn ahead, so the piece always comes to rest facing you.
+  const dragTurn = engine.value(0);
+  const dragged = engine.smooth(dragTurn, { stiffness: 140, damping: 17 });
+  spin.lane("drag", { mode: "add" });
+  spin.run((t) => ({ rotateY: t }), {}, { time: dragged, lane: "drag" });
+  /** A drag moved by `deg` degrees of turn. */
+  const drag = (deg) => {
+    if (shown < 0) return;
+    dragTurn.set(dragTurn.current + deg);
+  };
+  /** The drag ended, moving at `speed` degrees a second: carry on a little, then settle on a whole turn. */
+  const release = (speed = 0) => {
+    const ahead = dragTurn.current + Math.max(-540, Math.min(540, speed * 0.35));
+    dragTurn.set(Math.round(ahead / 360) * 360);
+  };
+
   // --- The lamp: off until the page opens.
   const lamp = engine.element(node("lamp"), { glow: 0 });
 
@@ -170,6 +267,12 @@ export default function motion({ engine, node }) {
     progress: (n) => raw.set(n),
     /** A jump to a point in the scroll (a link to a scene): lands at once, with no glide. */
     jump: (n) => raw.set(n, { jump: true }),
+    /** A drag on the plate turned the piece by this many degrees. */
+    drag,
+    /** The drag let go, at this speed in degrees a second. */
+    release,
+    /** Which piece is on the plate, or -1. */
+    piece: () => shown,
     /** The screen's width over its height. */
     layout,
     title,

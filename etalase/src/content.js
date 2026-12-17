@@ -33,11 +33,13 @@ export const SCENES = [
   },
   {
     id: "satu",
+    screens: 3, // the six pieces take turns on the plate while the words stay
     kicker: "Satu per satu",
     title: "Kenali tiap gorengan.",
-    body: "Di langkah berikutnya, tiap gorengan naik ke piring dan bisa kamu putar.",
-    // a stand-in until the plate arrives in step 4: the front trays, from above
-    camera: { center: [0.1, -0.12, 1.0], radius: 0.32, elev: 34, azim: -8, lens: 60, fill: 0.9, side: -0.06 },
+    body: "Gulir untuk ganti gorengan. Geser ke samping untuk memutarnya.",
+    pieces: true, // each kind's name and example price, one at a time, under the words
+    // the enamel plate on the studio floor, in front of the cart, seen close from the front left
+    camera: { center: [0.3, -2.6, 0.03], radius: 0.15, elev: 24, azim: -22, lens: 70, fill: 0.7, side: -0.08 },
   },
   {
     id: "ambil",
@@ -56,14 +58,22 @@ export const SCENES = [
 ];
 
 /** The six kinds, in tray order: trays 1 to 3 are the front row, 4 to 6 the back. */
+// `price` is an example only, and the page says so; `tint` washes the studio while the kind is on the plate.
 export const KINDS = [
-  { id: "tahu-isi", name: "Tahu isi" },
-  { id: "pisang-goreng", name: "Pisang goreng" },
-  { id: "bakwan", name: "Bakwan" },
-  { id: "cireng", name: "Cireng" },
-  { id: "risoles", name: "Risoles" },
-  { id: "mendoan", name: "Mendoan" },
+  { id: "tahu-isi", name: "Tahu isi", price: "Rp2.000", tint: "#F2E0C2" },
+  { id: "pisang-goreng", name: "Pisang goreng", price: "Rp2.000", tint: "#F5E2AE" },
+  { id: "bakwan", name: "Bakwan", price: "Rp1.500", tint: "#EDE5C6" },
+  { id: "cireng", name: "Cireng", price: "Rp1.500", tint: "#F0EBE2" },
+  { id: "risoles", name: "Risoles", price: "Rp2.500", tint: "#F1D9BB" },
+  { id: "mendoan", name: "Mendoan", price: "Rp2.000", tint: "#E3E8D0" },
 ];
+
+/** Where the plate sits on the studio floor, in Blender's space; a piece rests this high on it. */
+export const PLATE = [0.3, -2.6, 0];
+export const PIECE_LIFT = 0.004;
+
+/** The studio's own colour, when no piece washes it. */
+export const STUDIO = "#F4F1EA";
 
 /** How long each scene holds the camera still past its ends, in screens of scroll. */
 const HOLD_SCREENS = 0.18;

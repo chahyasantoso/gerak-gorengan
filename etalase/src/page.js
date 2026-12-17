@@ -18,7 +18,7 @@ import {
   splitText,
 } from "gerak/dom";
 import { createThreeWriter, renderOnce } from "gerak/three";
-import { KINDS, SCENES } from "./content.js";
+import { KINDS, PIECE_LIFT, PLATE, SCENES, STUDIO } from "./content.js";
 import motion from "./motion.js";
 
 const $ = (id) => document.getElementById(id);
@@ -33,6 +33,7 @@ if (new URLSearchParams(location.search).has("grid")) root.classList.add("show-g
 // words pinned (position: sticky) while it scrolls.
 const scenesEl = $("scenes");
 const nameEls = [];
+const labelEls = [];
 for (const [i, s] of SCENES.entries()) {
   const sec = document.createElement("section");
   sec.className = "scene";
@@ -60,6 +61,22 @@ for (const [i, s] of SCENES.entries()) {
       nameEls.push(li);
     }
     sec.querySelector(".copy").append(list);
+  }
+  if (s.pieces) {
+    // one line per kind, stacked in the same place; the one on the plate shows
+    const box = document.createElement("div");
+    box.className = "pieces";
+    for (const [k, kind] of KINDS.entries()) {
+      const p = document.createElement("p");
+      p.className = "piece";
+      p.innerHTML = '<span class="num"></span><span class="pname"></span><span class="price"></span>';
+      p.querySelector(".num").textContent = `${String(k + 1).padStart(2, "0")} / 06`;
+      p.querySelector(".pname").textContent = kind.name;
+      p.querySelector(".price").textContent = `Contoh harga ${kind.price} sebiji`;
+      box.append(p);
+      labelEls.push(p);
+    }
+    sec.querySelector(".copy").append(box);
   }
   scenesEl.append(sec);
 }
@@ -131,6 +148,51 @@ const setOpen = (k) => {
   material.opacity = fade * (1 - t * t * (3 - 2 * t));
   mesh.visible = k < 0.999;
 };
+// The plate stands on the floor in front of the cart; a spin group on it holds the six pieces.
+const fromBlender = (b) => new THREE.Vector3(b[0], b[2], -b[1]);
+const plateGroup = new THREE.Group();
+plateGroup.name = "plate";
+plateGroup.position.copy(fromBlender(PLATE));
+plateGroup.visible = false;
+scene.add(plateGroup);
+const spinGroup = new THREE.Group();
+spinGroup.name = "spin";
+spinGroup.position.y = PIECE_LIFT;
+plateGroup.add(spinGroup);
+const pieceGroups = KINDS.map((k) => {
+  const g = new THREE.Group();
+  g.name = `piece-${k.id}`;
+  spinGroup.add(g);
+  return g;
+});
+let plateShow = 0;
+let plateMats = [];
+const setPlate = (k) => {
+  plateShow = k;
+  plateGroup.visible = k > 0.001;
+  for (const m of plateMats) {
+    m.opacity = k;
+    m.transparent = k < 1;
+  }
+};
+// The studio washes in the tint of the piece on the plate, and the key light moves over to it so
+// the plate gets a sharp shadow.
+const tints = KINDS.map((k) => new THREE.Color(k.tint));
+const studioColor = new THREE.Color(STUDIO);
+const studioNode = new THREE.Object3D();
+studioNode.name = "studio";
+const keyHome = key.position.clone();
+scene.add(key.target);
+let tint = 0;
+let wash = 0;
+const setStudio = () => {
+  const i = Math.max(0, Math.min(tints.length - 1, Math.floor(tint)));
+  const j = Math.min(tints.length - 1, i + 1);
+  const mixed = tints[i].clone().lerp(tints[j], tint - i);
+  scene.background.copy(studioColor).lerp(mixed, wash);
+  key.target.position.copy(plateGroup.position).multiplyScalar(wash);
+  key.position.copy(keyHome).add(key.target.position);
+};
 let glow = 0;
 let lampParts = null; // { material, light } once the cart has loaded
 const setGlow = (k) => {
@@ -150,6 +212,15 @@ const three = createThreeWriter({
   custom: {
     glow: (_lamp, k) => setGlow(k),
     open: (_glass, k) => setOpen(k),
+    show: (_plate, k) => setPlate(k),
+    tint: (_studio, k) => {
+      tint = k;
+      setStudio();
+    },
+    wash: (_studio, k) => {
+      wash = k;
+      setStudio();
+    },
     lens: (cam, mm) => {
       lens = mm;
       cam.setFocalLength(mm);
@@ -159,11 +230,23 @@ const three = createThreeWriter({
 const writer = composeWriters(routeWriters(isDomNode, createDomWriter(), three), frame);
 const engine = createEngine({ clock: createFrameClock(), writer });
 
-const nodes = { rig, tilt, camera, cart: cartGroup, lamp: lampGroup, glass: glassGroup };
+const nodes = {
+  rig,
+  tilt,
+  camera,
+  cart: cartGroup,
+  lamp: lampGroup,
+  glass: glassGroup,
+  plate: plateGroup,
+  spin: spinGroup,
+  studio: studioNode,
+};
 const node = (name, props = {}) => {
   if (name === "letter") return openingLetters[props.i];
   if (name === "intro") return openingAround[props.i];
   if (name === "name") return nameEls[props.i];
+  if (name === "label") return labelEls[props.i];
+  if (name === "piece") return pieceGroups[props.i];
   const found = nodes[name];
   if (!found) throw new Error(`no node named ${name}`);
   return found;
@@ -291,6 +374,52 @@ const cartReady = Promise.all([
   }
   fillTrays(parts, piles, kinds);
 });
+
+// The plate and the six whole pieces load alongside; the page opens without waiting for them.
+Promise.all([glb("plate"), ...KINDS.map((k) => glb(k.id))]).then(([plateGltf, ...pieceGltfs]) => {
+  const p = plateGltf.scene;
+  shadows(p);
+  p.traverse((o) => {
+    if (o.isMesh) {
+      o.material = o.material.clone();
+      plateMats.push(o.material);
+    }
+  });
+  plateGroup.add(p);
+  setPlate(plateShow);
+  pieceGltfs.forEach((g, i) => {
+    shadows(g.scene);
+    pieceGroups[i].add(g.scene);
+  });
+  frame.mark();
+});
+
+// Drag on the plate to spin the piece: sideways only, so the page still scrolls up and down.
+let dragX = null;
+let lastT = 0;
+let speed = 0;
+window.addEventListener("pointerdown", (e) => {
+  if (m.piece() < 0 || e.button !== 0 || e.target.closest("a, button")) return;
+  dragX = e.clientX;
+  lastT = e.timeStamp;
+  speed = 0;
+});
+window.addEventListener("pointermove", (e) => {
+  if (dragX === null) return;
+  const deg = (e.clientX - dragX) * 0.6;
+  const dt = Math.max(1, e.timeStamp - lastT);
+  speed = speed * 0.5 + ((deg * 1000) / dt) * 0.5;
+  dragX = e.clientX;
+  lastT = e.timeStamp;
+  if (deg) m.drag(deg);
+});
+const letGo = () => {
+  if (dragX === null) return;
+  dragX = null;
+  m.release(speed);
+};
+window.addEventListener("pointerup", letGo);
+window.addEventListener("pointercancel", letGo);
 
 const loaded = Promise.all([cartReady, light]).then(
   () => {

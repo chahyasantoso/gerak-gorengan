@@ -74,6 +74,18 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 }
 .body { margin: 18px 0 0; max-width: 34ch; font-size: 17px; color: var(--mute); text-wrap: pretty; }
 
+/* Satu per satu: the piece on the plate's name and example price, one at a time in one place. */
+#satu { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+#satu:active { cursor: grabbing; }
+.pieces { display: grid; margin: 30px 0 0; }
+.piece {
+  grid-area: 1 / 1; margin: 0; padding-top: 12px; border-top: 1px solid rgba(28, 26, 23, 0.18);
+  opacity: 0; will-change: transform, opacity;
+}
+.piece .num { display: block; font: 600 11px/1 "DM Sans", sans-serif; letter-spacing: 0.08em; color: var(--gold); }
+.piece .pname { display: block; margin-top: 8px; font-family: "Instrument Serif", serif; font-size: clamp(34px, 3.4vw, 52px); line-height: 1; }
+.piece .price { display: block; margin-top: 8px; font-size: 15px; color: var(--mute); }
+
 /* Masuk: the six kinds, two to a row, each settling into its cell. */
 .names {
   list-style: none; margin: 28px 0 0; padding: 0;
@@ -91,6 +103,8 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
   .pin { align-items: end; padding-bottom: 7vh; }
   .names { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; gap: 8px var(--gutter); max-width: none; }
   .names li { font-size: 20px; padding-top: 8px; }
+  .pieces { margin-top: 16px; }
+  .piece .pname { font-size: 34px; }
   .copy {
     grid-column: 1 / -1;
     max-width: none;
