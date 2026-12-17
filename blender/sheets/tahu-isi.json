@@ -1,0 +1,15 @@
+{
+  "name": "tahu-isi",
+  "tris": 4536,
+  "kb": 238.9,
+  "budget": {
+    "tris": 5000,
+    "kb": 250
+  },
+  "ok": true,
+  "textures": [
+    "tahu-isi-color 1024x1024",
+    "tahu-isi-normal 1024x1024",
+    "tahu-isi-rough 1024x1024"
+  ]
+}

@@ -4,5 +4,6 @@ node_modules/
 
 
 # Blender build
-.venv/
+blender/.venv/
 __pycache__/
+blender/.build/

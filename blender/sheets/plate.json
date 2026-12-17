@@ -1,0 +1,11 @@
+{
+  "name": "plate",
+  "tris": 2784,
+  "kb": 9.8,
+  "budget": {
+    "tris": 3000,
+    "kb": 100
+  },
+  "ok": true,
+  "textures": []
+}
