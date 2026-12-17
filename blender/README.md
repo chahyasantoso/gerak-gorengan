@@ -19,6 +19,8 @@ because the pip build of Blender ships without the Draco library.
 blender/.venv/bin/python blender/build.py              # every asset
 blender/.venv/bin/python blender/build.py tahu-isi     # one asset
 blender/.venv/bin/python blender/build.py tahu-isi --quick   # 2 quick renders, no full sheet
+blender/.venv/bin/python blender/piles.py              # four light pile versions of each piece (after build.py)
+blender/.venv/bin/python blender/looks/group.py        # all six side by side
 blender/.venv/bin/python blender/looks/look_test.py    # tahu isi on the plate
 ```
 

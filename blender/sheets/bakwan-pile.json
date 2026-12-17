@@ -1,0 +1,24 @@
+{
+  "name": "bakwan-pile",
+  "tris": 3040,
+  "kb": 95.6,
+  "budget": {
+    "tris": 3200,
+    "kb": 100
+  },
+  "ok": true,
+  "textures": [
+    "bakwan-color 1024x1024",
+    "bakwan-normal 1024x1024",
+    "bakwan-pile-color 512x512",
+    "bakwan-pile-normal 512x512",
+    "bakwan-pile-rough 256x256",
+    "bakwan-rough 512x512"
+  ],
+  "per_version": [
+    760,
+    760,
+    760,
+    760
+  ]
+}

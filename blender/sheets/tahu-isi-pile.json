@@ -1,0 +1,24 @@
+{
+  "name": "tahu-isi-pile",
+  "tris": 3060,
+  "kb": 95.3,
+  "budget": {
+    "tris": 3200,
+    "kb": 100
+  },
+  "ok": true,
+  "textures": [
+    "tahu-isi-color 1024x1024",
+    "tahu-isi-normal 1024x1024",
+    "tahu-isi-pile-color 512x512",
+    "tahu-isi-pile-normal 512x512",
+    "tahu-isi-pile-rough 256x256",
+    "tahu-isi-rough 1024x1024"
+  ],
+  "per_version": [
+    765,
+    765,
+    765,
+    765
+  ]
+}

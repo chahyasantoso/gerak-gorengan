@@ -1,0 +1,24 @@
+{
+  "name": "risoles-pile",
+  "tris": 3120,
+  "kb": 75.1,
+  "budget": {
+    "tris": 3200,
+    "kb": 100
+  },
+  "ok": true,
+  "textures": [
+    "risoles-color 768x768",
+    "risoles-normal 768x768",
+    "risoles-pile-color 512x512",
+    "risoles-pile-normal 512x512",
+    "risoles-pile-rough 256x256",
+    "risoles-rough 384x384"
+  ],
+  "per_version": [
+    780,
+    780,
+    780,
+    780
+  ]
+}

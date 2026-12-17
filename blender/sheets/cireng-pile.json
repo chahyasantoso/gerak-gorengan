@@ -1,0 +1,24 @@
+{
+  "name": "cireng-pile",
+  "tris": 3120,
+  "kb": 48.6,
+  "budget": {
+    "tris": 3200,
+    "kb": 100
+  },
+  "ok": true,
+  "textures": [
+    "cireng-color 1024x1024",
+    "cireng-normal 1024x1024",
+    "cireng-pile-color 512x512",
+    "cireng-pile-normal 512x512",
+    "cireng-pile-rough 256x256",
+    "cireng-rough 512x512"
+  ],
+  "per_version": [
+    780,
+    780,
+    780,
+    780
+  ]
+}

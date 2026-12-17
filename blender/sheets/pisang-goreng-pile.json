@@ -1,0 +1,24 @@
+{
+  "name": "pisang-goreng-pile",
+  "tris": 3112,
+  "kb": 64.9,
+  "budget": {
+    "tris": 3200,
+    "kb": 100
+  },
+  "ok": true,
+  "textures": [
+    "pisang-goreng-color 1024x1024",
+    "pisang-goreng-normal 1024x1024",
+    "pisang-goreng-pile-color 512x512",
+    "pisang-goreng-pile-normal 512x512",
+    "pisang-goreng-pile-rough 256x256",
+    "pisang-goreng-rough 512x512"
+  ],
+  "per_version": [
+    778,
+    778,
+    778,
+    778
+  ]
+}

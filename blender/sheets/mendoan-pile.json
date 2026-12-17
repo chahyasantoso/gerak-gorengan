@@ -1,0 +1,24 @@
+{
+  "name": "mendoan-pile",
+  "tris": 3120,
+  "kb": 55.3,
+  "budget": {
+    "tris": 3200,
+    "kb": 100
+  },
+  "ok": true,
+  "textures": [
+    "mendoan-color 1024x1024",
+    "mendoan-normal 1024x1024",
+    "mendoan-pile-color 512x512",
+    "mendoan-pile-normal 512x512",
+    "mendoan-pile-rough 256x256",
+    "mendoan-rough 512x512"
+  ],
+  "per_version": [
+    780,
+    780,
+    780,
+    780
+  ]
+}
