@@ -113,6 +113,25 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 }
 .names .num { display: block; margin-bottom: 4px; font: 600 11px/1 "DM Sans", sans-serif; letter-spacing: 0.08em; color: var(--gold); }
 
+/* Tutup's end: once the cart has gone, the name fills the middle and a button goes back up. */
+.outro {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  pointer-events: none;
+}
+.outro-word {
+  margin: 0; font: 400 clamp(84px, 16vw, 260px) / 0.9 var(--serif); letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.outro-button {
+  padding: 14px 26px; border: 0; border-radius: 999px;
+  background: var(--ink); color: var(--bg);
+  font: 500 15px/1 var(--sans); letter-spacing: 0.02em; cursor: pointer;
+  opacity: 0; will-change: transform, opacity;
+}
+.outro-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.outro.on .outro-button { pointer-events: auto; }
+
 @media (max-aspect-ratio: 1/1) {
   .pin { align-items: end; padding-bottom: 7vh; }
   .names { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; gap: 8px var(--gutter); max-width: none; }

@@ -18,7 +18,7 @@ import {
   splitText,
 } from "gerak/dom";
 import { createThreeWriter, renderOnce } from "gerak/three";
-import { KINDS, PIECE_LIFT, PLATE, SCENES, STUDIO } from "./content.js";
+import { KINDS, PIECE_LIFT, PLATE, SCENES, STUDIO, WHEEL_R } from "./content.js";
 import motion from "./motion.js";
 
 const $ = (id) => document.getElementById(id);
@@ -78,9 +78,24 @@ for (const [i, s] of SCENES.entries()) {
     }
     sec.querySelector(".copy").append(box);
   }
+  if (s.outro) {
+    // the name, big, and a button back to the top; both wait unseen until the cart has gone
+    const end = document.createElement("div");
+    end.className = "outro";
+    end.innerHTML = '<p class="outro-word"></p><button type="button" class="outro-button" tabindex="-1"></button>';
+    end.querySelector(".outro-word").textContent = s.outro.word;
+    end.querySelector(".outro-button").textContent = `${s.outro.button} \u2191`;
+    sec.querySelector(".pin").append(end);
+  }
   scenesEl.append(sec);
 }
 const opening = scenesEl.firstElementChild;
+// Tutup's three lines, which the cart sweeps away, and the name and button that follow
+const closingEl = $("tutup");
+const closingLines = [".kicker", ".title", ".body"].map((q) => closingEl.querySelector(`.copy ${q}`));
+const outroEl = closingEl.querySelector(".outro");
+const outroLetters = splitText(outroEl.querySelector(".outro-word"));
+const outroButton = outroEl.querySelector(".outro-button");
 const openingLetters = splitText(opening.querySelector(".title"));
 const openingAround = [opening.querySelector(".kicker"), opening.querySelector(".body")];
 
@@ -185,12 +200,14 @@ const keyHome = key.position.clone();
 scene.add(key.target);
 let tint = 0;
 let wash = 0;
+let rollX = 0;
 const setStudio = () => {
   const i = Math.max(0, Math.min(tints.length - 1, Math.floor(tint)));
   const j = Math.min(tints.length - 1, i + 1);
   const mixed = tints[i].clone().lerp(tints[j], tint - i);
   scene.background.copy(studioColor).lerp(mixed, wash).lerp(DUSK, dusk);
   key.target.position.copy(plateGroup.position).multiplyScalar(wash);
+  key.target.position.x += rollX; // the shadow goes along with the cart as it rolls off
   key.position.copy(keyHome).add(key.target.position);
 };
 // Evening at closing time: the studio warms and dims a little, so the lamp going out reads.
@@ -219,6 +236,9 @@ let wheelTurn = 0;
 const setWheels = (deg) => {
   wheelTurn = deg;
   for (const w of wheels) w.mesh.rotation.z = w.rest + THREE.MathUtils.degToRad(deg);
+  // the wheels turn for the distance, so the turn says how far the cart has rolled
+  rollX = -THREE.MathUtils.degToRad(deg) * WHEEL_R;
+  setStudio();
 };
 
 // Steam over the wok: soft sprites spread over one count of `rise`, each going up, widening and
@@ -329,12 +349,22 @@ const node = (name, props = {}) => {
   if (name === "piece") return pieceGroups[props.i];
   if (name === "pile") return pileList[props.i];
   if (name === "bag") return $("bag");
+  if (name === "closing") return closingLines[props.i];
+  if (name === "outroLetter") return outroLetters[props.i];
+  if (name === "outroButton") return outroButton;
   if (name === "flyer") return makeFlyer(props.i);
   const found = nodes[name];
   if (!found) throw new Error(`no node named ${name}`);
   return found;
 };
 const m = motion({ engine, node });
+m.outroWord(outroLetters.length);
+m.onOutro((on) => {
+  outroEl.classList.toggle("on", on);
+  outroButton.tabIndex = on ? 0 : -1;
+});
+// Back to the top: a smooth scroll, so the whole page plays back on the way up.
+outroButton.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 m.layout(window.innerWidth / window.innerHeight);
 m.title(openingLetters.length);
 

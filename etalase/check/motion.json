@@ -8,6 +8,12 @@
         ]
       },
       {
+        "call": "outroWord",
+        "args": [
+          8
+        ]
+      },
+      {
         "call": "open",
         "after": 100
       },
@@ -24,7 +30,7 @@
       {
         "sweep": "progress",
         "from": 0.0,
-        "to": 0.2433,
+        "to": 0.2318,
         "ms": 1800
       },
       {
@@ -33,15 +39,15 @@
       },
       {
         "sweep": "progress",
-        "from": 0.2433,
-        "to": 0.1802,
+        "from": 0.2318,
+        "to": 0.1717,
         "ms": 400,
         "after": 100
       },
       {
         "sweep": "progress",
-        "from": 0.1802,
-        "to": 0.3784,
+        "from": 0.1717,
+        "to": 0.3606,
         "ms": 700,
         "after": 200
       },
@@ -51,7 +57,7 @@
       },
       {
         "sweep": "progress",
-        "from": 0.3784,
+        "from": 0.3606,
         "to": 0.0,
         "ms": 900,
         "after": 300
@@ -61,7 +67,7 @@
       {
         "sweep": "progress",
         "from": 0.0,
-        "to": 0.1802,
+        "to": 0.1717,
         "ms": 1400,
         "after": 300
       },
@@ -71,8 +77,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.1802,
-        "to": 0.3604,
+        "from": 0.1717,
+        "to": 0.3434,
         "ms": 900,
         "after": 200
       },
@@ -84,8 +90,8 @@
     [
       {
         "sweep": "progress",
-        "from": 0.3604,
-        "to": 0.7208,
+        "from": 0.3434,
+        "to": 0.6868,
         "ms": 1200
       },
       {
@@ -94,8 +100,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.7208,
-        "to": 0.901,
+        "from": 0.6868,
+        "to": 0.8585,
         "ms": 700,
         "after": 100
       },
@@ -107,14 +113,14 @@
     [
       {
         "sweep": "progress",
-        "from": 0.901,
-        "to": 0.4955,
+        "from": 0.8585,
+        "to": 0.4721,
         "ms": 500
       },
       {
         "sweep": "progress",
-        "from": 0.4955,
-        "to": 0.5586,
+        "from": 0.4721,
+        "to": 0.5323,
         "ms": 300,
         "after": 80
       },
@@ -137,7 +143,7 @@
       {
         "sweep": "progress",
         "from": 0.0,
-        "to": 0.2703,
+        "to": 0.2576,
         "ms": 2500,
         "after": 400
       }
@@ -155,8 +161,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.2703,
-        "to": 0.5406,
+        "from": 0.2576,
+        "to": 0.5151,
         "ms": 1200,
         "after": 200
       },
@@ -174,8 +180,8 @@
     [
       {
         "sweep": "progress",
-        "from": 0.3424,
-        "to": 0.4955,
+        "from": 0.3262,
+        "to": 0.4721,
         "ms": 1600
       },
       {
@@ -184,8 +190,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.4955,
-        "to": 0.4235,
+        "from": 0.4721,
+        "to": 0.4035,
         "ms": 500,
         "after": 200
       },
@@ -195,8 +201,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.4235,
-        "to": 0.901,
+        "from": 0.4035,
+        "to": 0.8585,
         "ms": 1800,
         "after": 200
       },
@@ -209,13 +215,13 @@
       {
         "call": "jump",
         "args": [
-          0.3604
+          0.3434
         ]
       },
       {
         "sweep": "progress",
-        "from": 0.3604,
-        "to": 0.4685,
+        "from": 0.3434,
+        "to": 0.4464,
         "ms": 1600
       },
       {
@@ -224,8 +230,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.4685,
-        "to": 0.5947,
+        "from": 0.4464,
+        "to": 0.5666,
         "ms": 2400
       },
       {
@@ -265,8 +271,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.5947,
-        "to": 0.7028,
+        "from": 0.5666,
+        "to": 0.6696,
         "ms": 1500
       },
       {
@@ -275,8 +281,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.7028,
-        "to": 0.3604,
+        "from": 0.6696,
+        "to": 0.3434,
         "ms": 600
       },
       {
@@ -287,8 +293,8 @@
     [
       {
         "sweep": "progress",
-        "from": 0.2703,
-        "to": 0.8559,
+        "from": 0.2576,
+        "to": 0.8155,
         "ms": 700
       },
       {
@@ -306,13 +312,13 @@
       {
         "call": "jump",
         "args": [
-          0.6307
+          0.601
         ]
       },
       {
         "sweep": "progress",
-        "from": 0.6307,
-        "to": 0.7658,
+        "from": 0.601,
+        "to": 0.7297,
         "ms": 1500
       },
       {
@@ -403,8 +409,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.7658,
-        "to": 0.901,
+        "from": 0.7297,
+        "to": 0.8585,
         "ms": 1200
       },
       {
@@ -416,13 +422,13 @@
       {
         "call": "jump",
         "args": [
-          0.8
+          0.78
         ]
       },
       {
         "sweep": "progress",
-        "from": 0.8,
-        "to": 0.9,
+        "from": 0.78,
+        "to": 0.87,
         "ms": 1200
       },
       {
@@ -431,8 +437,8 @@
       },
       {
         "sweep": "progress",
-        "from": 0.9,
-        "to": 0.95,
+        "from": 0.87,
+        "to": 0.9,
         "ms": 900
       },
       {
@@ -441,29 +447,39 @@
       },
       {
         "sweep": "progress",
-        "from": 0.95,
+        "from": 0.9,
+        "to": 0.94,
+        "ms": 1200
+      },
+      {
+        "probe": "words swept",
+        "after": 1400
+      },
+      {
+        "sweep": "progress",
+        "from": 0.94,
         "to": 1,
         "ms": 1400
       },
       {
-        "probe": "rolled away",
-        "after": 1600
+        "probe": "the name",
+        "after": 2400
       },
       {
         "sweep": "progress",
         "from": 1,
-        "to": 0.93,
+        "to": 0.92,
         "ms": 900,
         "after": 100
       },
       {
-        "probe": "rolled back",
-        "after": 1600
+        "probe": "rolled back a little",
+        "after": 1800
       },
       {
         "sweep": "progress",
-        "from": 0.93,
-        "to": 0.86,
+        "from": 0.92,
+        "to": 0.84,
         "ms": 600,
         "after": 100
       },
@@ -481,18 +497,18 @@
       },
       {
         "probe": "flicked to the end",
-        "after": 2500
+        "after": 2800
       },
       {
         "sweep": "progress",
         "from": 1,
-        "to": 0.6,
-        "ms": 500,
+        "to": 0,
+        "ms": 1400,
         "after": 100
       },
       {
-        "probe": "flicked back up",
-        "after": 2500
+        "probe": "back to the top",
+        "after": 2800
       }
     ]
   ],

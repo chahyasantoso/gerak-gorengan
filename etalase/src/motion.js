@@ -126,10 +126,11 @@ const LAMP_ON = {
 };
 
 /**
- * Tutup, closing time. The scene is two screens: the camera arrives and holds, the evening
- * comes in on the way, the lamp goes out a little after, and then the cart rolls away to the
- * right with its wheels turning for the distance. Steam rises from the wok from arrival until
- * the cart is nearly gone.
+ * Tutup, closing time. The scene is two and a half screens: the camera arrives and holds, the
+ * evening comes in on the way, the lamp goes out, then the cart rolls off to the left with its
+ * wheels turning for the distance. Where it reaches the words it sweeps them away, and once it
+ * has gone the name comes in, big, with a button back to the top. Steam rises from the wok from
+ * arrival until the cart has gone.
  */
 const TUTUP = () => {
   const ambil = at("ambil");
@@ -137,24 +138,34 @@ const TUTUP = () => {
   const len = tutup.end - tutup.start;
   const flightFrom = ambil.end + ambil.hold;
   const flightTo = tutup.start - tutup.hold;
+  const rollFrom = tutup.start + len * 0.2;
+  const rollTo = tutup.start + len * 0.72;
+  // the roll eases in (quadIn), so the cart has gone a share s of the way at sqrt(s) of the scroll
+  const rolled = (share) => rollFrom + (rollTo - rollFrom) * Math.sqrt(share);
   return {
     steamFrom: flightFrom + (flightTo - flightFrom) * 0.5,
-    lampOff: tutup.start + len * 0.1,
-    rollFrom: tutup.start + len * 0.3,
-    steamTo: tutup.start + len * 0.8,
+    lampOff: tutup.start + len * 0.08,
+    rollFrom,
+    rollTo,
+    // a wide screen: the cart's left end reaches the words at about 0.65 m of the roll
+    swipe: rolled(0.155),
+    // out of sight on a wide screen at about 2.9 m
+    steamTo: rolled(0.69),
+    outro: rolled(0.76),
     duskFrom: flightFrom,
     duskTo: flightTo,
   };
 };
 /** The roll: `x` in metres, and the wheels' turn in degrees for that distance, eased in like a push. */
 const ROLL_STOPS = (() => {
-  const { rollFrom } = TUTUP();
+  const { rollFrom, rollTo } = TUTUP();
   const wheel = (-ROLL / WHEEL_R) * (180 / Math.PI);
   return {
     stops: [
       { at: 0, to: { x: 0, wheel: 0 } },
       { at: rollFrom, to: { x: 0, wheel: 0 } },
-      { at: 1, to: { x: ROLL, wheel }, ease: ease.quadIn },
+      { at: rollTo, to: { x: ROLL, wheel }, ease: ease.quadIn },
+      { at: 1, to: { x: ROLL, wheel } },
     ],
   };
 })();
@@ -188,6 +199,13 @@ const LAMP_BACK = {
     { at: 800, to: { glow: 1 }, ease: ease.cubicOut },
   ],
 };
+/** The closing words swept off to the left by the cart, and back. */
+const SWEPT = (i) => ({ opacity: 0, x: -200 - i * 40, rotate: -3 });
+const SWEEP_ORDER = [1, 0, 2]; // the title first: the cart reaches its long line first
+/** The name at the end: each letter rises in; the button after. */
+const LETTER_OFF = { opacity: 0, y: 70, rotate: 5 };
+const BUTTON_OFF = { opacity: 0, y: 20 };
+
 /**
  * Steam: a clock hand (`rotate`, in degrees) goes round while it rises, and the page spreads its
  * sprites over one turn; `puff` is how much shows. A turn is an angle, so the hand can keep going
@@ -432,6 +450,36 @@ export default function motion({ engine, node }) {
   engine.cross(scroll, tutup.steamFrom, (way) => (way === "forward" ? steamOn(onBeat()) : steamOff(onBeat())));
   engine.cross(scroll, tutup.steamTo, (way) => (way === "forward" ? steamOff(onBeat()) : steamOn(onBeat())));
 
+  // --- The end of Tutup: the cart sweeps the words away, then the name and the button come in.
+  // Both play on the clock when the scroll passes their point, as the names do.
+  const closing = [0, 1, 2].map((i) => engine.element(node("closing", { i }), {}));
+  const sweep = (away, t0) =>
+    SWEEP_ORDER.forEach((i, n) => {
+      if (away) closing[i].run(easeTo, { to: SWEPT(i), ms: 460, ease: ease.cubicIn }, { at: t0 + n * 60 });
+      else closing[i].run(springTo, { to: { opacity: 1, x: 0, rotate: 0 }, stiffness: 170, damping: 22 }, { at: t0 + n * 50 });
+    });
+  engine.cross(scroll, tutup.swipe, (way) => sweep(way === "forward", onBeat()));
+  let outroLetters = [];
+  const outroButton = engine.element(node("outroButton"), BUTTON_OFF);
+  let outroShown = () => {};
+  const outro = (on, t0) => {
+    outroShown(on);
+    if (on) {
+      outroLetters.forEach((el, i) =>
+        el.run(easeTo, { to: { opacity: 1, y: 0, rotate: 0 }, ms: 820, ease: ease.expoOut }, { at: t0 + stagger(i, outroLetters.length, { each: 45 }) }),
+      );
+      outroButton.run(easeTo, { to: { opacity: 1, y: 0 }, ms: 600, ease: ease.cubicOut }, { at: t0 + outroLetters.length * 45 + 250 });
+    } else {
+      outroLetters.forEach((el) => el.run(easeTo, { to: LETTER_OFF, ms: 280, ease: ease.cubicIn }, { at: t0 }));
+      outroButton.run(easeTo, { to: BUTTON_OFF, ms: 220, ease: ease.cubicIn }, { at: t0 });
+    }
+  };
+  engine.cross(scroll, tutup.outro, (way) => outro(way === "forward", onBeat()));
+  /** The name at the end has `count` letters; the page split it. Call once. */
+  const outroWord = (count) => {
+    outroLetters = Array.from({ length: count }, (_, i) => engine.element(node("outroLetter", { i }), LETTER_OFF));
+  };
+
   // --- The opening words: the title's letters rise in one after another, then the lines
   // around it. All wait unseen until `open`.
   let letters = [];
@@ -491,6 +539,12 @@ export default function motion({ engine, node }) {
     /** The screen's width over its height. */
     layout,
     title,
+    /** The name at the end has this many letters. */
+    outroWord,
+    /** Calls `fn(shown)` when the name and its button come in (true) or go (false). */
+    onOutro: (fn) => {
+      outroShown = fn;
+    },
     open,
   };
 }
