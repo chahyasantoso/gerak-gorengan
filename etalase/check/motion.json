@@ -207,6 +207,12 @@
     ],
     [
       {
+        "call": "jump",
+        "args": [
+          0.4
+        ]
+      },
+      {
         "sweep": "progress",
         "from": 0.4,
         "to": 0.52,
@@ -288,6 +294,122 @@
       {
         "probe": "flicked past",
         "after": 1600
+      }
+    ],
+    [
+      {
+        "call": "piles",
+        "args": [
+          73
+        ]
+      },
+      {
+        "call": "jump",
+        "args": [
+          0.7
+        ]
+      },
+      {
+        "sweep": "progress",
+        "from": 0.7,
+        "to": 0.85,
+        "ms": 1500
+      },
+      {
+        "probe": "at the trays",
+        "after": 1200
+      },
+      {
+        "call": "nudge",
+        "args": [
+          4,
+          1
+        ]
+      },
+      {
+        "call": "nudge",
+        "args": [
+          5,
+          1
+        ],
+        "after": 60
+      },
+      {
+        "call": "nudge",
+        "args": [
+          6,
+          -1
+        ],
+        "after": 60
+      },
+      {
+        "call": "take",
+        "args": [
+          10,
+          {
+            "x": 0.1,
+            "y": 1.0,
+            "z": 0.1
+          },
+          {
+            "x": 0.6,
+            "y": 1.4,
+            "z": 1.2
+          }
+        ],
+        "after": 300
+      },
+      {
+        "probe": "tossing",
+        "after": 300
+      },
+      {
+        "call": "take",
+        "args": [
+          11,
+          {
+            "x": 0.1,
+            "y": 1.0,
+            "z": 0.1
+          },
+          {
+            "x": 0.6,
+            "y": 1.4,
+            "z": 1.2
+          }
+        ],
+        "after": 200
+      },
+      {
+        "call": "take",
+        "args": [
+          11,
+          {
+            "x": 0.1,
+            "y": 1.0,
+            "z": 0.1
+          },
+          {
+            "x": 0.6,
+            "y": 1.4,
+            "z": 1.2
+          }
+        ],
+        "after": 50
+      },
+      {
+        "probe": "bagged",
+        "after": 1500
+      },
+      {
+        "sweep": "progress",
+        "from": 0.85,
+        "to": 1,
+        "ms": 1200
+      },
+      {
+        "probe": "refilled",
+        "after": 2000
       }
     ]
   ],

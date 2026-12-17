@@ -4,7 +4,7 @@
 //
 // The rule: what the camera and the cart do follows the scroll; what happens when the page
 // opens (the title, the lamp) plays once on its own clock.
-import { ease, easeTo, keyframes, springTo, stagger } from "gerak/moves";
+import { arc, ease, easeTo, keyframes, kick, springTo, stagger } from "gerak/moves";
 import { KINDS, SCENES, SPANS, stage } from "./content.js";
 
 const PARTS = ["rig", "tilt", "camera"];
@@ -104,6 +104,14 @@ const PIECE_OFF = { scale: 0, y: 0.05, rotateY: -50 };
 const PIECE_ON = { scale: 1, y: 0, rotateY: 0 };
 const LABEL_OFF = { opacity: 0, y: 18 };
 const LABEL_ON = { opacity: 1, y: 0 };
+
+/** Ambil: where the scene's hold begins and ends; taking works between, and the trays refill outside. */
+const AMBIL_EDGES = () => {
+  const ambil = at("ambil");
+  return [ambil.start - ambil.hold, ambil.end + ambil.hold];
+};
+/** How long a tossed piece takes to land in the bag, in ms. */
+const TOSS_MS = 640;
 
 /** The lamp coming on: a dim catch, two flickers, then it warms to full. Times in ms. */
 const LAMP_ON = {
@@ -227,6 +235,78 @@ export default function motion({ engine, node }) {
     dragTurn.set(Math.round(ahead / 360) * 360);
   };
 
+  // --- Ambil. Each piece in the trays is an element of its own (the page draws them as
+  // instances): it hops and tips when the pointer passes, and shrinks away when taken. A
+  // taken piece's copy flies in an arc into the bag, which bumps as it lands.
+  let piles = [];
+  /** The trays hold `count` pieces; the page made them. Call once they have loaded. */
+  const pileCount = (count) => {
+    piles = Array.from({ length: count }, (_, i) => {
+      const el = engine.element(node("pile", { i }), { ny: 0, nt: 0, size: 1 });
+      el.lane("nudge", { mode: "add" });
+      return el;
+    });
+  };
+  const taken = new Set();
+  let taking = false;
+  const [ambilFrom, ambilTo] = AMBIL_EDGES();
+  const refill = (t0) => {
+    [...taken].forEach((i, n) => {
+      piles[i].run(springTo, { to: { size: 1 }, stiffness: 240, damping: 20 }, { at: t0 + n * 45 });
+    });
+    taken.clear();
+  };
+  const bag = engine.element(node("bag"), { opacity: 0, y: -14 });
+  bag.lane("bump", { mode: "add" });
+  const bagShow = (on, t0) =>
+    bag.run(easeTo, { to: on ? { opacity: 1, y: 0 } : { opacity: 0, y: -14 }, ms: on ? 480 : 300, ease: ease.cubicOut }, { at: t0 });
+  engine.cross(scroll, ambilFrom, (way) => {
+    taking = way === "forward";
+    bagShow(taking, onBeat());
+    if (!taking) refill(onBeat());
+  });
+  engine.cross(scroll, ambilTo, (way) => {
+    taking = way !== "forward";
+    if (!taking) refill(onBeat() + TOSS_MS);
+  });
+  /** The pointer passed over piece `i`, moving this way (-1 left, 1 right). */
+  const nudge = (i, dir = 1) => {
+    if (!piles[i] || taken.has(i)) return;
+    piles[i].run(kick, { speed: { ny: 0.22, nt: 160 * dir }, stiffness: 380, damping: 13 }, { lane: "nudge" });
+  };
+  let counted = () => {};
+  let count = 0;
+  /**
+   * Piece `i` was tapped: it leaves its tray, and a copy flies from `from` to `to` (world
+   * points the page measured: the piece, and a point just under the bag). Returns false when
+   * taking is off or the piece is already gone.
+   */
+  const take = (i, from, to) => {
+    if (!taking || !piles[i] || taken.has(i)) return false;
+    taken.add(i);
+    const t0 = now();
+    piles[i].run(easeTo, { to: { size: 0 }, ms: 90, ease: ease.cubicIn }, { at: t0 });
+    const flyer = engine.element(node("flyer", { i }), {});
+    flyer.run(
+      arc,
+      {
+        to: { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z, scale: 0.45, rotateY: 280, rotateX: 60 },
+        ms: TOSS_MS,
+        height: -0.16,
+      },
+      { at: t0 },
+    );
+    flyer.remove({ at: t0 + TOSS_MS });
+    const land = t0 + TOSS_MS;
+    bag.run(kick, { speed: { y: -220, rotate: 70 }, stiffness: 420, damping: 15 }, { at: land, lane: "bump" });
+    const stop = engine.cross(engine.time(), land, () => {
+      stop();
+      count += 1;
+      counted(count, i);
+    });
+    return true;
+  };
+
   // --- The lamp: off until the page opens.
   const lamp = engine.element(node("lamp"), { glow: 0 });
 
@@ -271,6 +351,18 @@ export default function motion({ engine, node }) {
     drag,
     /** The drag let go, at this speed in degrees a second. */
     release,
+    /** The trays hold this many pieces. */
+    piles: pileCount,
+    /** The pointer passed over a piece in the trays. */
+    nudge,
+    /** A piece in the trays was tapped. */
+    take,
+    /** Whether a tap takes a piece now (the Ambil scene). */
+    canTake: () => taking,
+    /** Calls `fn(count, i)` each time a piece lands in the bag. */
+    onCount: (fn) => {
+      counted = fn;
+    },
     /** Which piece is on the plate, or -1. */
     piece: () => shown,
     /** The screen's width over its height. */

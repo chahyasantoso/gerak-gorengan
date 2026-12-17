@@ -43,9 +43,10 @@ export const SCENES = [
   },
   {
     id: "ambil",
+    screens: 1.6, // a little longer, so there is time to take a few
     kicker: "Ambil sendiri",
     title: "Pilih, ambil, masuk kantong.",
-    body: "Contoh harga: Rp2.000 sebiji. Tumpukan di baki bergeser kalau kamu lewat.",
+    body: "Ketuk gorengan di baki untuk memasukkannya ke kantong. Contoh harga Rp1.500 sampai Rp2.500 sebiji.",
     camera: { center: [0.24, 0, 1.0], radius: 0.45, elev: 24, azim: -18, lens: 60, fill: 0.95, side: 0 },
   },
   {

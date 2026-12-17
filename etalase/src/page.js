@@ -213,6 +213,9 @@ const three = createThreeWriter({
     glow: (_lamp, k) => setGlow(k),
     open: (_glass, k) => setOpen(k),
     show: (_plate, k) => setPlate(k),
+    ny: (pile, k) => setPile(pile, "ny", k),
+    nt: (pile, k) => setPile(pile, "nt", k),
+    size: (pile, k) => setPile(pile, "size", k),
     tint: (_studio, k) => {
       tint = k;
       setStudio();
@@ -247,6 +250,9 @@ const node = (name, props = {}) => {
   if (name === "name") return nameEls[props.i];
   if (name === "label") return labelEls[props.i];
   if (name === "piece") return pieceGroups[props.i];
+  if (name === "pile") return pileList[props.i];
+  if (name === "bag") return $("bag");
+  if (name === "flyer") return makeFlyer(props.i);
   const found = nodes[name];
   if (!found) throw new Error(`no node named ${name}`);
   return found;
@@ -308,6 +314,35 @@ const light = bytesOf(`${MODELS}studio.hdr`)
 const PILE_KINDS = KINDS.map((k) => k.id);
 
 /** Fills each tray with the pile Blender's rigid-body drop left there (models/piles.json). */
+// Each piece in the trays gets a stand-in object for the engine; its custom keys hop (`ny`, in
+// metres), tip (`nt`, degrees) and shrink (`size`) that one instance.
+const pileList = [];
+const pileByHit = new Map();
+const pileOffset = new THREE.Matrix4();
+const pileQ = new THREE.Quaternion();
+const pileEuler = new THREE.Euler();
+const pileV = new THREE.Vector3();
+const pileS = new THREE.Vector3();
+function makePile(mesh, index, base, kind) {
+  const proxy = new THREE.Object3D();
+  proxy.name = `pile-${PILE_KINDS[kind]}`;
+  proxy.userData = { mesh, index, base: base.clone(), kind, ny: 0, nt: 0, size: 1 };
+  pileByHit.set(`${mesh.uuid}:${index}`, pileList.length);
+  return proxy;
+}
+function setPile(proxy, key, value) {
+  const d = proxy.userData;
+  d[key] = value;
+  pileEuler.set(0, 0, (d.nt * Math.PI) / 180);
+  pileQ.setFromEuler(pileEuler);
+  pileV.set(0, d.ny, 0);
+  const k = Math.max(0, d.size);
+  pileS.set(k, k, k);
+  pileOffset.compose(pileV, pileQ, pileS);
+  d.mesh.setMatrixAt(d.index, pileOffset.premultiply(d.base));
+  d.mesh.instanceMatrix.needsUpdate = true;
+}
+
 function fillTrays(parts, piles, kinds) {
   const q = new THREE.Quaternion();
   const v = new THREE.Vector3();
@@ -330,6 +365,7 @@ function fillTrays(parts, piles, kinds) {
         v.set(r[1], r[2], r[3]);
         q.set(r[4], r[5], r[6], r[7]);
         inst.setMatrixAt(n, mtx.compose(v, q, one));
+        pileList.push(makePile(inst, n, mtx, i));
       });
       inst.castShadow = true;
       inst.receiveShadow = true;
@@ -373,6 +409,9 @@ const cartReady = Promise.all([
     setOpen(opening01);
   }
   fillTrays(parts, piles, kinds);
+  cart.updateMatrixWorld(true);
+  for (const d of pileList.map((p) => p.userData)) d.mesh.computeBoundingSphere();
+  m.piles(pileList.length);
 });
 
 // The plate and the six whole pieces load alongside; the page opens without waiting for them.
@@ -392,6 +431,75 @@ Promise.all([glb("plate"), ...KINDS.map((k) => glb(k.id))]).then(([plateGltf, ..
     pieceGroups[i].add(g.scene);
   });
   frame.mark();
+});
+
+// --- Ambil: pieces hop as the mouse passes, and a tap tosses one into the bag.
+/** A copy of tray piece `i`, standing where it stands in the world, for the toss. */
+const flyMat = new THREE.Matrix4();
+function makeFlyer(i) {
+  const { mesh, index } = pileList[i].userData;
+  const fly = new THREE.Mesh(mesh.geometry, mesh.material);
+  fly.name = "flyer";
+  fly.castShadow = true;
+  mesh.getMatrixAt(index, flyMat);
+  flyMat.premultiply(mesh.matrixWorld);
+  flyMat.decompose(fly.position, fly.quaternion, fly.scale);
+  scene.add(fly);
+  return fly;
+}
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+/** The tray piece under a point on the screen, or -1. */
+function pileAt(x, y) {
+  if (!pileList.length) return -1;
+  ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const meshes = [...new Set(pileList.map((p) => p.userData.mesh))];
+  const hit = ray.intersectObjects(meshes, false)[0];
+  if (!hit || hit.instanceId === undefined) return -1;
+  return pileByHit.get(`${hit.object.uuid}:${hit.instanceId}`) ?? -1;
+}
+/** A point in the world just under the bag on the screen, a little in front of the camera. */
+function underBag() {
+  const r = $("bag").getBoundingClientRect();
+  ndc.set(((r.left + r.width / 2) / window.innerWidth) * 2 - 1, -((r.bottom + 10) / window.innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return ray.ray.at(0.32, new THREE.Vector3());
+}
+let hovered = -1;
+let lastMouseX = 0;
+let pressAt = null;
+window.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || dragX !== null) return;
+  const i = pileAt(e.clientX, e.clientY);
+  if (i >= 0 && i !== hovered) m.nudge(i, e.clientX >= lastMouseX ? 1 : -1);
+  const can = i >= 0 && m.canTake();
+  if (can !== document.body.classList.contains("can-take")) document.body.classList.toggle("can-take", can);
+  hovered = i;
+  lastMouseX = e.clientX;
+});
+window.addEventListener("pointerdown", (e) => {
+  pressAt = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+});
+window.addEventListener("pointerup", (e) => {
+  const p = pressAt;
+  pressAt = null;
+  if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8 || e.timeStamp - p.t > 400) return;
+  if (e.target.closest("a, button")) return;
+  const i = pileAt(e.clientX, e.clientY);
+  if (i < 0) return;
+  const { mesh, index } = pileList[i].userData;
+  mesh.getMatrixAt(index, flyMat);
+  const from = new THREE.Vector3().setFromMatrixPosition(flyMat.premultiply(mesh.matrixWorld));
+  m.take(i, from, underBag());
+});
+let bagTotal = 0;
+const rupiah = (n) => `Rp${n.toLocaleString("id-ID")}`;
+const priceOf = (kind) => Number(KINDS[kind].price.replace(/\D/g, ""));
+m.onCount((count, i) => {
+  bagTotal += priceOf(pileList[i].userData.kind);
+  $("bag").querySelector(".bag-count").textContent = String(count);
+  $("bag").querySelector(".bag-total").textContent = `Contoh total ${rupiah(bagTotal)}`;
 });
 
 // Drag on the plate to spin the piece: sideways only, so the page still scrolls up and down.

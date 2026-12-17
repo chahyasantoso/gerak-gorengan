@@ -74,6 +74,20 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 }
 .body { margin: 18px 0 0; max-width: 34ch; font-size: 17px; color: var(--mute); text-wrap: pretty; }
 
+/* Ambil: the paper bag's counter, top right under the bar; it bumps as each piece lands. */
+#bag {
+  position: fixed; top: 64px; right: var(--margin); z-index: 2;
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 10px 16px; border-radius: 999px;
+  background: #fffaf0; box-shadow: 0 6px 24px rgba(28, 26, 23, 0.12);
+  opacity: 0; pointer-events: none; will-change: transform, opacity;
+}
+.bag-label { font: 600 11px/1 "DM Sans", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.bag-count { font-family: "Instrument Serif", serif; font-size: 28px; line-height: 1; color: var(--ink); min-width: 1ch; }
+.bag-total { font-size: 13px; color: var(--mute); }
+#ambil { user-select: none; -webkit-user-select: none; }
+.can-take, .can-take * { cursor: pointer; }
+
 /* Satu per satu: the piece on the plate's name and example price, one at a time in one place. */
 #satu { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
 #satu:active { cursor: grabbing; }
