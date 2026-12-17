@@ -2,3 +2,7 @@
 node_modules/
 *.cdr
 
+
+# Blender build
+.venv/
+__pycache__/
