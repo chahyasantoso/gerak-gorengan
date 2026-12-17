@@ -11,3 +11,18 @@ A website that sells gorengan, built as a showcase for [gerak](https://github.co
 - `archive/` holds all earlier work (the `site/` mockup, explorations, Flow assets, checks, docs and the old
   `PRODUCT.md` brief), kept
   as it was. Paths inside it still work relative to each other; open it from `archive/`.
+
+## etalase/, the website
+
+The Etalase 3D site: a three.js canvas fixed under the page with the cart and studio from
+`models/`, the six scenes' words over it, and one gerak engine moving both.
+
+- `etalase/index.html`, `styles.css`: the page and its 12-column grid (add `?grid` to the address to see it).
+- `etalase/src/content.js`: the words and each scene's camera stop (the same framings as the Blender stills).
+- `etalase/src/motion.js`: all motion, as a gerak motion module. Check it with
+  `npx gerak check etalase/src/motion.js etalase/check/motion.json`.
+- `etalase/src/page.js`: builds the scene and feeds the module the scroll and the screen's shape.
+- `etalase/vendor/`: gerak's browser modules (`node etalase/scripts/vendor.mjs` after `npm install`) and the Draco decoder.
+- `node etalase/scripts/testpage.mjs <folder>` makes a copy that carries the models as JSON, for test hosts.
+
+Serve the repo root (for example `npx serve .`) and open `/etalase/`, since the page reads `../models/`.

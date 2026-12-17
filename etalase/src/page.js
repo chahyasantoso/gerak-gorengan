@@ -1,0 +1,226 @@
+// Wires the Etalase page: the studio and the cart in three.js on a canvas fixed under the page,
+// the six scenes' words over it, and one gerak engine that moves both. The motion itself is in
+// motion.js; this file builds the scene, maps the module's node names to objects and feeds it
+// the scroll and the screen's shape.
+import * as THREE from "three";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { createEngine } from "gerak";
+import { composeWriters, createDomWriter, createFrameClock, isDomNode, ready, routeWriters, scrollValue } from "gerak/dom";
+import { createThreeWriter, renderOnce } from "gerak/three";
+import { SCENES } from "./content.js";
+import motion from "./motion.js";
+
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+// Where the models are. In the repo they sit in /models next to etalase/; a test page can carry
+// them as base64 JSON (data-packed), for hosts that do not serve .glb or .hdr files.
+const MODELS = root.dataset.models ?? "../models/";
+const PACKED = root.dataset.packed === "1";
+if (new URLSearchParams(location.search).has("grid")) root.classList.add("show-grid");
+
+// --- The words: one section per scene, built from content.js.
+const scenesEl = $("scenes");
+for (const [i, s] of SCENES.entries()) {
+  const sec = document.createElement("section");
+  sec.className = "scene";
+  sec.id = s.id;
+  sec.innerHTML = `<div class="copy"><p class="kicker"></p><h${i === 0 ? 1 : 2} class="title"></h${i === 0 ? 1 : 2}><p class="body"></p></div>`;
+  const num = document.createElement("span");
+  num.className = "num";
+  num.textContent = String(i + 1).padStart(2, "0");
+  sec.querySelector(".kicker").append(num, ` ${s.kicker}`);
+  sec.querySelector(".title").textContent = s.title;
+  sec.querySelector(".body").textContent = s.body;
+  scenesEl.append(sec);
+}
+
+// --- The renderer, the studio and its light.
+const canvas = $("stage");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#F4F1EA");
+scene.environmentIntensity = 0.55;
+
+const key = new THREE.DirectionalLight("#fff4e6", 2.2);
+key.position.set(-2.2, 3.6, 2.6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.5, far: 9 });
+key.shadow.radius = 5;
+key.shadow.bias = -0.0004;
+scene.add(key);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.12 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// --- The camera on its rig (motion.js says how the three parts move).
+const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.05, 80);
+camera.filmGauge = 36; // Blender's sensor, so a lens in mm frames as it does in the stills
+const rig = new THREE.Group();
+const tilt = new THREE.Group();
+rig.name = "rig";
+tilt.name = "tilt";
+camera.name = "camera";
+scene.add(rig);
+rig.add(tilt);
+tilt.add(camera);
+let lens = SCENES[0].camera.lens;
+camera.setFocalLength(lens);
+
+const draw = () => renderer.render(scene, camera);
+
+// --- One engine: the DOM writer for the words, the three.js writer for the scene, one render a tick.
+const frame = renderOnce(draw);
+const three = createThreeWriter({
+  render: frame.mark,
+  view: { camera, canvas },
+  custom: {
+    lens: (cam, mm) => {
+      lens = mm;
+      cam.setFocalLength(mm);
+    },
+  },
+});
+const writer = composeWriters(routeWriters(isDomNode, createDomWriter(), three), frame);
+const engine = createEngine({ clock: createFrameClock(), writer });
+
+const nodes = { rig, tilt, camera };
+const node = (name) => {
+  const found = nodes[name];
+  if (!found) throw new Error(`no node named ${name}`);
+  return found;
+};
+const m = motion({ engine, node });
+m.layout(window.innerWidth / window.innerHeight);
+
+const scroll = scrollValue(engine);
+engine.watch(scroll.value, (n) => m.progress(n));
+m.jump(scroll.value.current);
+
+window.addEventListener("resize", () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.setFocalLength(lens); // the field of view follows the new shape
+  m.layout(w / h);
+  draw(); // a resize clears the canvas without a pose change
+});
+
+// --- The models.
+const draco = new DRACOLoader();
+draco.setDecoderPath(new URL("../vendor/draco/", import.meta.url).href);
+const loader = new GLTFLoader();
+loader.setDRACOLoader(draco);
+const bytesOf = (url) =>
+  PACKED
+    ? fetch(`${url}.json`)
+        .then((r) => r.json())
+        .then((j) => Uint8Array.from(atob(j.data), (c) => c.charCodeAt(0)).buffer)
+    : fetch(url).then((r) => {
+        if (!r.ok) throw new Error(`${url}: ${r.status}`);
+        return r.arrayBuffer();
+      });
+const glb = (name) => bytesOf(`${MODELS}${name}.glb`).then((b) => loader.parseAsync(b, ""));
+const shadows = (o) =>
+  o.traverse((m) => {
+    if (m.isMesh) {
+      m.castShadow = !m.name.startsWith("glass");
+      m.receiveShadow = true;
+    }
+  });
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const light = bytesOf(`${MODELS}studio.hdr`)
+  .then((b) => {
+    const url = URL.createObjectURL(new Blob([b]));
+    return new RGBELoader().loadAsync(url).finally(() => URL.revokeObjectURL(url));
+  })
+  .then((tex) => {
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose();
+  });
+
+// Trays 1 to 3 are the front row, 4 to 6 the back; one kind in each.
+const KINDS = ["tahu-isi", "pisang-goreng", "bakwan", "cireng", "risoles", "mendoan"];
+
+/** Fills each tray with the pile Blender's rigid-body drop left there (models/piles.json). */
+function fillTrays(parts, piles, kinds) {
+  const q = new THREE.Quaternion();
+  const v = new THREE.Vector3();
+  const one = new THREE.Vector3(1, 1, 1);
+  const mtx = new THREE.Matrix4();
+  kinds.forEach((gltf, i) => {
+    const tray = parts[`tray-${i + 1}`];
+    const versions = [];
+    gltf.scene.traverse((o) => {
+      if (o.isMesh) versions.push(o);
+    });
+    versions.sort((a, b) => a.name.localeCompare(b.name));
+    const rows = piles[`tray-${i + 1}`].pieces;
+    versions.forEach((mesh, vi) => {
+      const mine = rows.filter((r) => r[0] === vi);
+      if (!mine.length) return;
+      const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, mine.length);
+      inst.name = `${KINDS[i]}-pile-${vi}`;
+      mine.forEach((r, n) => {
+        v.set(r[1], r[2], r[3]);
+        q.set(r[4], r[5], r[6], r[7]);
+        inst.setMatrixAt(n, mtx.compose(v, q, one));
+      });
+      inst.castShadow = true;
+      inst.receiveShadow = true;
+      tray.add(inst);
+    });
+  });
+}
+
+const cartReady = Promise.all([
+  glb("gerobak"),
+  glb("props"),
+  bytesOf(`${MODELS}piles.json`).then((b) => JSON.parse(new TextDecoder().decode(b))),
+  ...KINDS.map((k) => glb(`${k}-pile`)),
+]).then(([cartGltf, propsGltf, piles, ...kinds]) => {
+  const cart = cartGltf.scene;
+  cart.name = "gerobak";
+  const parts = {};
+  cart.traverse((o) => {
+    parts[o.name] = o;
+  });
+  shadows(cart);
+  shadows(propsGltf.scene);
+  cart.add(propsGltf.scene);
+  scene.add(cart);
+  // the hanging lamp glows and lights the case a little
+  const bulb = parts.lamp;
+  if (bulb) {
+    const glow = new THREE.PointLight("#ffc872", 1.6, 2.2, 1.6);
+    glow.position.copy(bulb.position).add(new THREE.Vector3(0, -0.03, 0));
+    bulb.parent.add(glow);
+  }
+  fillTrays(parts, piles, kinds);
+});
+
+const loaded = Promise.all([cartReady, light]).then(
+  () => {
+    root.classList.add("is-ready");
+    draw();
+  },
+  (error) => {
+    $("loading").textContent = `Gerobaknya belum bisa dimuat (${error.message}).`;
+    throw error;
+  },
+);
+ready(loaded);
+draw();

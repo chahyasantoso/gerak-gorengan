@@ -1,0 +1,119 @@
+{
+  "bursts": [
+    [
+      {
+        "sweep": "progress",
+        "from": 0,
+        "to": 0.2,
+        "ms": 1400,
+        "after": 300
+      },
+      {
+        "probe": "putar",
+        "after": 900
+      },
+      {
+        "sweep": "progress",
+        "from": 0.2,
+        "to": 0.4,
+        "ms": 900,
+        "after": 200
+      },
+      {
+        "probe": "masuk",
+        "after": 900
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.4,
+        "to": 0.8,
+        "ms": 1200
+      },
+      {
+        "probe": "ambil",
+        "after": 900
+      },
+      {
+        "sweep": "progress",
+        "from": 0.8,
+        "to": 1,
+        "ms": 700,
+        "after": 100
+      },
+      {
+        "probe": "tutup",
+        "after": 1200
+      }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 1,
+        "to": 0.55,
+        "ms": 500
+      },
+      {
+        "sweep": "progress",
+        "from": 0.55,
+        "to": 0.62,
+        "ms": 300,
+        "after": 80
+      },
+      {
+        "probe": "back to satu",
+        "after": 1000
+      }
+    ],
+    [
+      {
+        "call": "jump",
+        "args": [
+          0
+        ]
+      },
+      {
+        "probe": "jumped to the top",
+        "after": 200
+      },
+      {
+        "sweep": "progress",
+        "from": 0,
+        "to": 0.3,
+        "ms": 2500,
+        "after": 400
+      }
+    ],
+    [
+      {
+        "call": "layout",
+        "args": [
+          0.46
+        ]
+      },
+      {
+        "probe": "phone, top",
+        "after": 300
+      },
+      {
+        "sweep": "progress",
+        "from": 0.3,
+        "to": 0.6,
+        "ms": 1200,
+        "after": 200
+      },
+      {
+        "call": "layout",
+        "args": [
+          1.6
+        ]
+      },
+      {
+        "probe": "wide again",
+        "after": 900
+      }
+    ]
+  ],
+  "settle": 2000
+}

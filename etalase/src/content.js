@@ -1,0 +1,89 @@
+// What the page says and where the camera stands for each scene. Shared by the page and the
+// motion module, so it reads no browser global.
+//
+// Camera stops come from blender/looks/scenes.py, so the site opens on the same framings as the
+// six stills you approved. Numbers are in Blender's space (z up, the cart's front faces -y);
+// `stage` turns them into three.js's (y up, the front faces +z).
+
+/** The six scenes, top to bottom. `at` is where each sits in the page's scroll, 0 to 1. */
+export const SCENES = [
+  {
+    id: "pembuka",
+    kicker: "Etalase gorengan",
+    title: "Gorengan, hangat dari gerobak.",
+    body: "Enam rasa, digoreng sore ini. Gulir pelan, kita lihat dari dekat.",
+    // the whole cart, turned a little, sitting right of the words
+    camera: { center: [0, 0, 0.9], radius: 1.0, elev: 12, azim: -32, lens: 50, fill: 0.4, side: -1.2 },
+  },
+  {
+    id: "putar",
+    kicker: "Etalase",
+    title: "Satu gerobak, enam rasa.",
+    body: "Tahu isi, pisang goreng, bakwan, cireng, risoles, mendoan. Semuanya di balik kaca.",
+    camera: { center: [0.12, 0, 1.02], radius: 0.72, elev: 8, azim: 0, lens: 60, fill: 0.9, side: 0 },
+  },
+  {
+    id: "masuk",
+    kicker: "Lebih dekat",
+    title: "Masuk ke balik kaca.",
+    body: "Tumpukan yang masih hangat, satu baki untuk tiap rasa.",
+    camera: { center: [0.24, 0, 0.96], radius: 0.42, elev: 30, azim: 0, lens: 40, fill: 0.9, side: -0.07 },
+  },
+  {
+    id: "satu",
+    kicker: "Satu per satu",
+    title: "Kenali tiap gorengan.",
+    body: "Di langkah berikutnya, tiap gorengan naik ke piring dan bisa kamu putar.",
+    // a stand-in until the plate arrives in step 4: the front trays, from above
+    camera: { center: [0.1, -0.12, 1.0], radius: 0.32, elev: 34, azim: -8, lens: 60, fill: 0.9, side: -0.06 },
+  },
+  {
+    id: "ambil",
+    kicker: "Ambil sendiri",
+    title: "Pilih, ambil, masuk kantong.",
+    body: "Contoh harga: Rp2.000 sebiji. Tumpukan di baki bergeser kalau kamu lewat.",
+    camera: { center: [0.24, 0, 1.0], radius: 0.45, elev: 24, azim: -18, lens: 60, fill: 0.95, side: 0 },
+  },
+  {
+    id: "tutup",
+    kicker: "Sudah malam",
+    title: "Sampai besok.",
+    body: "Contoh tempat: Jl. Kenanga No. 12, depan sekolah. Contoh jam buka: 15.00 sampai 22.00.",
+    camera: { center: [0, 0, 0.9], radius: 1.0, elev: 4, azim: 0, lens: 50, fill: 0.42, side: -1.1 },
+  },
+];
+
+/** How much of the scroll each scene holds still around its stop, on each side. */
+export const HOLD = 0.035;
+
+/** Where scene `i` sits in the scroll, 0 to 1. */
+export const sceneAt = (i) => i / (SCENES.length - 1);
+
+const rad = (d) => (d * Math.PI) / 180;
+
+/**
+ * The camera pose for one stop at a screen `aspect` (width / height): the rig's target and
+ * turn, the tilt, the camera's distance and lens. On a wide screen these are the sums of
+ * `studio.camera` in Blender, so a stop frames the cart the way its still does.
+ */
+export function stage(stop, aspect) {
+  const { center, radius, elev, azim, lens } = stop;
+  const tall = aspect < 1;
+  // On a tall screen the cart takes the whole width and sits in the upper part, over the words.
+  const side = tall ? 0 : stop.side;
+  const fill = tall ? Math.min(0.88, stop.fill * 2) : stop.fill;
+  const half = Math.atan(18 / lens); // half the field of view across the sensor's 36 mm
+  const across = tall ? Math.atan(Math.tan(half) * aspect) : half;
+  const dist = radius / Math.sin(across * fill);
+  const lift = tall ? 0.3 * dist * Math.tan(half) : 0;
+  const a = rad(azim);
+  // Blender's right-hand direction for this azimuth, (cos a, sin a, 0), shifted the target
+  const bx = center[0] + Math.cos(a) * side;
+  const by = center[1] + Math.sin(a) * side;
+  const bz = center[2] - lift;
+  return {
+    rig: { x: bx, y: bz, z: -by, rotateY: azim },
+    tilt: { rotateX: -elev },
+    camera: { z: dist, lens },
+  };
+}

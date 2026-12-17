@@ -1,0 +1,109 @@
+/* Etalase: off-white studio, one ink, minyak gold as the one accent. The page is a 12-column
+   grid over a three.js canvas fixed under it; the cart keeps the right half, the words the
+   left four columns. On a tall screen the words sit under the cart, full width. */
+:root {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --ink: #1c1a17;
+  --mute: #6b645b;
+  --gold: #e8a317;
+  --margin: clamp(20px, 4vw, 64px);
+  --gutter: clamp(12px, 1.6vw, 28px);
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "DM Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--bg); color: var(--ink); }
+body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 0;
+}
+
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px var(--margin);
+  pointer-events: none;
+}
+.brand { font: 400 26px/1 var(--serif); }
+.note { font-size: 13px; color: var(--mute); text-align: right; }
+
+/* One screen per scene, so scene i sits at i / 5 of the page's scroll. */
+#scenes { position: relative; z-index: 1; }
+.scene {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gutter);
+  padding: 0 var(--margin);
+  align-items: center;
+}
+.copy { grid-column: 1 / span 4; max-width: 30rem; }
+.kicker {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.kicker .num { color: var(--gold); margin-right: 0.6em; }
+.title {
+  margin: 0;
+  font: 400 clamp(44px, 5.6vw, 92px) / 0.98 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.body { margin: 18px 0 0; max-width: 34ch; font-size: 17px; color: var(--mute); text-wrap: pretty; }
+
+@media (max-aspect-ratio: 1/1) {
+  .scene { align-items: end; padding-bottom: 7vh; }
+  .copy {
+    grid-column: 1 / -1;
+    max-width: none;
+    padding-top: 28px;
+    background: linear-gradient(to top, var(--bg) 72%, rgb(244 241 234 / 0));
+  }
+  .title { font-size: clamp(40px, 11vw, 64px); }
+  .note { display: none; }
+}
+
+#loading {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 3;
+  margin: 0;
+  font-size: 14px;
+  color: var(--mute);
+  transition: opacity 0.4s;
+}
+.is-ready #loading { opacity: 0; }
+
+/* The page grid, shown with ?grid in the address to check what lines up with what. */
+.grid {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gutter);
+  padding: 0 var(--margin);
+  pointer-events: none;
+}
+.grid i { background: rgb(232 163 23 / 0.08); border-inline: 1px solid rgb(232 163 23 / 0.35); }
+.show-grid .grid { display: grid; }

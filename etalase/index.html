@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etalase gorengan</title>
+<meta name="description" content="Gerobak gorengan dalam 3D: enam rasa di balik kaca, dari sore sampai tutup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "gerak": "./vendor/gerak/core/index.js",
+    "gerak/moves": "./vendor/gerak/moves/index.js",
+    "gerak/dom": "./vendor/gerak/dom/index.js",
+    "gerak/three": "./vendor/gerak/three/index.js"
+  }
+}
+</script>
+<script type="module" src="src/page.js"></script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header class="bar">
+  <span class="brand">Gorengan</span>
+  <span class="note">Contoh situs · harga, tempat dan jam hanya contoh</span>
+</header>
+<main id="scenes"></main>
+<p id="loading" role="status">Memuat gerobak…</p>
+<div class="grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</body>
+</html>
