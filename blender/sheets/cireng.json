@@ -1,0 +1,15 @@
+{
+  "name": "cireng",
+  "tris": 3950,
+  "kb": 94.8,
+  "budget": {
+    "tris": 4000,
+    "kb": 200
+  },
+  "ok": true,
+  "textures": [
+    "cireng-color 1024x1024",
+    "cireng-normal 1024x1024",
+    "cireng-rough 512x512"
+  ]
+}

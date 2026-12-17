@@ -55,7 +55,8 @@ def bake_maps(high, low, name, size=1024, extrusion=0.002, ray=0.006, samples=16
         ("rough", "ROUGHNESS", "Non-Color", None),
         ("normal", "NORMAL", "Non-Color", None),
     ):
-        img = bpy.data.images.new(f"{name}-{key}", size, size, alpha=False, float_buffer=False)
+        px = size // 2 if key == "rough" else size  # roughness changes slowly; half size is enough
+        img = bpy.data.images.new(f"{name}-{key}", px, px, alpha=False, float_buffer=False)
         img.colorspace_settings.name = colorspace
         if key == "normal":
             img.generated_color = (0.5, 0.5, 1.0, 1.0)

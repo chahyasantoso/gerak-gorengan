@@ -16,7 +16,7 @@ from .common import BUILD, MODELS, SHEETS, select_only, tri_count
 GLTF_TRANSFORM = ["npx", "--yes", "@gltf-transform/cli@4.5.1"]
 
 
-def export(objs, name, quality=82):
+def export(objs, name, quality=76):
     raw = os.path.join(BUILD, f"{name}.raw.glb")
     select_only(*objs)
     bpy.ops.export_scene.gltf(

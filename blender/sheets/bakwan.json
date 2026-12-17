@@ -1,0 +1,15 @@
+{
+  "name": "bakwan",
+  "tris": 5740,
+  "kb": 225.8,
+  "budget": {
+    "tris": 6000,
+    "kb": 250
+  },
+  "ok": true,
+  "textures": [
+    "bakwan-color 1024x1024",
+    "bakwan-normal 1024x1024",
+    "bakwan-rough 512x512"
+  ]
+}

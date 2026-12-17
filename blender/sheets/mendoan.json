@@ -1,0 +1,15 @@
+{
+  "name": "mendoan",
+  "tris": 3984,
+  "kb": 87.2,
+  "budget": {
+    "tris": 4000,
+    "kb": 200
+  },
+  "ok": true,
+  "textures": [
+    "mendoan-color 1024x1024",
+    "mendoan-normal 1024x1024",
+    "mendoan-rough 512x512"
+  ]
+}

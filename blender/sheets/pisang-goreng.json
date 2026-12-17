@@ -1,0 +1,15 @@
+{
+  "name": "pisang-goreng",
+  "tris": 4900,
+  "kb": 205.5,
+  "budget": {
+    "tris": 5000,
+    "kb": 250
+  },
+  "ok": true,
+  "textures": [
+    "pisang-goreng-color 1024x1024",
+    "pisang-goreng-normal 1024x1024",
+    "pisang-goreng-rough 512x512"
+  ]
+}

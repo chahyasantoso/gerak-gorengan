@@ -1,0 +1,15 @@
+{
+  "name": "risoles",
+  "tris": 3950,
+  "kb": 173.7,
+  "budget": {
+    "tris": 4000,
+    "kb": 200
+  },
+  "ok": true,
+  "textures": [
+    "risoles-color 768x768",
+    "risoles-normal 768x768",
+    "risoles-rough 384x384"
+  ]
+}
