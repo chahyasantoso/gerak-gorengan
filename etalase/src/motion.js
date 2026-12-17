@@ -5,9 +5,10 @@
 // The rule: what the camera and the cart do follows the scroll; what happens when the page
 // opens (the title, the lamp) plays once on its own clock.
 import { ease, easeTo, keyframes, stagger } from "gerak/moves";
-import { SCENES, SPANS, stage } from "./content.js";
+import { KINDS, SCENES, SPANS, stage } from "./content.js";
 
 const PARTS = ["rig", "tilt", "camera"];
+const at = (id) => SPANS[SCENES.findIndex((s) => s.id === id)];
 const PUTAR = SCENES.findIndex((s) => s.id === "putar");
 
 /** One camera part's keyframe stops: still from a scene's start to its end (plus a little either side), eased between. */
@@ -36,6 +37,34 @@ const TURN = (() => {
     smooth: true,
   };
 })();
+
+/**
+ * The front glass slides along the case and fades as the camera comes in (`open` 1), stays open
+ * while the pieces are taken, and slides back shut before closing time.
+ */
+const GLASS = (() => {
+  const putar = at("putar");
+  const masuk = at("masuk");
+  const ambil = at("ambil");
+  const tutup = at("tutup");
+  return {
+    stops: [
+      { at: 0, to: { open: 0 } },
+      { at: putar.end + putar.hold, to: { open: 0 } },
+      { at: masuk.start - masuk.hold * 0.4, to: { open: 1 } },
+      { at: ambil.end + ambil.hold, to: { open: 1 } },
+      { at: tutup.start - tutup.hold, to: { open: 0 } },
+      { at: 1, to: { open: 0 } },
+    ],
+    smooth: true,
+  };
+})();
+
+/** Each kind's name settles into its cell from a little off, one after another, as Masuk arrives. */
+const NAME_FROM = (i) => ({ opacity: 0, x: (i % 2 ? 1 : -1) * 22, y: 26 + (i % 3) * 8, rotate: i % 2 ? 5 : -5 });
+const NAME_AT = { opacity: 1, x: 0, y: 0, rotate: 0 };
+/** Where on the scroll the names come in: a little before Masuk's hold, so they settle as it stops. */
+const NAMES_AT = () => at("masuk").start - at("masuk").hold * 1.2;
 
 /** The lamp coming on: a dim catch, two flickers, then it warms to full. Times in ms. */
 const LAMP_ON = {
@@ -83,6 +112,23 @@ export default function motion({ engine, node }) {
   // --- The cart turns on the scroll.
   const cart = engine.element(node("cart"), {});
   cart.run(keyframes, TURN, { time: scroll });
+
+  // --- The front glass and the six names, both on the scroll.
+  const glass = engine.element(node("glass"), { open: 0 });
+  glass.run(keyframes, GLASS, { time: scroll });
+  // The names play on the clock once the scroll passes their point, so a fast flick never
+  // snaps them: in, one after another, when scrolling down; out together when going back.
+  const names = KINDS.map((_, i) => engine.element(node("name", { i }), NAME_FROM(i)));
+  const namesIn = (t0) =>
+    names.forEach((el, i) =>
+      el.run(easeTo, { to: NAME_AT, ms: 680, ease: ease.expoOut }, { at: t0 + stagger(i, names.length, { each: 70 }) }),
+    );
+  const namesOut = (t0) =>
+    names.forEach((el, i) => el.run(easeTo, { to: NAME_FROM(i), ms: 320, ease: ease.cubicIn }, { at: t0 }));
+  // The start goes on a 30 fps beat, so a fast screen and a slow one start the names together.
+  const beat = 1000 / 30;
+  const onBeat = () => Math.ceil((now() - 0.5) / beat) * beat;
+  engine.cross(scroll, NAMES_AT(), (way) => (way === "forward" ? namesIn(onBeat()) : namesOut(onBeat())));
 
   // --- The lamp: off until the page opens.
   const lamp = engine.element(node("lamp"), { glow: 0 });

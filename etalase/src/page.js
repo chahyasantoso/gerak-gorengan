@@ -18,7 +18,7 @@ import {
   splitText,
 } from "gerak/dom";
 import { createThreeWriter, renderOnce } from "gerak/three";
-import { SCENES } from "./content.js";
+import { KINDS, SCENES } from "./content.js";
 import motion from "./motion.js";
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +32,7 @@ if (new URLSearchParams(location.search).has("grid")) root.classList.add("show-g
 // --- The words: one section per scene, built from content.js. A scene `screens` tall keeps its
 // words pinned (position: sticky) while it scrolls.
 const scenesEl = $("scenes");
+const nameEls = [];
 for (const [i, s] of SCENES.entries()) {
   const sec = document.createElement("section");
   sec.className = "scene";
@@ -45,6 +46,21 @@ for (const [i, s] of SCENES.entries()) {
   sec.querySelector(".kicker").append(num, ` ${s.kicker}`);
   sec.querySelector(".title").textContent = s.title;
   sec.querySelector(".body").textContent = s.body;
+  if (s.names) {
+    // the six kinds, in the order of the trays, as a list under the words
+    const list = document.createElement("ol");
+    list.className = "names";
+    for (const [k, kind] of KINDS.entries()) {
+      const li = document.createElement("li");
+      const n = document.createElement("span");
+      n.className = "num";
+      n.textContent = String(k + 1).padStart(2, "0");
+      li.append(n, ` ${kind.name}`);
+      list.append(li);
+      nameEls.push(li);
+    }
+    sec.querySelector(".copy").append(list);
+  }
   scenesEl.append(sec);
 }
 const opening = scenesEl.firstElementChild;
@@ -100,6 +116,21 @@ scene.add(cartGroup);
 const lampGroup = new THREE.Group();
 lampGroup.name = "lamp";
 scene.add(lampGroup);
+// The front glass slides aside along the case and fades as it goes; the engine's `open` runs 0 to 1.
+const glassGroup = new THREE.Group();
+glassGroup.name = "glass";
+scene.add(glassGroup);
+let opening01 = 0;
+let frontGlass = null; // { mesh, material, x } once the cart has loaded
+const setOpen = (k) => {
+  opening01 = k;
+  if (!frontGlass) return;
+  const { mesh, material, x, fade } = frontGlass;
+  mesh.position.x = x + k * 0.85;
+  const t = Math.min(1, Math.max(0, (k - 0.55) / 0.45));
+  material.opacity = fade * (1 - t * t * (3 - 2 * t));
+  mesh.visible = k < 0.999;
+};
 let glow = 0;
 let lampParts = null; // { material, light } once the cart has loaded
 const setGlow = (k) => {
@@ -118,6 +149,7 @@ const three = createThreeWriter({
   view: { camera, canvas },
   custom: {
     glow: (_lamp, k) => setGlow(k),
+    open: (_glass, k) => setOpen(k),
     lens: (cam, mm) => {
       lens = mm;
       cam.setFocalLength(mm);
@@ -127,10 +159,11 @@ const three = createThreeWriter({
 const writer = composeWriters(routeWriters(isDomNode, createDomWriter(), three), frame);
 const engine = createEngine({ clock: createFrameClock(), writer });
 
-const nodes = { rig, tilt, camera, cart: cartGroup, lamp: lampGroup };
+const nodes = { rig, tilt, camera, cart: cartGroup, lamp: lampGroup, glass: glassGroup };
 const node = (name, props = {}) => {
   if (name === "letter") return openingLetters[props.i];
   if (name === "intro") return openingAround[props.i];
+  if (name === "name") return nameEls[props.i];
   const found = nodes[name];
   if (!found) throw new Error(`no node named ${name}`);
   return found;
@@ -189,7 +222,7 @@ const light = bytesOf(`${MODELS}studio.hdr`)
   });
 
 // Trays 1 to 3 are the front row, 4 to 6 the back; one kind in each.
-const KINDS = ["tahu-isi", "pisang-goreng", "bakwan", "cireng", "risoles", "mendoan"];
+const PILE_KINDS = KINDS.map((k) => k.id);
 
 /** Fills each tray with the pile Blender's rigid-body drop left there (models/piles.json). */
 function fillTrays(parts, piles, kinds) {
@@ -209,7 +242,7 @@ function fillTrays(parts, piles, kinds) {
       const mine = rows.filter((r) => r[0] === vi);
       if (!mine.length) return;
       const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, mine.length);
-      inst.name = `${KINDS[i]}-pile-${vi}`;
+      inst.name = `${PILE_KINDS[i]}-pile-${vi}`;
       mine.forEach((r, n) => {
         v.set(r[1], r[2], r[3]);
         q.set(r[4], r[5], r[6], r[7]);
@@ -226,7 +259,7 @@ const cartReady = Promise.all([
   glb("gerobak"),
   glb("props"),
   bytesOf(`${MODELS}piles.json`).then((b) => JSON.parse(new TextDecoder().decode(b))),
-  ...KINDS.map((k) => glb(`${k}-pile`)),
+  ...PILE_KINDS.map((k) => glb(`${k}-pile`)),
 ]).then(([cartGltf, propsGltf, piles, ...kinds]) => {
   const cart = cartGltf.scene;
   cart.name = "gerobak";
@@ -246,6 +279,15 @@ const cartReady = Promise.all([
     bulb.parent.add(light);
     lampParts = { material: bulb.material, light };
     setGlow(glow);
+  }
+  // the front pane gets its own copy of the glass, so it can fade without the other panes
+  const front = parts["glass-front"];
+  if (front) {
+    const material = front.material.clone();
+    material.transparent = true;
+    frontGlass = { mesh: front, material, x: front.position.x, fade: material.opacity };
+    front.material = material;
+    setOpen(opening01);
   }
   fillTrays(parts, piles, kinds);
 });

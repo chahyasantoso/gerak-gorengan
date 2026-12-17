@@ -170,6 +170,40 @@
         "probe": "wide again",
         "after": 900
       }
+    ],
+    [
+      {
+        "sweep": "progress",
+        "from": 0.38,
+        "to": 0.55,
+        "ms": 1600
+      },
+      {
+        "probe": "masuk",
+        "after": 1000
+      },
+      {
+        "sweep": "progress",
+        "from": 0.55,
+        "to": 0.47,
+        "ms": 500,
+        "after": 200
+      },
+      {
+        "probe": "half way back",
+        "after": 900
+      },
+      {
+        "sweep": "progress",
+        "from": 0.47,
+        "to": 1,
+        "ms": 1800,
+        "after": 200
+      },
+      {
+        "probe": "closed",
+        "after": 1200
+      }
     ]
   ],
   "settle": 2000

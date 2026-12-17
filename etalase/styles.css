@@ -74,8 +74,23 @@ body { margin: 0; font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antial
 }
 .body { margin: 18px 0 0; max-width: 34ch; font-size: 17px; color: var(--mute); text-wrap: pretty; }
 
+/* Masuk: the six kinds, two to a row, each settling into its cell. */
+.names {
+  list-style: none; margin: 28px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px var(--gutter);
+  max-width: 26rem;
+}
+.names li {
+  display: block; padding: 10px 0 0; border-top: 1px solid rgba(28, 26, 23, 0.18);
+  font-family: "Instrument Serif", serif; font-size: clamp(22px, 2vw, 30px); line-height: 1.1;
+  opacity: 0; will-change: transform, opacity;
+}
+.names .num { display: block; margin-bottom: 4px; font: 600 11px/1 "DM Sans", sans-serif; letter-spacing: 0.08em; color: var(--gold); }
+
 @media (max-aspect-ratio: 1/1) {
   .pin { align-items: end; padding-bottom: 7vh; }
+  .names { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; gap: 8px var(--gutter); max-width: none; }
+  .names li { font-size: 20px; padding-top: 8px; }
   .copy {
     grid-column: 1 / -1;
     max-width: none;

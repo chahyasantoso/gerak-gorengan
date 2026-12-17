@@ -28,6 +28,7 @@ export const SCENES = [
     kicker: "Lebih dekat",
     title: "Masuk ke balik kaca.",
     body: "Tumpukan yang masih hangat, satu baki untuk tiap rasa.",
+    names: true, // the six kinds settle into a grid under the words
     camera: { center: [0.24, 0, 0.96], radius: 0.42, elev: 30, azim: 0, lens: 40, fill: 0.9, side: -0.07 },
   },
   {
@@ -52,6 +53,16 @@ export const SCENES = [
     body: "Contoh tempat: Jl. Kenanga No. 12, depan sekolah. Contoh jam buka: 15.00 sampai 22.00.",
     camera: { center: [0, 0, 0.9], radius: 1.0, elev: 4, azim: 0, lens: 50, fill: 0.42, side: -1.1 },
   },
+];
+
+/** The six kinds, in tray order: trays 1 to 3 are the front row, 4 to 6 the back. */
+export const KINDS = [
+  { id: "tahu-isi", name: "Tahu isi" },
+  { id: "pisang-goreng", name: "Pisang goreng" },
+  { id: "bakwan", name: "Bakwan" },
+  { id: "cireng", name: "Cireng" },
+  { id: "risoles", name: "Risoles" },
+  { id: "mendoan", name: "Mendoan" },
 ];
 
 /** How long each scene holds the camera still past its ends, in screens of scroll. */
