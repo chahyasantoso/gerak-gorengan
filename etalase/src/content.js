@@ -51,6 +51,7 @@ export const SCENES = [
   },
   {
     id: "tutup",
+    screens: 2, // the lamp goes out and the cart rolls away while the words stay
     kicker: "Sudah malam",
     title: "Sampai besok.",
     body: "Contoh tempat: Jl. Kenanga No. 12, depan sekolah. Contoh jam buka: 15.00 sampai 22.00.",
@@ -68,6 +69,10 @@ export const KINDS = [
   { id: "risoles", name: "Risoles", price: "Rp2.500", tint: "#F1D9BB" },
   { id: "mendoan", name: "Mendoan", price: "Rp2.000", tint: "#E3E8D0" },
 ];
+
+/** How far the cart rolls away at closing time, in metres, and its wheels' radius (blender/assets/gerobak.py). */
+export const ROLL = 3.2;
+export const WHEEL_R = 0.28;
 
 /** Where the plate sits on the studio floor, in Blender's space; a piece rests this high on it. */
 export const PLATE = [0.3, -2.6, 0];

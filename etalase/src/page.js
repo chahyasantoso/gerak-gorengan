@@ -189,9 +189,20 @@ const setStudio = () => {
   const i = Math.max(0, Math.min(tints.length - 1, Math.floor(tint)));
   const j = Math.min(tints.length - 1, i + 1);
   const mixed = tints[i].clone().lerp(tints[j], tint - i);
-  scene.background.copy(studioColor).lerp(mixed, wash);
+  scene.background.copy(studioColor).lerp(mixed, wash).lerp(DUSK, dusk);
   key.target.position.copy(plateGroup.position).multiplyScalar(wash);
   key.position.copy(keyHome).add(key.target.position);
+};
+// Evening at closing time: the studio warms and dims a little, so the lamp going out reads.
+const DUSK = new THREE.Color("#DDD0BF");
+const KEY_LIGHT = key.intensity;
+const ENVIRONMENT = scene.environmentIntensity;
+let dusk = 0;
+const setDusk = (k) => {
+  dusk = k;
+  setStudio();
+  key.intensity = KEY_LIGHT * (1 - 0.35 * k);
+  scene.environmentIntensity = ENVIRONMENT * (1 - 0.3 * k);
 };
 let glow = 0;
 let lampParts = null; // { material, light } once the cart has loaded
@@ -202,7 +213,68 @@ const setGlow = (k) => {
   lampParts.light.intensity = 1.6 * k;
 };
 
-const draw = () => renderer.render(scene, camera);
+// The wheels turn about their axles (Blender's y, three's z) as the cart rolls at closing.
+let wheels = [];
+let wheelTurn = 0;
+const setWheels = (deg) => {
+  wheelTurn = deg;
+  for (const w of wheels) w.mesh.rotation.z = w.rest + THREE.MathUtils.degToRad(deg);
+};
+
+// Steam over the wok: soft sprites spread over one count of `rise`, each going up, widening and
+// fading as it goes; `puff` says how much shows. They sit in a group on the wok, so they leave with the cart.
+// The engine writes `steam` (it keeps the place it had at its first write), so the sprites go in
+// `steamAt`, which the page moves onto the wok once the props load.
+const steamGroup = new THREE.Group();
+steamGroup.name = "steam";
+const steamAt = new THREE.Group();
+steamGroup.add(steamAt);
+cartGroup.add(steamGroup);
+const STEAM_SPRITES = 9;
+const steamSprites = (() => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.45, "rgba(255,255,255,0.45)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return Array.from({ length: STEAM_SPRITES }, () => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: "#ffffff", transparent: true, depthWrite: false, opacity: 0 }));
+    s.visible = false;
+    steamAt.add(s);
+    return s;
+  });
+})();
+// the engine turns this hand (never drawn); a full turn carries each sprite once from the oil to the top
+const steamClock = new THREE.Object3D();
+steamClock.name = "steamClock";
+let puff = 0;
+const setSteam = (_k, v) => {
+  puff = v;
+  drawSteam();
+};
+const drawSteam = () => {
+  const rise = steamClock.rotation.z / (2 * Math.PI);
+  steamSprites.forEach((s, i) => {
+    const phase = (((rise + i / STEAM_SPRITES) % 1) + 1) % 1;
+    const a = puff * 0.42 * Math.pow(Math.sin(Math.PI * phase), 1.5);
+    s.visible = a > 0.002;
+    s.material.opacity = a;
+    const drift = Math.sin(phase * 3.1 + i * 1.7) * 0.035 + (i % 3 - 1) * 0.02;
+    s.position.set(drift, 0.02 + phase * 0.34, (i % 2 ? 1 : -1) * 0.02);
+    s.scale.setScalar(0.06 + 0.16 * phase);
+  });
+};
+
+const draw = () => {
+  drawSteam();
+  renderer.render(scene, camera);
+};
 
 // --- One engine: the DOM writer for the words, the three.js writer for the scene, one render a tick.
 const frame = renderOnce(draw);
@@ -211,6 +283,9 @@ const three = createThreeWriter({
   view: { camera, canvas },
   custom: {
     glow: (_lamp, k) => setGlow(k),
+    wheel: (_cart, deg) => setWheels(deg),
+    dusk: (_studio, k) => setDusk(k),
+    puff: (_steam, k) => setSteam("puff", k),
     open: (_glass, k) => setOpen(k),
     show: (_plate, k) => setPlate(k),
     ny: (pile, k) => setPile(pile, "ny", k),
@@ -243,6 +318,8 @@ const nodes = {
   plate: plateGroup,
   spin: spinGroup,
   studio: studioNode,
+  steam: steamGroup,
+  steamClock,
 };
 const node = (name, props = {}) => {
   if (name === "letter") return openingLetters[props.i];
@@ -407,6 +484,19 @@ const cartReady = Promise.all([
     frontGlass = { mesh: front, material, x: front.position.x, fade: material.opacity };
     front.material = material;
     setOpen(opening01);
+  }
+  // the wheels, for the roll at closing time
+  wheels = ["wheel-l", "wheel-r"].filter((n) => parts[n]).map((n) => ({ mesh: parts[n], rest: parts[n].rotation.z }));
+  setWheels(wheelTurn);
+  // the steam sits over the middle of the wok's oil
+  const oil = propsGltf.scene.getObjectByName("wok-oil");
+  if (oil) {
+    cartGroup.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(oil);
+    const top = box.getCenter(new THREE.Vector3());
+    top.y = box.max.y;
+    cartGroup.worldToLocal(top);
+    steamAt.position.copy(top);
   }
   fillTrays(parts, piles, kinds);
   cart.updateMatrixWorld(true);

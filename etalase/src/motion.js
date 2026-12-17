@@ -5,7 +5,7 @@
 // The rule: what the camera and the cart do follows the scroll; what happens when the page
 // opens (the title, the lamp) plays once on its own clock.
 import { arc, ease, easeTo, keyframes, kick, springTo, stagger } from "gerak/moves";
-import { KINDS, SCENES, SPANS, stage } from "./content.js";
+import { KINDS, ROLL, SCENES, SPANS, WHEEL_R, stage } from "./content.js";
 
 const PARTS = ["rig", "tilt", "camera"];
 const at = (id) => SPANS[SCENES.findIndex((s) => s.id === id)];
@@ -125,6 +125,102 @@ const LAMP_ON = {
   ],
 };
 
+/**
+ * Tutup, closing time. The scene is two screens: the camera arrives and holds, the evening
+ * comes in on the way, the lamp goes out a little after, and then the cart rolls away to the
+ * right with its wheels turning for the distance. Steam rises from the wok from arrival until
+ * the cart is nearly gone.
+ */
+const TUTUP = () => {
+  const ambil = at("ambil");
+  const tutup = at("tutup");
+  const len = tutup.end - tutup.start;
+  const flightFrom = ambil.end + ambil.hold;
+  const flightTo = tutup.start - tutup.hold;
+  return {
+    steamFrom: flightFrom + (flightTo - flightFrom) * 0.5,
+    lampOff: tutup.start + len * 0.1,
+    rollFrom: tutup.start + len * 0.3,
+    steamTo: tutup.start + len * 0.8,
+    duskFrom: flightFrom,
+    duskTo: flightTo,
+  };
+};
+/** The roll: `x` in metres, and the wheels' turn in degrees for that distance, eased in like a push. */
+const ROLL_STOPS = (() => {
+  const { rollFrom } = TUTUP();
+  const wheel = (-ROLL / WHEEL_R) * (180 / Math.PI);
+  return {
+    stops: [
+      { at: 0, to: { x: 0, wheel: 0 } },
+      { at: rollFrom, to: { x: 0, wheel: 0 } },
+      { at: 1, to: { x: ROLL, wheel }, ease: ease.quadIn },
+    ],
+  };
+})();
+/** The evening: `dusk` 0 to 1 over the flight to Tutup, so the lamp going out reads. */
+const DUSK = (() => {
+  const { duskFrom, duskTo } = TUTUP();
+  return {
+    stops: [
+      { at: 0, to: { dusk: 0 } },
+      { at: duskFrom, to: { dusk: 0 } },
+      { at: duskTo, to: { dusk: 1 } },
+      { at: 1, to: { dusk: 1 } },
+    ],
+    smooth: true,
+  };
+})();
+/** The lamp going out at closing: two flickers, then it fades. From wherever it is. Times in ms. */
+const LAMP_OUT = {
+  stops: [
+    { at: 70, to: { glow: 0.3 } },
+    { at: 150, to: { glow: 0.85 } },
+    { at: 260, to: { glow: 0.12 } },
+    { at: 900, to: { glow: 0 }, ease: ease.cubicOut },
+  ],
+};
+/** The lamp coming back on, scrolling back up from closing. */
+const LAMP_BACK = {
+  stops: [
+    { at: 120, to: { glow: 0.6 } },
+    { at: 200, to: { glow: 0.2 } },
+    { at: 800, to: { glow: 1 }, ease: ease.cubicOut },
+  ],
+};
+/**
+ * Steam: a clock hand (`rotate`, in degrees) goes round while it rises, and the page spreads its
+ * sprites over one turn; `puff` is how much shows. A turn is an angle, so the hand can keep going
+ * round with no seam, and it always stops on a whole turn, so it rests where it started.
+ */
+const STEAM_RATE = 0.35 * 360; // degrees a second
+const STEAM_RAMP = 1500; // ms to come up to speed
+/** The hand speeding from where it is to the steady rate over the ramp, then steady; never ends. */
+const riseUp = (t, start) => {
+  const r0 = start.pose.rotate ?? 0;
+  const v0 = (start.speed?.rotate ?? 0) / 1000;
+  const v = STEAM_RATE / 1000;
+  const tr = Math.min(t, STEAM_RAMP);
+  return { rotate: r0 + v0 * tr + ((v - v0) * tr * tr) / (2 * STEAM_RAMP) + v * (t - tr) };
+};
+/** The hand slowing evenly to a stop on the next whole turn it can reach. */
+const riseDown = (t, start) => {
+  const r0 = start.pose.rotate ?? 0;
+  const v0 = Math.max(0, (start.speed?.rotate ?? 0) / 1000);
+  // the shortest stop at this speed is v0 * RAMP / 2; carry on to the whole turn past it
+  const target = Math.ceil((r0 + (v0 * STEAM_RAMP) / 2) / 360 - 1e-9) * 360;
+  const d = target - r0;
+  if (d <= 1e-6) return null;
+  if (v0 > 1e-4) {
+    const T = (2 * d) / v0; // even slowing from v0 to 0 over T covers d
+    if (t >= T) return t > T + 1 ? null : { rotate: target };
+    return { rotate: r0 + v0 * t - (v0 * t * t) / (2 * T) };
+  }
+  // barely moving: glide over in a second and a half
+  if (t >= STEAM_RAMP) return t > STEAM_RAMP + 1 ? null : { rotate: target };
+  return { rotate: r0 + d * ease.sineInOut(t / STEAM_RAMP) };
+};
+
 export default function motion({ engine, node }) {
   const now = () => engine.time().current;
   const raw = engine.value(0);
@@ -159,6 +255,10 @@ export default function motion({ engine, node }) {
   // --- The cart turns on the scroll.
   const cart = engine.element(node("cart"), {});
   cart.run(keyframes, TURN, { time: scroll });
+
+  // The roll away at closing time, on its own lane so the turn above keeps its keys.
+  cart.lane("roll", { mode: "replace" });
+  cart.run(keyframes, ROLL_STOPS, { time: scroll, lane: "roll" });
 
   // --- The front glass and the six names, both on the scroll.
   const glass = engine.element(node("glass"), { open: 0 });
@@ -307,8 +407,30 @@ export default function motion({ engine, node }) {
     return true;
   };
 
-  // --- The lamp: off until the page opens.
+  // --- The lamp: off until the page opens, and out again at closing time.
   const lamp = engine.element(node("lamp"), { glow: 0 });
+  const tutup = TUTUP();
+  engine.cross(scroll, tutup.lampOff, (way) => {
+    if (!opened) return;
+    lamp.run(keyframes, way === "forward" ? LAMP_OUT : LAMP_BACK, { at: onBeat() });
+  });
+
+  // --- Tutup: the evening comes in on the scroll; steam rises from the wok on the clock while
+  // the cart is there. `rise` keeps going at an even rate, ramped up and down so it never jerks.
+  studio.lane("dusk", { mode: "replace" });
+  studio.run(keyframes, DUSK, { time: scroll, lane: "dusk" });
+  const steam = engine.element(node("steam"), { puff: 0 });
+  const hand = engine.element(node("steamClock"), {});
+  const steamOn = (t0) => {
+    hand.run(riseUp, {}, { at: t0 });
+    steam.run(easeTo, { to: { puff: 1 }, ms: 1400, ease: ease.cubicOut }, { at: t0 });
+  };
+  const steamOff = (t0) => {
+    steam.run(easeTo, { to: { puff: 0 }, ms: 1100, ease: ease.cubicOut }, { at: t0 });
+    hand.run(riseDown, {}, { at: t0 });
+  };
+  engine.cross(scroll, tutup.steamFrom, (way) => (way === "forward" ? steamOn(onBeat()) : steamOff(onBeat())));
+  engine.cross(scroll, tutup.steamTo, (way) => (way === "forward" ? steamOff(onBeat()) : steamOn(onBeat())));
 
   // --- The opening words: the title's letters rise in one after another, then the lines
   // around it. All wait unseen until `open`.
@@ -339,7 +461,8 @@ export default function motion({ engine, node }) {
     around.forEach((el, i) => {
       el.run(easeTo, { to: { opacity: 1, y: 0 }, ms: 600, ease: ease.cubicOut }, { at: after + i * 120 });
     });
-    lamp.run(keyframes, LAMP_ON, { at: t0 + 300 });
+    // opened already past closing time (a reload at the bottom): the lamp stays out
+    if (raw.current < tutup.lampOff) lamp.run(keyframes, LAMP_ON, { at: t0 + 300 });
   };
 
   return {
