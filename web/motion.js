@@ -134,6 +134,7 @@ export function motion({ engine, node, touch = false }) {
   const page = engine.element(node("page"), { v: 0 }); // the whole scroll, for the sections after the menu
   page.run((t) => ({ v: t }), {}, { time: scroll });
   const view = engine.element(node("view"), { h: 900, s: 0, e: 0, b: 0 }); // the stage's height, and its room and spread at each side
+  const bar = engine.element(node("bar"), { open: 0 }); // how much a phone's browser has opened up below
   // The opening's scene for the window's shape; see opening.js.
   const sceneFor = (h, e, b) => {
     const L = layout(h, e);
@@ -276,10 +277,10 @@ export function motion({ engine, node, touch = false }) {
   show("pile", PILE, BUNGKUS + 178); // under the lime from there on
   show("bags", PILE + 60, TOTAL + 1);
   const onRoad = during("road", GEROBAK - 2, BUNGKUS + 176);
-  const cam = engine.derive(node("camera"), [onRoad, view], ({ v }, { h, s, e, b }) => cameraAt(v, h, e, s, b));
+  const cam = engine.derive(node("camera"), [onRoad, view, bar], ({ v }, { h, s, e, b }, { open }) => cameraAt(v, h, e, s, b, open));
   const chilli = cabe({ engine, node, page: during("cabe", CABE - 2, PILE + 130), view, cam });
   const panel = engine.element(node("panel-hand"), { play: 0, pull: 0 });
-  const heaps = pile({ engine, node, page: during("pile", PILE, BUNGKUS + 176), view, cam, hand: panel });
+  const heaps = pile({ engine, node, page: during("pile", PILE, BUNGKUS + 176), view, bar, cam, hand: panel });
   const { wheel } = gerobak({ engine, node, page: onRoad, view, cam });
   const praise = reviews({ engine, node, page: during("reviews", PILE, BUNGKUS + 176), view, raw, cam, wheel });
   const { bagEl, ...picking } = heaps;
@@ -361,6 +362,8 @@ export function motion({ engine, node, touch = false }) {
     // The stage's height and the room at each side of its middle 1440, in units.
     // `b` is how much of the screen can still open up below, when a phone's browser hides its bar.
     room: (h, s, b = 0) => view.run(easeTo, { to: { h, s, e: Math.min(s, STAGE.spread), b }, ms: 1 }),
+    // `open` is how much of `b` is on screen now.
+    bar: (open) => bar.run(easeTo, { to: { open }, ms: calm ? 1 : 220 }),
     ...chilli,
     ...picking,
     ...bag,

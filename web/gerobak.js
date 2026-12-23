@@ -22,14 +22,14 @@ const reach = (e, scale) => {
 
 // The camera, as a pose: `k` the size of everything standing at the pile, (ox, oy) how far it has
 // drifted, `out` 0 to 1 how far the zoom is, `roll` how far the cart has rolled off at the end.
-export function cameraAt(v, h, e, s, b = 0) {
+export function cameraAt(v, h, e, s, b = 0, open = 0) {
   const { cart } = layout(h, e);
   const { middle, size } = reach(e, cart.scale);
   const k = Math.exp(Math.log(size) * smooth(GEROBAK, GEROBAK + 165, v));
   const out = (1 - k) / (1 - size); // straight in k, so the zoom keeps one still point
   const roll = rollAt(v, h + b, s);
   const bump = 5 * Math.abs(Math.sin(roll / 90)); // the road is not smooth
-  return { k, out, roll, ox: (cart.x - 720 - (middle - 720) * size) * out - roll, oy: (cart.y - h - FOOT * size) * out - bump };
+  return { k, out, roll, ox: (cart.x - 720 - (middle - 720) * size) * out - roll, oy: (cart.y - h - FOOT * size + open / 2) * out - bump };
 }
 export const seen = (cam, h, x, y) => ({ x: 720 + (x - 720) * cam.k + cam.ox, y: h + (y - h) * cam.k + cam.oy });
 

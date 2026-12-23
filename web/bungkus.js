@@ -79,15 +79,15 @@ export function bungkus({ engine, node, page, view, raw, bag, hand }) {
 }
 
 // Where the bag stands and how big it is: `corner` is its pose while picking, `L` the layout with its
-// place at the end and in the panel.
-export function bagAt(corner, L, v, { play, pull }) {
+// place at the end and in the panel. `more` is how much a phone's browser has opened up below.
+export function bagAt(corner, L, v, { play, pull }, more = 0) {
   const open = play > 0;
   const end = open ? L.panel.bag : L.bag;
   const m = open ? smooth(0.14, STEP, play) : packed(v);
   const size = mix(corner.scale, end.scale, m);
   return {
     x: mix(corner.x, end.x, m) + (open ? pull * m * (L.panel.right + 40 - L.panel.edge) : 0),
-    y: mix(corner.y, end.y, m) - (open ? 0 : 90 * Math.sin(Math.PI * m)),
+    y: mix(corner.y, end.y + more / 2, m) - (open ? 0 : 90 * Math.sin(Math.PI * m)),
     rotate: corner.rotate - 9 * Math.sin(Math.PI * m),
     scaleX: size,
     scaleY: size,

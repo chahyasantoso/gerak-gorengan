@@ -18,7 +18,7 @@ const settle = (a, b, v) => {
   return 1 + 2.3 * u * u * u + 1.3 * u * u;
 };
 
-export function pile({ engine, node, page, view, cam, hand }) {
+export function pile({ engine, node, page, view, bar, cam, hand }) {
   engine.derive(node("pile"), [page], ({ v }) => ({ opacity: v > PILE ? 1 : 0 }));
   engine.derive(node("field-pile"), [page], ({ v }) => ({ rise: smooth(PILE + 6, PILE + 92, v) }));
 
@@ -64,16 +64,16 @@ export function pile({ engine, node, page, view, cam, hand }) {
     })),
   );
 
-  const bag = engine.derive(node("bag"), [page, view, hand], ({ v }, room, open) => {
-    const { h, s, e, b } = room;
+  const bag = engine.derive(node("bag"), [page, view, hand, bar], ({ v }, room, hand, { open }) => {
+    const { h, s, e } = room;
     const L = layout(h, e);
     const corner = {
       x: L.corner.x + (560 + Math.max(0, s)) * (1 - settle(PILE + 78, PILE + 126, v)),
-      y: h + b * 0.5 + BAG.drop,
+      y: h + open + BAG.drop,
       scale: L.corner.scale,
       rotate: 14 * (1 - smooth(PILE + 78, PILE + 130, v)),
     };
-    return bagAt(corner, L, v, open);
+    return bagAt(corner, L, v, hand, open);
   });
   engine.derive(node("bag-front"), [bag], (b) => ({ ...b }));
   const pill = engine.element(node("pill"), { scale: 1, y: 0 });

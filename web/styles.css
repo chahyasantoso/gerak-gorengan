@@ -771,6 +771,18 @@ body {
   height: 100svh;
 }
 
+/* These go along when the browser's bar comes or goes (followBar in page.js). */
+.is-narrow :is(.lead p, .copy, .beside, .receipt, .shop, .rest, .food, .strip, .item:not(.over) > .word) {
+  will-change: transform, translate;
+  transition: translate 0.22s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-narrow * {
+    transition: none !important;
+  }
+}
+
 /* A phone: about two units to a pixel, so the small type is set twice as big. */
 .is-narrow .home {
   width: 300px;

@@ -281,6 +281,7 @@ let below = 0;
 let slow = false; // a phone: the page is scrolled further for the same way (travel.js)
 const probe = make("div", "probe", document.body); // as tall as what is seen now, with the browser's bars or without
 const lowProbe = make("div", "probe is-low", document.body); // as tall as what is seen with all its bars showing
+let open = 0; // how much of `below` is on screen now: 0 while the browser's bars show, all of it when they are gone
 let range = 1; // how many px the page scrolls from start to end
 let measured = "";
 const set = (word, { size, top }) => {
@@ -343,13 +344,35 @@ function measure() {
   return true;
 }
 measure();
+// What stands at the page's bottom edge goes along with it, and what stands in the middle half as far: only
+// shifted, so the page is not laid out again. styles.css and motion.js ease it.
+const MIDDLE = 0.5;
+const followers = [
+  ...[...stage.querySelectorAll(".lead p, .copy, .beside, .receipt, .shop")].map((el) => [el, 1]),
+  ...[...stage.querySelectorAll(".item:not(.over) > .word, .rest, .food, .strip")].map((el) => [el, MIDDLE]),
+];
+function followBar() {
+  const screen = window.visualViewport;
+  if (screen && screen.scale !== 1) return; // zoomed in with two fingers
+  const seen = (screen?.height ?? probe.clientHeight) / unit;
+  const to = Math.max(0, Math.min(below, seen - height));
+  if (Math.abs(to - open) < 0.5) return;
+  open = to;
+  for (const [el, share] of followers) el.style.translate = `0 ${open * share}px`;
+  input.bar(open);
+}
 addEventListener("resize", () => {
+  refit();
+  followBar();
+});
+window.visualViewport?.addEventListener("resize", followBar);
+function refit() {
   const [was, v] = [slow, now];
   if (!measure()) return; // only a browser's bar came or went
   input.room(height, side, below);
   // Turned on its side, or back: stay at the same place in the story.
   if (slow !== was) scrollTo({ top: topOf(v), behavior: "instant" });
-});
+}
 
 // Bubbles are drawn, not elements: a rim of light, and a glint at the top left.
 const bubbles = createCanvasWriter({
@@ -408,6 +431,7 @@ const input = motion({
 });
 if (reducedMotion()) input.calm(true);
 input.room(height, side, below);
+followBar();
 
 let openedAt = 0;
 const scroll = scrollValue(engine, { section: track, span: "pin" });
@@ -514,7 +538,7 @@ const inWok = () => now < 200;
 const grips = foods.map((food, i) =>
   draggable(
     food,
-    () => layout(height, spread).food,
+    () => layout(height, spread).food + open * MIDDLE,
     {
       hold: (x, y) => input.hold(i, x, y),
       drop: () => input.drop(i),
