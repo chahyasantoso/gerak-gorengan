@@ -459,7 +459,7 @@ const scroll = scrollValue(engine, { section: track, span: "pin" });
 let scrolledAt = -Infinity;
 addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true });
 const gliding = () => performance.now() - scrolledAt < 100; // a finger that lands now only stops the page
-engine.watch(scroll.value, () => {
+scroll.onChange(() => {
   // Its own share counts from the height seen now, so it would jump a little when a phone's bar comes or goes.
   const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
   input.scroll(v);

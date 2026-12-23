@@ -139,6 +139,24 @@ function envelopeAt(events, time, epoch) {
 // src/core/value.ts
 var SPEED_WINDOW = 100;
 var sampleAt;
+function createPausableState(id, at, running) {
+  return { kind: "pausable", id, history: [{ at, n: 0, running }] };
+}
+function pausableAt(value, time) {
+  for (let i = value.history.length - 1; i >= 0; i -= 1) {
+    const entry = value.history[i];
+    if (entry !== void 0 && entry.at <= time)
+      return { n: entry.running ? entry.n + time - entry.at : entry.n, running: entry.running };
+  }
+  return { n: value.history[0]?.n ?? 0, running: false };
+}
+function setRunning(value, at, running, keepFrom) {
+  const { n } = pausableAt(value, at);
+  const entries = value.history.filter((entry) => entry.at < at);
+  entries.push({ at, n, running });
+  const first = entries.findLastIndex((entry) => entry.at <= keepFrom);
+  value.history = first > 0 ? entries.slice(first) : entries;
+}
 function createValueState(id, initial) {
   return {
     kind: "set",
@@ -199,6 +217,8 @@ function valueAt(value, time) {
     }
     case "smooth":
       return smoothStateAt(value, time).n;
+    case "pausable":
+      return pausableAt(value, time).n;
   }
 }
 function speedAt(value, time) {
@@ -232,6 +252,8 @@ function speedAt(value, time) {
     }
     case "smooth":
       return smoothStateAt(value, time).speed;
+    case "pausable":
+      return pausableAt(value, time).running ? 1e3 : 0;
   }
 }
 function settling(value, time) {
@@ -240,6 +262,8 @@ function settling(value, time) {
       return false;
     case "smooth":
       return time < smoothSegmentAt(value, time).lands;
+    case "pausable":
+      return pausableAt(value, time).running;
   }
 }
 function withSample(at, work) {
@@ -387,6 +411,12 @@ function claims(element, run, time, limit = run.segments.length) {
   });
   return names;
 }
+function clockOf(run, time) {
+  return run.time?.kind === "pausable" ? valueAt(run.time, time) : time;
+}
+function numberOf(run) {
+  return run.time?.kind === "pausable" ? void 0 : run.time;
+}
 function segmentAt(run, time, limit) {
   for (let i = Math.min(limit, run.segments.length) - 1; i >= 0; i -= 1) {
     const segment = run.segments[i];
@@ -406,7 +436,7 @@ function runPose(element, run, time, limit = run.segments.length) {
       const learned = learn(element, run, i);
       return {
         ...learned.held,
-        ...movePose(segment.step, learned, run.time, time - segment.from, time)
+        ...movePose(segment.step, learned, numberOf(run), clockOf(run, time) - learned.from, time)
       };
     }
   }
@@ -432,10 +462,13 @@ function moving(element, run, time) {
     case "stop":
       return false;
     case "move": {
-      if (run.derives) return false;
-      if (run.time !== void 0) return settling(run.time, time);
+      const value = numberOf(run);
+      if (value !== void 0) return settling(value, time);
+      if (run.time !== void 0 && !settling(run.time, time)) return false;
       const learned = learn(element, run, i);
-      return segment.step(time - segment.from, learned.start) !== null;
+      const t = clockOf(run, time) - learned.from;
+      if (segment.restsFrom !== void 0 && t >= segment.restsFrom) return false;
+      return segment.step(t, learned.start) !== null;
     }
   }
 }
@@ -448,8 +481,9 @@ function runStatus(element, run, time) {
       return "stopped";
     case "move": {
       const learned = learn(element, run, i);
-      if (run.time !== void 0) return ended(learned, time) ? "ended" : "running";
-      return segment.step(time - segment.from, learned.start) === null ? "ended" : "running";
+      if (numberOf(run) !== void 0) return ended(learned, time) ? "ended" : "running";
+      const t = clockOf(run, time) - learned.from;
+      return segment.step(t, learned.start) === null ? "ended" : "running";
     }
   }
 }
@@ -537,8 +571,8 @@ function learnMove(element, run, i, segment) {
     const now = viewAt(at);
     const before = withSample(at, () => viewAt(at - 1));
     const speed = {};
-    for (const [name, value] of Object.entries(now))
-      speed[name] = (value - (before[name] ?? value)) * 1e3;
+    for (const [name, value2] of Object.entries(now))
+      speed[name] = (value2 - (before[name] ?? value2)) * 1e3;
     const mode = lane.mode;
     const probe = segment.step(0, { at, pose: now, speed, mode });
     const props = new Set(probe === null ? [] : Object.keys(probe));
@@ -549,18 +583,20 @@ function learnMove(element, run, i, segment) {
       }
     const held = {};
     if (i > 0) {
-      for (const [name, value] of Object.entries(runPose(element, run, at, i) ?? {}))
-        if (!props.has(name)) held[name] = value;
+      for (const [name, value2] of Object.entries(runPose(element, run, at, i) ?? {}))
+        if (!props.has(name)) held[name] = value2;
     }
     const begun = { at, pose: pick(now, props), speed: pick(speed, props), mode };
-    const done = run.time !== void 0 && segment.step(readValue(run.time, at), begun) === null;
+    const value = numberOf(run);
+    const done = value !== void 0 && segment.step(readValue(value, at), begun) === null;
     const learned = {
       start: begun,
       props,
       held,
       rest: void 0,
       endedAt: done ? at : void 0,
-      seen: 0
+      seen: 0,
+      from: clockOf(run, at)
     };
     segment.learned = learned;
     return learned;
@@ -648,6 +684,19 @@ function fold(element, run, time) {
   }
   for (const name of claims(element, run, time, last)) run.claimed.add(name);
   run.segments = [latest];
+}
+
+// src/core/rests.ts
+var RESTS = /* @__PURE__ */ Symbol.for("gerak.rests");
+function restsAfter(move, after) {
+  Object.defineProperty(move, RESTS, { value: after });
+}
+function restsFrom(move, params) {
+  if (typeof move !== "function") return void 0;
+  const after = Reflect.get(move, RESTS);
+  if (typeof after !== "function") return void 0;
+  const from = Reflect.apply(after, void 0, [params]);
+  return typeof from === "number" ? from : void 0;
 }
 
 // src/core/starts.ts
@@ -744,6 +793,7 @@ function isExit(args) {
 function derived(t, start, params, world) {
   return params.fn(...params.inputs.map((input) => world.poseOf(input, start.at + t)));
 }
+restsAfter(derived, () => 0);
 function onNewPoses(fn) {
   let last;
   return (...poses) => {
@@ -754,18 +804,6 @@ function onNewPoses(fn) {
     last = { poses, out: out2 };
     return out2;
   };
-}
-function derivedInputs(move, params) {
-  if (move !== derived || typeof params !== "object" || params === null) return void 0;
-  const inputs = Reflect.get(params, "inputs");
-  if (!Array.isArray(inputs)) return void 0;
-  const ids = [];
-  for (const item of inputs) {
-    if (typeof item !== "object" || item === null) continue;
-    const id = Reflect.get(item, "id");
-    if (typeof id === "number") ids.push(id);
-  }
-  return ids;
 }
 function samePose(a, b) {
   const names = Object.keys(a);
@@ -827,6 +865,7 @@ function createEngine(options) {
     if (time === void 0) return step;
     switch (time.kind) {
       case "set":
+      case "pausable":
         return step;
       case "smooth":
         return (t, start) => {
@@ -872,8 +911,12 @@ function createEngine(options) {
     switch (typeof weight) {
       case "number":
         return { kind: "fixed", n: weight };
-      case "object":
-        return { kind: "value", value: stateOf(weight) };
+      case "object": {
+        const value2 = stateOf(weight);
+        if (value2.kind === "pausable")
+          throw new TypeError("gerak: a pausable time cannot be a lane's weight");
+        return { kind: "value", value: value2 };
+      }
     }
   };
   const weightCall = (weight) => {
@@ -1077,6 +1120,7 @@ function createEngine(options) {
         };
       }
       case "smooth":
+      case "pausable":
         return crossWatched(signal, { kind: "value", state }, valueAt(state, clock.now()), entry);
     }
   };
@@ -1125,6 +1169,7 @@ function createEngine(options) {
       if (recover(now, () => active(element2, now), onError)) again = true;
     }
     for (const element2 of leaving) detach(element2);
+    if (leaving.length > 0 && readers.size > 0) again = true;
     for (const element2 of elements) recover(now, () => prune(element2, now - 1), onError);
     horizon = now - 1;
     if (runWatchers(now, onWatchError)) dirty = true;
@@ -1182,7 +1227,7 @@ function createEngine(options) {
         return world.poseOf(other, time);
       }
     };
-    const begin = (lane, runId, step, startAt, time, moveName, derives = false) => {
+    const begin = (lane, runId, step, startAt, time, moveName, rests) => {
       const run = {
         id: runId,
         seq: seq++,
@@ -1190,7 +1235,6 @@ function createEngine(options) {
         move: moveName === "" ? "anonymous" : moveName,
         startAt,
         time,
-        derives,
         segments: [],
         claimed: /* @__PURE__ */ new Set(),
         dropped: false
@@ -1199,6 +1243,7 @@ function createEngine(options) {
         kind: "move",
         from: startAt,
         step: guard(run, stepOn(time, step)),
+        restsFrom: rests,
         learned: void 0
       });
       insertRun(lane, run);
@@ -1290,7 +1335,7 @@ function createEngine(options) {
             startAt,
             time,
             move.name,
-            derivedInputs(move, params) !== void 0
+            restsFrom(move, params)
           );
           if (time !== void 0) use(state, time);
           try {
@@ -1310,18 +1355,31 @@ function createEngine(options) {
             if (runState === void 0 || runState.dropped || !live()) return;
             const now = settleBefore();
             const saved = [...runState.segments];
+            const rests = restsFrom(move, next);
             const step = guard(
               runState,
               stepOn(runState.time, (t, start) => move(t, start, next, own))
             );
             if (now < runState.startAt) {
               runState.segments = [
-                { kind: "move", from: runState.startAt, step, learned: void 0 }
+                {
+                  kind: "move",
+                  from: runState.startAt,
+                  step,
+                  restsFrom: rests,
+                  learned: void 0
+                }
               ];
               starts.push(runState.startAt, state);
             } else if (takenOver(state, runState, now)) return;
             else {
-              runState.segments.push({ kind: "move", from: now, step, learned: void 0 });
+              runState.segments.push({
+                kind: "move",
+                from: now,
+                step,
+                restsFrom: rests,
+                learned: void 0
+              });
               starts.push(now, state);
             }
             try {
@@ -1497,7 +1555,7 @@ function createEngine(options) {
   const smooth = (source, smoothOptions = {}) => {
     const sourceState = stateOf(source);
     if (sourceState.kind !== "set")
-      throw new TypeError("gerak: smooth source must be a value, not a smoothed value");
+      throw new TypeError("gerak: smooth source must be a value, not a smoothed value or a time");
     const stiffness = smoothOptions.stiffness ?? SPRING_STIFFNESS;
     const damping = smoothOptions.damping ?? SPRING_DAMPING;
     if (!Number.isFinite(stiffness) || !(stiffness > 0) || !Number.isFinite(damping) || !(damping > 0))
@@ -1523,6 +1581,43 @@ function createEngine(options) {
     });
     return handle;
   };
+  const pausableTime = (pausableOptions = {}) => {
+    const running = pausableOptions.running ?? true;
+    const made = clock.now();
+    const state = createPausableState(ids++, made, running);
+    const turn = (on) => {
+      failed = void 0;
+      const now = clock.now();
+      if (settling(state, now) === on) return;
+      emit({ kind: on ? "resume" : "pause", time: now, value: state.id });
+      let caught2;
+      const onError = (error) => {
+        caught2 ??= { error };
+      };
+      recover(now, settleBefore, onError);
+      setRunning(state, now, on, now - 200);
+      const changed = /* @__PURE__ */ new Set([...users.get(state) ?? [], ...readers]);
+      recover(now, () => relearn(now, changed), onError);
+      schedule();
+      if (caught2 !== void 0) throw caught2.error;
+    };
+    const handle = {
+      get current() {
+        return valueAt(state, clock.now());
+      },
+      get speed() {
+        return speedAt(state, clock.now());
+      },
+      get running() {
+        return settling(state, clock.now());
+      },
+      pause: () => turn(false),
+      resume: () => turn(true)
+    };
+    values.set(handle, state);
+    emit({ kind: "pausableTime", time: made, value: state.id, running });
+    return handle;
+  };
   return {
     element,
     derive,
@@ -1532,6 +1627,7 @@ function createEngine(options) {
     watch,
     cross,
     time: () => timeSignal,
+    pausableTime,
     onCall: (listener) => {
       listeners.add(listener);
       return () => {
@@ -1608,6 +1704,7 @@ function createManualClock(start = 0) {
 // src/core/reader.ts
 var READERS = "__gerakReaders";
 var TIMELINES = "__gerakTimelines";
+var VIRTUAL_TIME_FLAG = "__gerakVirtualTime";
 var HIDDEN_OPACITY = 0.05;
 function registerReader(reader, readNode) {
   const entry = readNode === void 0 ? { read: reader } : { read: reader, node: readNode };
@@ -1992,6 +2089,7 @@ var follow = (t, start, params, world) => {
   }
   return pose;
 };
+restsAfter(follow, (params) => caught(params).ms);
 
 // src/moves/math/ease.ts
 var BACK = 1.70158;
@@ -2902,6 +3000,38 @@ function unproject3d(point, lens, stage, depth) {
   };
 }
 
+// src/dom/clock.ts
+var FOLLOWS_WITHIN = 100;
+function createFrameClock() {
+  let last = -Infinity;
+  let drawnAt = -Infinity;
+  let waiting = 0;
+  let ticking = false;
+  return {
+    now: () => {
+      const real = performance.now();
+      if (Reflect.get(globalThis, VIRTUAL_TIME_FLAG) === true) return real;
+      if (ticking || waiting > 0 && real - drawnAt < FOLLOWS_WITHIN) return last;
+      last = Math.max(last, real);
+      return last;
+    },
+    schedule: (tick) => {
+      waiting += 1;
+      requestAnimationFrame((time) => {
+        waiting -= 1;
+        last = Math.max(last, time);
+        drawnAt = performance.now();
+        ticking = true;
+        try {
+          tick();
+        } finally {
+          ticking = false;
+        }
+      });
+    }
+  };
+}
+
 // src/dom/canvas.ts
 function particleName(node) {
   const name = Reflect.get(node, "name");
@@ -3157,6 +3287,34 @@ function relayout(engine, elements, change, options) {
   engine.draw();
 }
 
+// src/dom/hidden.ts
+function pauseWhenHidden(time, element) {
+  let onScreen = true;
+  let paused = false;
+  const update = (hidden) => {
+    if (hidden && time.running) {
+      time.pause();
+      paused = true;
+    } else if (!hidden && paused) {
+      paused = false;
+      time.resume();
+    }
+  };
+  const look = () => update(!onScreen || document.hidden);
+  const observer = new IntersectionObserver((entries) => {
+    onScreen = entries.at(-1)?.isIntersecting ?? onScreen;
+    look();
+  });
+  observer.observe(element);
+  document.addEventListener("visibilitychange", look);
+  look();
+  return () => {
+    observer.disconnect();
+    document.removeEventListener("visibilitychange", look);
+    update(false);
+  };
+}
+
 // src/dom/ready.ts
 function ready(promise) {
   if (window.__gerakReady === void 0) {
@@ -3226,13 +3384,29 @@ function scrollValue(engine, options) {
   let current = readScroll(options);
   const value = engine.value(current);
   const stops = /* @__PURE__ */ new Set();
+  const listeners = /* @__PURE__ */ new Set();
   let stopped = false;
   const update = () => {
     if (stopped) return;
     const next = readScroll(options);
     if (next === current) return;
     current = next;
-    value.set(next);
+    let caught2;
+    try {
+      value.set(next);
+    } catch (error) {
+      caught2 = { error };
+    }
+    for (const entry of [...listeners]) {
+      if (!listeners.has(entry)) continue;
+      try {
+        entry.fn(next);
+      } catch (error) {
+        listeners.delete(entry);
+        caught2 ??= { error };
+      }
+    }
+    if (caught2 !== void 0) throw caught2.error;
   };
   const scrollTarget = options?.container ?? window;
   scrollTarget.addEventListener("scroll", update, { passive: true });
@@ -3259,9 +3433,20 @@ function scrollValue(engine, options) {
       stops.add(stop);
       return stop;
     },
+    onChange: (listener) => {
+      if (stopped) return () => {
+      };
+      listener(current);
+      const entry = { fn: listener };
+      listeners.add(entry);
+      return () => {
+        listeners.delete(entry);
+      };
+    },
     stop: () => {
       if (stopped) return;
       stopped = true;
+      listeners.clear();
       scrollTarget.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       observer?.disconnect();
@@ -3406,14 +3591,6 @@ function splitText(node, options) {
 }
 
 // src/dom/index.ts
-function createFrameClock() {
-  return {
-    now: () => performance.now(),
-    schedule: (tick) => {
-      requestAnimationFrame(() => tick());
-    }
-  };
-}
 var TRANSFORM = [
   "x",
   "y",
@@ -3485,6 +3662,22 @@ function matrixDiffers(drawn, written) {
     return false;
   }
 }
+function animationName(animation) {
+  if (typeof CSSTransition !== "undefined" && animation instanceof CSSTransition)
+    return `the CSS transition on ${animation.transitionProperty}`;
+  if (typeof CSSAnimation !== "undefined" && animation instanceof CSSAnimation)
+    return `the CSS animation "${animation.animationName}"`;
+  return animation.id === "" ? "a script's animation" : `the script animation "${animation.id}"`;
+}
+function setBy(node, property) {
+  const names = node.getAnimations().flatMap((animation) => {
+    const effect = animation.effect;
+    if (!(effect instanceof KeyframeEffect) || effect.getComputedTiming().progress === null)
+      return [];
+    return effect.getKeyframes().some((frame) => property in frame) ? [animationName(animation)] : [];
+  });
+  return names.length === 0 ? "" : `, set by ${names.join(" and ")}`;
+}
 function readDom(node, record, cutCount) {
   const box = node.getBoundingClientRect();
   let shown = box.width > 0 && box.height > 0;
@@ -3502,9 +3695,11 @@ function readDom(node, record, cutCount) {
   const reasons = [];
   const wrote = record.styled.opacity;
   if (wrote !== void 0 && Math.abs(Number(style.opacity) - wrote) > 0.02)
-    reasons.push(`its opacity is ${style.opacity}, written ${wrote}`);
+    reasons.push(`its opacity is ${style.opacity}, written ${wrote}${setBy(node, "opacity")}`);
   if (record.transform !== "" && matrixDiffers(style.transform, record.transform))
-    reasons.push(`its transform is ${style.transform}, written ${record.transform}`);
+    reasons.push(
+      `its transform is ${style.transform}, written ${record.transform}${setBy(node, "transform")}`
+    );
   if (undisplayed && poseShows(record.pose)) reasons.push("display is none on it or an ancestor");
   const entry = {
     x: box.x + box.width / 2,
@@ -3858,6 +4053,7 @@ export {
   mix,
   oscillate,
   path,
+  pauseWhenHidden,
   place,
   project3d,
   ready,
