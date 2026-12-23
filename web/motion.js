@@ -14,6 +14,8 @@ import { WMAX, WMIN, advance, fit, lengthOf, spreadLine } from "./type.js";
 import { BLUE, COVERED, OIL, pieceAt, riseOf, smooth, strainerAt, tumble, wokAt } from "./opening.js";
 
 const DEG = 180 / Math.PI;
+const DRIFT = { x: 26, y: 20 }; // how far the pointer draws a piece from its place at most
+const DEPTH = [1, 1.45, 0.7]; // and how much of that each does, in turn
 const OFF = 460; // how far past the screen's edge a waiting piece rests
 
 // The word squeezed or stretched to `target`. The letters nearest the push give way first.
@@ -277,7 +279,21 @@ export function motion({ engine, node, touch = false }) {
   show("pile", PILE, BUNGKUS + 178); // under the lime from there on
   const onRoad = during("road", GEROBAK - 2, BUNGKUS + 176);
   const cam = engine.derive(node("camera"), [onRoad, view, bar], ({ v }, { h, s, e, b }, { open }) => cameraAt(v, h, e, s, b, open));
-  const chilli = cabe({ engine, node, page: during("cabe", COME[0], PILE + 130), view, cam, scroll: page });
+  const { bakwan, chillies, ...chilli } = cabe({ engine, node, page: during("cabe", COME[0], PILE + 130), view, cam, scroll: page });
+  // Each drifts its own way, on a layer inside its own, so nothing that follows the food has to be worked out again.
+  const look = engine.element(node("look"), { x: 0, y: 0 });
+  items.forEach((it, i) => engine.derive(node(`drift-food-${it.id}`), [look], ({ x, y }) => ({ x: x * DRIFT.x * DEPTH[i % 3], y: y * DRIFT.y * DEPTH[i % 3] })));
+  engine.derive(node("drift-bite"), [look, bakwan], ({ x, y }, b) => {
+    const far = smooth(0.4, 0.95, b.scale) / b.scale; // on its heap it lies still
+    return { x: x * DRIFT.x * far, y: y * DRIFT.y * far };
+  });
+  chillies.forEach((el, k) =>
+    engine.derive(node(`drift-chili-${k}`), [look, el], ({ x, y }, { rotate }) => {
+      const [a, far] = [-rotate / DEG, DEPTH[(k + 1) % 3]]; // its layer is turned
+      const [dx, dy] = [x * DRIFT.x * far, y * DRIFT.y * far];
+      return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+    }),
+  );
   const panel = engine.element(node("panel-hand"), { play: 0, pull: 0 });
   const heaps = pile({ engine, node, page: during("pile", PILE, BUNGKUS + 176), view, bar, cam, hand: panel });
   const { wheel } = gerobak({ engine, node, page: onRoad, view, cam });
@@ -369,6 +385,8 @@ export function motion({ engine, node, touch = false }) {
     // The pointer holds piece i at (x, y): stage units, y from the piece's own rest line.
     hold: (i, x, y) => hands[i].hold(x, y),
     drop: (i) => hands[i].drop(),
+    // Everything that is alive drifts softly after the pointer: `x` and `y` are where that is, -1 to 1 from the middle.
+    lookAt: (x, y, quick) => !calm && look.run(springTo, { to: { x, y }, stiffness: quick ? 170 : 60, damping: 14 }), // `quick` keeps up with a shake
     // A tap: the piece hops and spins, `side` -1 to 1 from where it was hit.
     poke: (i, side) =>
       foods[i].run(

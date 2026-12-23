@@ -1,9 +1,9 @@
 // The pile you pick from, and the paper bag. Pink comes up from below with six heaps on it. A tap on
-// a heap sends a piece to the bag; or drag one there yourself. The bag floats at the bottom right.
+// a heap sends a piece to the bag; or drag one there yourself.
 // Positions are stage units from the top of the screen; the heaps stand on its bottom edge, `h`.
 import { clamp, ease, easeTo, kick, mix, springTo } from "gerak/moves";
-import { BAG, GEROBAK, HEAPS, PICK_WORD, PILE } from "./content.js";
-import { bagAt } from "./bungkus.js";
+import { BAG, FLOAT, GEROBAK, HEAPS, PICK_WORD, PILE } from "./content.js";
+import { bagAt, leftAt } from "./bungkus.js";
 import { seen } from "./gerobak.js";
 import { bagFloat, heapAt, layout, rowOf, sizeOf, tagAt } from "./layout.js";
 import { smooth } from "./opening.js";
@@ -64,10 +64,15 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
     })),
   );
 
-  const bag = engine.derive(node("bag"), [page, view, hand, bar], ({ v }, { h, s, e }, hand, { open }) =>
-    bagAt(bagFloat(h, e, s, open), layout(h, e), v, hand, open),
+  const bag = engine.derive(node("bag"), [page, view, hand, bar], ({ v }, { h, s, e, b }, hand, { open }) =>
+    bagAt(bagFloat(h, e, s, open), layout(h, e), v, hand, open, h + b, s),
   );
   engine.derive(node("bag-front"), [bag], (b) => ({ ...b }));
+  // Its disc stays in the corner: it closes as the bag takes off, and opens again under it.
+  engine.derive(node("disc"), [page, view, hand, bar], ({ v }, { h, s, e }, hand, { open }) => {
+    const { x, y, scale } = bagFloat(h, e, s, open);
+    return { x, y: y - FLOAT.up * scale, scale: scale * (1 - smooth(0, 0.45, leftAt(v, hand))) };
+  });
   const fill = engine.element(node("fill"), { n: 0 });
 
   let calm = false;

@@ -145,8 +145,9 @@ export const HEAPS = [
 ];
 // The bag; `mouth` is how high its rim is.
 export const BAG = { scale: 0.47, mouth: 374, w: 362 };
-// It floats above the bottom right corner: `gap` from the edges, `share` of its full size.
-export const FLOAT = { gap: 40, share: 0.64 };
+// Until the end it is an icon at the bottom right corner, on a white disc `gap` from the edges. The disc's middle is
+// `up` above the bag's foot and its radius is `r`, in the bag's own units, so that the bag's top pokes out of it.
+export const FLOAT = { gap: 36, up: 118, r: 250, wide: 0.3, narrow: 0.344 };
 
 // The cart at the end of the zoom: its picture (1920 x 1536) with `middle` and `counter` the point it is
 // placed by, `foot` where its wheel stands, and `inside` its window: left, top, right, bottom. What is

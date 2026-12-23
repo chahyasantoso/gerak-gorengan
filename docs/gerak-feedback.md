@@ -229,6 +229,37 @@ Open: nothing in this round is changed in gerak yet. New findings are added here
 - **Suggestion:** a drag helper, or a recipe in the docs, that does this for touch. And a page check that swipes at a
   slant over draggable things: no check so far uses a finger.
 
+### 26. Squeezing or turning a picture can make the browser draw it again in every frame
+
+- **What happened:** in the wok and the strainer the pieces turn and are squeezed a little (`scaleY`). The picture and its
+  shadow, each on a layer of its own, were drawn again in every frame: over 2,000 drawing tasks in the opening. On the
+  phone, parts of the gorengan went missing. Taking the layers away for that stretch halved it, but giving twelve
+  pictures their layers back at once let shadows appear before their food. Food and shadow are now canvases, drawn
+  once: 114 tasks for the same stretch.
+- **Suggestion:** say in the docs which poses are cheap on a phone and which are not, with the canvas as the way out. A
+  check could count drawing tasks for each stretch of a sweep: every motion check passed while the phone could not
+  keep up.
+
+### 27. A phone's address bar changes the height in the middle of a scroll
+
+- **What happened:** the scene was laid out for the height with the bar showing. When the bar went away, things that
+  waited just below the screen came into view. Laying the scene out again for the new height made it jump. Now it is
+  laid out once, whatever waits below or fills the screen reaches down to the full height, and what stands at the
+  bottom edge follows the bar with a short ease.
+- **Suggestion:** a recipe in the docs with the two heights (`svh` and `lvh`), and a page check that runs with a part of
+  the view hidden. Desktop browsers have no such bar, so nothing showed this before a real phone did.
+
+### 28. What waits outside the screen is not drawn ahead
+
+- **What happened:** the cart and the market waited just below the screen, in the belief that the browser would draw
+  them there. A trace showed that it drew nothing until they came in, and then all of it in one frame. Now, once the
+  page rests at the pile, they stand in place for 250 ms at 1% opacity and then wait as a speck on the screen, just as
+  faint. In the test on the PC no frame of the zoom out was late after that.
+- **Also:** opening the bag drew a layer as large as the screen again in every frame, because the scrim faded without a
+  layer of its own. With `will-change: opacity` on what fades there, 766 drawing tasks became 91.
+- **Suggestion:** a `warm` option in the DOM writer that does this for elements about to appear, and a note in the docs
+  that waiting outside the screen does not help.
+
 ### Worked well in this round
 
 - `derive` with live composed poses: grabs, pokes and reversals reach the letters with no extra code.

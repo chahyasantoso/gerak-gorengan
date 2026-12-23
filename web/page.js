@@ -117,7 +117,8 @@ const foods = ITEMS.map((it) => {
   const food = make("div", "food", plate, `food-${it.id}`);
   // The shadow's picture has 120 px of blur room on each side of a 640 px cut-out.
   const room = (240 / 640) * Math.max(it.w, it.h);
-  const place = (src, name, w, h) => drawn(src, food, name, w, h, -w / 2, -h / 2);
+  const inner = make("div", "drift", food, `drift-food-${it.id}`);
+  const place = (src, name, w, h) => drawn(src, inner, name, w, h, -w / 2, -h / 2);
   place(`${it.id}-shadow`, "shadow", it.w + room, it.h + room);
   place(it.id, "picture", it.w, it.h);
   return food;
@@ -145,7 +146,7 @@ const chillies = CHILLIES.map((c, k) => {
   // Its shadow is in the picture, which has 100 px of room for it all round.
   const z = c.w / 480;
   const high = (c.w * 0.19) / z;
-  picture(`chili-${c.img}-lit`, el, "", null, 680 * z, (high + 200) * z, -340 * z, -(high / 2 + 100) * z);
+  picture(`chili-${c.img}-lit`, make("div", "drift", el, `drift-chili-${k}`), "", null, 680 * z, (high + 200) * z, -340 * z, -(high / 2 + 100) * z);
   return el;
 });
 
@@ -188,10 +189,9 @@ const tags = HEAPS.map((heap, i) => {
   return button;
 });
 
-// The end's lime and its word lie behind the cart. As a panel over the pile they come to the front, over
-// a scrim (see .has-panel in styles.css).
+// The end's lime and its word lie behind the cart. As a panel over the page they come to the front
+// (see .has-panel in styles.css).
 const ground = make("section", "item over ground-floor", stage);
-const scrim = make("div", "scrim", ground, "scrim");
 const lime = make("div", "field is-round", ground, "field-bungkus");
 lime.style.background = CLOSE.field;
 const close = make("div", "word title", ground);
@@ -200,8 +200,9 @@ letters(close, CLOSE.text, "close");
 
 // The bakwan of the chilli section falls onto its heap, so it lies above both.
 const bite = make("div", "point", make("div", "plate", stage), "bite");
-drawn("bakwan-shadow", bite, "shadow", 400 + 150, 390 + 150, -275, -270);
-drawn("bakwan", bite, "picture", 400, 390, -200, -195);
+const biteIn = make("div", "drift", bite, "drift-bite");
+drawn("bakwan-shadow", biteIn, "shadow", 400 + 150, 390 + 150, -275, -270);
+drawn("bakwan", biteIn, "picture", 400, 390, -200, -195);
 for (let k = 0; k < CRUMBS; k++) make("i", "point crumb", bite.parentElement, `crumb-${k}`);
 
 // The cart stands in front of the pile, and of the bakwan on it.
@@ -234,13 +235,14 @@ const bagPart = (name, src) => {
   picture(src, el, "", null, 1120 * BAG.scale, 1220 * BAG.scale, -580 * BAG.scale, -1045 * BAG.scale);
   return el;
 };
+make("div", "point disc", room, "disc"); // the white disc behind it
 bagPart("bag", "bag-back-lit");
 const bagFront = bagPart("bag-front", "bag-front-lit");
 const hit = make("button", "hit", bagFront); // the bag itself, to tap or to drop a piece on
 hit.type = "button";
 const label = make("div", "label", bagFront);
 label.setAttribute("aria-hidden", "true"); // the button says it
-// The sidebar's X, and AMBIL that goes to the pile.
+// The panel's X, and AMBIL that goes to the pile.
 const shut = make("button", "shut", stage, "shut");
 shut.type = "button";
 shut.setAttribute("aria-label", "Tutup");
@@ -271,7 +273,6 @@ const top = make("a", "home", stage); // over the shop's name, which every secti
 top.href = "#buka";
 top.setAttribute("aria-label", "Gorengan, kembali ke atas");
 const panel = createPanel({
-  scrim,
   shut,
   parts: [lime, receipt, shop],
   on: { slide, place, push: (share) => input.pushPanel(share) },
@@ -298,8 +299,7 @@ const set = (word, { size, top }) => {
 };
 function place(inPanel) {
   stage.classList.toggle("has-panel", inPanel);
-  const L = layout(height, spread);
-  set(close, inPanel ? L.panel.word : L.close);
+  if (!inPanel) stage.classList.remove("is-stand-in");
 }
 // A swipe on a phone stops at each gorengan. A stop taller than the screen can be scrolled freely, so the
 // first reaches back over the whole opening, and the last on to the end of the page.
@@ -341,8 +341,8 @@ function measure() {
   stage.style.setProperty("--strip-top", String(L.strip.top));
   stage.style.setProperty("--strip-bottom", String(L.strip.bottom));
   set(pick, L.pick);
-  place(stage.classList.contains("has-panel"));
-  stage.style.setProperty("--panel", String(L.panel.left - (STAGE.left - spread))); // how much less wide it is than the page
+  set(close, L.close);
+  stage.style.setProperty("--tight", String(L.tight ?? 0));
   HEAPS.forEach((heap, i) => (heaps[i].style.zIndex = rowOf(heap, spread)));
   stage.style.setProperty("--u", String(unit));
   stage.style.setProperty("--h", String(height));
@@ -405,18 +405,25 @@ const onOil = {
 // Every new letter width makes the browser set and draw that letter again, which phones feel most. So the
 // width moves in steps, and a sideways stretch of a few percent makes up the difference.
 const WDTH_STEP = 8;
-const waiting = new Set(["cart", "cart-back", "strip"]);
+const waiting = new Map([["cart"], ["cart-back"], ["strip"]]); // with the pose each was last given
+let warm = 0; // 0 not drawn yet, 1 being drawn, 2 drawn
 const dom = createDomWriter();
 const onPage = {
   ...dom,
   write: (node, pose) => {
     // What cannot be seen is not drawn, nor kept ready to be.
     if (pose.opacity !== undefined) node.style.visibility = pose.opacity === 0 ? "hidden" : "";
-    // The cart and the market would all have to be read and drawn in the frame they appear. So until then they
-    // wait just below the screen, where the browser gets them ready.
-    if (pose.opacity === 0 && now < GEROBAK && waiting.has(node.id)) {
-      node.style.visibility = "";
-      return dom.write(node, { ...pose, opacity: 1, shut: 0, y: height + below + 40 + (node.id === "strip" ? 0 : CART.counter * pose.scale) });
+    // The cart and the market would all have to be read and drawn in the frame they appear. The browser draws
+    // nothing ahead that is outside the screen. So once the page rests at the pile they stand in their places for
+    // a moment, too faint to see, which sets the size they are drawn at. Then they wait as a speck on the screen,
+    // just as faint: outside it the browser would soon let the drawings go.
+    if (waiting.has(node.id)) {
+      waiting.set(node.id, pose);
+      if (warm && pose.opacity === 0 && now < BUNGKUS) {
+        node.style.visibility = "";
+        const speck = { x: 700, y: height - 80 - (node.id === "strip" ? layout(height, spread).strip.top : 0), scale: 0.03 };
+        return dom.write(node, { ...pose, opacity: 0.01, shut: 0, ...(warm === 2 && speck) });
+      }
     }
     if (pose.bite !== undefined) node.classList.toggle("is-bitten", pose.bite > 0);
     if (pose.wdth === undefined) return dom.write(node, pose);
@@ -426,6 +433,15 @@ const onPage = {
     dom.write(node, { ...pose, wdth, x: pose.x + (should - is) / 2, scaleX: should / is });
   },
 };
+let rest = 0;
+function warmUp(to) {
+  clearTimeout(rest);
+  if (warm !== to) {
+    warm = to;
+    for (const [id, pose] of waiting) if (pose) onPage.write(nodes.get(id), pose);
+  }
+  if (to === 1) rest = setTimeout(warmUp, 250, 2);
+}
 const engine = createEngine({
   clock: createFrameClock(),
   writer: routeWriters((node) => node instanceof Element, onPage, onOil),
@@ -449,7 +465,12 @@ engine.watch(scroll.value, () => {
   const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
   input.scroll(v);
   now = v;
-  // The page stands still behind the sidebar, but its scrollbar can still be dragged: at the end this is no sidebar.
+  if (v < PILE) warmUp(0);
+  else if (warm < 2 && v < GEROBAK) {
+    clearTimeout(rest);
+    rest = setTimeout(warmUp, 200, 1);
+  }
+  // The page stands still behind the panel, but its scrollbar can still be dragged: at the end this is no panel.
   if (panel.isOpen() && v > BUNGKUS) openBag(false);
   const there = v > PILE + 40;
   stage.classList.toggle("at-pile", there);
@@ -463,10 +484,23 @@ engine.watch(scroll.value, () => {
 });
 const topOf = (v) => (range * farOf(v, slow)) / lengthOf(slow);
 const go = (v) => scrollTo({ top: topOf(v), behavior: reducedMotion() ? "auto" : "smooth" });
+const UNCOVER = 1100; // ms
 const toPile = (e) => {
   e.preventDefault();
-  openBag(false);
-  if (Math.abs(now - PILED) > 60) go(PILED);
+  if (Math.abs(now - PILED) <= 60) return openBag(false);
+  const covered = panel.isOpen() || now >= BUNGKUS + 150;
+  if (!covered || reducedMotion()) {
+    openBag(false);
+    return go(PILED);
+  }
+  // Bungkus covers the screen, as a panel or at the end of the page, where the panel takes its place unseen. The page
+  // goes to the pile under it, and then it slides away.
+  stage.classList.toggle("is-stand-in", !panel.isOpen()); // without the panel's buttons, which the end does not have
+  panel.set(true, 0);
+  requestAnimationFrame(() => {
+    scrollTo({ top: topOf(PILED), behavior: "instant" });
+    requestAnimationFrame(() => requestAnimationFrame(() => panel.set(false, UNCOVER)));
+  });
 };
 top.addEventListener("click", (e) => {
   e.preventDefault();
@@ -568,8 +602,25 @@ strainer.addEventListener("touchmove", (e) => grips.forEach((grip) => grip.keep(
 strainer.addEventListener("contextmenu", (e) => foodUnder(e) !== undefined && e.preventDefault());
 strainer.addEventListener("click", (e) => foodUnder(e) === undefined && input.shake());
 draggable(bite, () => 0, { hold: input.holdBite, drop: input.dropBite, poke: input.pokeBite });
+// The food is alive: it drifts softly after the cursor wherever that is, after a finger while it swipes, and as a phone is
+// tilted or shaken. A browser tells of the last only on https (or localhost), and some never do.
+const lookAt = (x, y, quick) => now < PILE + 96 && input.lookAt(Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y)), quick);
+const lookTo = (p) => lookAt((2 * p.clientX) / innerWidth - 1, (2 * p.clientY) / innerHeight - 1);
+addEventListener("pointermove", (e) => e.pointerType !== "touch" && lookTo(e));
+addEventListener("touchmove", (e) => lookTo(e.touches[0]), { passive: true });
+for (const over of ["touchend", "touchcancel"]) addEventListener(over, () => input.lookAt(0, 0), { passive: true });
+let level; // how the phone is usually held: it follows slowly
+let last = [0, 0];
+addEventListener("devicemotion", ({ accelerationIncludingGravity: a }) => {
+  if (a?.x == null) return;
+  level = level ? [level[0] + (a.x - level[0]) * 0.02, level[1] + (a.y - level[1]) * 0.02] : [a.x, a.y];
+  const to = [(level[0] - a.x) / 4, (a.y - level[1]) / 4]; // 4 m/s2, or some 25 degrees, is all the way
+  if (Math.hypot(to[0] - last[0], to[1] - last[1]) < 0.06) return; // a hand is never quite still
+  last = to;
+  lookAt(...to, true);
+});
 chillies.forEach((el, k) =>
-  el.addEventListener("click", (e) => input.flick(k, e.clientX > el.getBoundingClientRect().left + el.firstChild.getBoundingClientRect().width / 2 ? -1 : 1)),
+  el.addEventListener("click", (e) => input.flick(k, e.clientX > el.getBoundingClientRect().left + el.querySelector("img").getBoundingClientRect().width / 2 ? -1 : 1)),
 );
 
 // Picking. What is in the bag, oldest first: { name, i }.
@@ -580,6 +631,7 @@ const priceOf = (i) => Number(ITEMS[i].price.replace(".", ""));
 function tell(message = "") {
   const total = inBag.reduce((sum, p) => sum + priceOf(p.i), 0);
   label.replaceChildren();
+  label.dataset.n = inBag.length;
   make("span", "", label).textContent = inBag.length ? `${inBag.length} potong` : "Masih kosong";
   make("b", "", label).textContent = inBag.length ? rupiah(total) : "Ambil dulu";
   hit.setAttribute("aria-label", inBag.length ? `Buka kantong, ${inBag.length} potong` : "Buka kantong, masih kosong");
@@ -683,8 +735,8 @@ function openBag(to) {
   panel.set(to);
 }
 // The panel opens or closes, by whatever way: what is under it is out of reach.
-function slide(open) {
-  input.openPanel(open);
+function slide(open, ms) {
+  input.openPanel(open, ms);
   end.inert = !open && now < BUNGKUS + 150;
   pile.inert = open || now < PILE + 40;
   hit.inert = open || now > BUNGKUS;

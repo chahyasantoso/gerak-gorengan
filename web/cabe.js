@@ -127,6 +127,8 @@ export function cabe({ engine, node, page, view, cam, scroll }) {
   }
 
   return {
+    bakwan,
+    chillies,
     holdBite: hand.hold,
     dropBite: hand.drop,
     pokeBite: (side) =>

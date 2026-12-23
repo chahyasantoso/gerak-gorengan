@@ -22,26 +22,6 @@ const at = (size, mid) => ({ size, mid, top: mid - MID * size });
 // stand out of it above and below.
 const standing = (x, foot, scale) => ({ cart: { x, y: foot - (CART.foot - CART.counter) * scale, scale, foot }, strip: { top: foot - CART.foot * scale + 84, bottom: foot - 76 } });
 
-// The Bungkus page as a panel over the pile: `edge` is where its lime starts, `left` to `right` its content.
-// The lime's edge is round, so the content starts well inside it. The bag stands between the shop's
-// details and the list, as it does on the page itself.
-const LIST = 400;
-const SHOPS = 220;
-function panelAt(h, e, foot, scale) {
-  const right = STAGE.right + e;
-  if (e < 0) {
-    const edge = STAGE.left - 40 - e + 92;
-    const left = edge + 62;
-    const size = (right - left) / lengthOf([...CLOSE.text], [...CLOSE.text].map(() => CONDENSED), 1);
-    return { edge, left, right, word: at(size, 140 + (CAPS * size) / 2), bag: { x: (left + right) / 2, y: foot, scale } };
-  }
-  const edge = 214 - e;
-  const left = edge + 86;
-  const free = right - left - LIST - SHOPS;
-  const word = { size: CLOSE.size, mid: TITLE.mid, top: TITLE.top };
-  return { edge, left, right, word, bag: { x: left + SHOPS + free / 2, y: foot, scale: Math.min(scale, free / 400) } };
-}
-
 function make(h, e) {
   if (e >= 0) {
     const word = { size: WORD.size, mid: WORD.mid, top: WORD.top };
@@ -54,9 +34,7 @@ function make(h, e) {
       pick: word,
       close: { size: CLOSE.size, mid: TITLE.mid, top: TITLE.top },
       bite: { x: 735, y: 455 + (h - 900) / 2, scale: 1 },
-      picking: 1,
       bag: { x: CLOSE.bag.x, y: h - CLOSE.bag.up, scale: CLOSE.bag.scale },
-      panel: panelAt(h, e, h - CLOSE.bag.up, CLOSE.bag.scale),
       ...standing(720, 862 + (h - 900) * 0.7, 0.405),
     };
   }
@@ -69,9 +47,12 @@ function make(h, e) {
   });
   const pick = sizeOf(PICK_WORD.text, e);
   const row = Math.min(300, (h - 430) / 4 / 0.8); // the chilli section's type, in four rows
-  const close = sizeOf(CLOSE.text, e);
-  const foot = Math.max(500, h - 870); // the list has room for all six kinds below it
-  const size = clamp((foot - 330) / 440, 0.42, 1.2);
+  // The bag stands between BUNGKUS! and the list, which has room for all six kinds. A short phone has a tighter
+  // list (`tight`, 0 to 1; see styles.css) and a lower word.
+  const tight = clamp((1500 - h) / 200, 0, 1);
+  const foot = h - mix(870, 744, tight);
+  const close = sizeOf(CLOSE.text, e, 0, Math.min(400, (foot - 330) / CAPS));
+  const size = clamp((foot - 110 - CAPS * close) / 440, 0.42, 1.2);
   return {
     food,
     grow,
@@ -81,10 +62,9 @@ function make(h, e) {
     pick: at(pick, 140 + (CAPS * pick) / 2),
     close: at(close, 140 + (CAPS * close) / 2),
     row,
+    tight,
     bite: { x: 735, y: 150 + row * 0.8 * 2 - row * 0.06, scale: 1.12 },
-    picking: 0.86, // the bag's full size
     bag: { x: 712, y: foot, scale: size },
-    panel: panelAt(h, e, foot, size),
     ...standing(720, h - 420, Math.min(0.47, ((h - 550) * 0.66) / CART.foot)),
   };
 }
@@ -94,14 +74,10 @@ export function layout(h, e) {
   return last.made;
 }
 
-// BUNGKUS! across the page, or across the panel.
-export function closeLine(h, e, inPanel) {
-  const key = `close ${inPanel} ${h} ${e}`;
-  if (!lines.has(key)) {
-    const { panel } = layout(h, e);
-    const [left, right] = inPanel ? [panel.left, panel.right] : [STAGE.left - e, STAGE.right + e];
-    lines.set(key, setLine(CLOSE.text, left, right, (inPanel ? panel.word : layout(h, e).close).size));
-  }
+// BUNGKUS! across the page.
+export function closeLine(h, e) {
+  const key = `close ${h} ${e}`;
+  if (!lines.has(key)) lines.set(key, setLine(CLOSE.text, STAGE.left - e, STAGE.right + e, layout(h, e).close.size));
   return lines.get(key);
 }
 
@@ -201,11 +177,10 @@ export function heapTop(id, h, e, b, out) {
   return { x: p.x + heap.peak * heap.w * p.k, y: p.y - heap.tall * heap.w * p.k + 34 };
 }
 
-// The bag's place until the end: floating above the bottom right corner. `open` is
-// how much a phone's browser has opened up below.
+// The bag's place until the end. `open` is how much a phone's browser has opened up below.
 export function bagFloat(h, e, s, open) {
-  const scale = layout(h, e).picking * FLOAT.share;
-  return { x: 1440 - FLOAT.gap + s - (BAG.w / 2) * scale, y: h - FLOAT.gap + open, scale };
+  const scale = e < 0 ? FLOAT.narrow : FLOAT.wide;
+  return { x: 1440 + s - FLOAT.gap - FLOAT.r * scale, y: h + open - FLOAT.gap - (FLOAT.r - FLOAT.up) * scale, scale };
 }
 
 // Where a colour's round edge has to go to cover the screen, corners and all.
