@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: static HTML/CSS/JS, no framework or build step. The existing prototypes in `explore/` are plain HTML served from a static server, and a portfolio piece needs nothing more; it can be hosted anywhere.
+delegated: static HTML/CSS/JS, no framework or build step. The site in `web/` is plain HTML and modules served from a static server; it can be hosted anywhere.
 
 ## Users
 
@@ -39,14 +39,11 @@ Viewed on desktop first (about 1280 to 1440 wide). Phone matters later but is ou
 
 ## Brand Commitments
 
-None binding beyond Bahasa Indonesia copy. Earlier prototypes (`explore/`, including a red, yellow and cream system and a "day at the stall" idea) are evidence of the subject, not authority over the new look. The user rejected a newspaper concept.
+None binding beyond Bahasa Indonesia copy. The user rejected a newspaper concept.
 
 ## Evidence on Hand
 
-- Cut-out images: six gorengan in several angles (`explore/img/g/`), wok, cart and cart wheel (`explore/img/`), chilies.
-- AI-generated placeholder photos from Flow (`explore/board/img/op-*.webp`, `food-top.webp`): a wok of oil, the cart on a street, neighbours at dusk, the empty case at night. Not real; labeled "Foto contoh".
-- Red line drawings (seller, cart, chili, wok) and a red stamp pattern (`explore/board/img/`).
-- None of these are required in the new design.
+- The pictures of the site: `web/img/` (six gorengan, their heaps, wok, strainer, bag, cart, chillies, a pasar malam photo). AI-generated or cut out, not photos of a real stall.
 - Absent, do not fabricate as real: prices, address, hours, ratings, testimonials, follower counts, press.
 
 ## Product Principles

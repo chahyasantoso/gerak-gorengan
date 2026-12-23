@@ -2,7 +2,7 @@
 // spread at each side of the middle 1440 units (see content.js). On a phone `e` is less than 0: only the
 // middle 780 or so are on screen, and the page is laid out for a tall, narrow screen.
 import { clamp, mix } from "gerak/moves";
-import { BAG, CART, CLOSE, FLOAT, FOOD_Y, HEAPS, ITEMS, LINES, PICK_WORD, PRAISE, STAGE, TITLE, WORD } from "./content.js";
+import { CART, CLOSE, FLOAT, FOOD_Y, HEAPS, ITEMS, LINES, PICK_WORD, PRAISE, STAGE, TITLE, WORD } from "./content.js";
 import { lengthOf, setLine } from "./type.js";
 
 export const NARROW = { w: 780, low: 1250, shape: 0.9 }; // narrower than `shape` (width / height) is a phone
