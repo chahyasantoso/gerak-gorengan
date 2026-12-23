@@ -1,0 +1,924 @@
+:root {
+  --paper: #fffdf4;
+  --ink: #17120c;
+  --display: "Anybody", "Arial Black", sans-serif;
+  --text: "Schibsted Grotesk", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  overscroll-behavior-x: none; /* a sideways drag must not turn the browser's page back */
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--text);
+}
+
+/* The whole track clips, not the view: what waits just below the screen is then drawn ahead of time.
+   Not `hidden`: the view must stay sticky. */
+.track {
+  position: relative;
+  overflow: clip;
+}
+
+/* A phone's swipe stops at each gorengan of the menu; the rest of the page scrolls freely. */
+.is-phone {
+  scroll-snap-type: y mandatory;
+}
+
+.stop {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  pointer-events: none;
+}
+
+.view {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+}
+
+/* The middle 1440 units. page.js writes --u (px per unit), --h (the height, units) and --s (the room
+   at each side, units). --edge is where the page's margins are. */
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: calc(var(--h) * 1px);
+  --edge: calc(40px - var(--s, 0) * 1px);
+  transform: translateX(calc(var(--s) * var(--u) * 1px)) scale(var(--u));
+  transform-origin: 0 0;
+}
+
+.item {
+  position: absolute;
+  inset: 0;
+}
+
+.field {
+  position: absolute;
+  inset: 0 -1200px;
+}
+
+/* The next colour's round leading edge; motion.js moves it by its left edge. */
+.field.is-round {
+  inset: auto;
+  left: 0;
+  top: calc(var(--h) * 0.5px - 2200px);
+  width: 5200px;
+  height: 4400px;
+  border-radius: 50%;
+}
+
+/* The first menu colour rises from below the screen. */
+.field.is-rising {
+  inset: auto;
+  left: -1480px;
+  top: calc(var(--h) * 1px + 20px);
+  width: 4400px;
+  height: 4400px;
+  border-radius: 50%;
+  translate: 0 calc(var(--rise, 0) * (var(--h) + 330) * -1px);
+}
+
+.word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  font: 900 398px / 0.82 var(--display);
+}
+
+.letter {
+  position: absolute;
+  left: 0;
+  top: var(--top, 118px);
+  transform-origin: 50% 60%;
+  font-variation-settings: "wdth" var(--wdth, 84);
+  will-change: transform;
+}
+
+.lead {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+}
+
+.lead p {
+  position: absolute;
+  left: var(--edge);
+  top: 372px;
+  margin: 0;
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.32;
+}
+
+.lead .hint {
+  top: auto;
+  bottom: 40px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.copy {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.story {
+  max-width: 400px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.price {
+  margin: 0;
+  font: 900 92px / 0.82 var(--display);
+  font-variation-settings: "wdth" 74;
+}
+
+.price small {
+  display: block;
+  margin-top: 14px;
+  font: 500 15px / 1.2 var(--text);
+}
+
+/* Things that sit on the food's rest line, by their own origin. */
+.rest {
+  position: absolute;
+  left: 0;
+  top: calc(var(--rest) * 1px);
+  width: 0;
+  height: 0;
+}
+
+.rest img,
+.rest canvas {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+}
+
+#wok,
+#wok-front,
+#strainer-front {
+  pointer-events: none;
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+#strainer {
+  z-index: 10;
+  pointer-events: auto;
+}
+
+#strainer-front {
+  z-index: 20;
+}
+
+/* The food's box is centred on its rest line; the picture and its shadow turn inside it. */
+.food {
+  position: absolute;
+  left: 0;
+  top: calc(var(--rest) * 1px);
+  width: 0;
+  height: 0;
+}
+
+.food img {
+  position: absolute;
+  max-width: none;
+  transform: rotate(calc(var(--turn, 0) * 1deg));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.food .shadow {
+  margin-top: calc(54px * var(--lift, 1));
+  pointer-events: none;
+}
+
+.food .picture {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.food.is-held .picture {
+  cursor: grabbing;
+}
+
+.mark {
+  position: absolute;
+  left: var(--edge);
+  top: 32px;
+  font: 900 22px / 44px var(--display);
+  font-variation-settings: "wdth" 120;
+  text-transform: uppercase;
+}
+
+#buka .mark {
+  color: var(--ink);
+}
+
+/* What moves gets a sheet of its own: the browser then only shifts and scales it, and does not draw it
+   again every frame. A picture with a sheet to itself is kept at its own size, however far it is zoomed. */
+.point,
+.point img,
+.food img,
+.field,
+.market,
+.market img,
+.rest,
+.rest img {
+  will-change: transform;
+}
+
+/* The sections after the menu lie over it; only what can be touched takes the pointer. */
+.over {
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.point {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.point img {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.satu {
+  margin: 0;
+}
+
+.word.line {
+  line-height: 0.82;
+}
+
+.line .letter {
+  top: 0;
+}
+
+.beside {
+  position: absolute;
+  left: 258px;
+  top: 424px;
+  width: 250px;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.chili img {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#bite .picture,
+#bite .shadow {
+  transform: rotate(calc(var(--turn, 0) * 1deg));
+}
+
+#bite .shadow {
+  margin-top: 40px;
+  pointer-events: none;
+}
+
+/* The bite: three round bites out of the top right edge, growing with --bite. It stays put while
+   the bakwan turns, so it is cut from the point, not the picture. */
+#bite .picture {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: manipulation;
+  --r: calc(var(--bite, 0) * 1px);
+  mask:
+    radial-gradient(circle at 356px 96px, #0000 calc(var(--r) * 68), #000 calc(var(--r) * 68 + 1px)),
+    radial-gradient(circle at 288px 34px, #0000 calc(var(--r) * 66), #000 calc(var(--r) * 66 + 1px)),
+    radial-gradient(circle at 394px 176px, #0000 calc(var(--r) * 58), #000 calc(var(--r) * 58 + 1px));
+  mask-composite: intersect;
+}
+
+.at-pile #bite .picture {
+  pointer-events: none;
+}
+
+.crumb {
+  width: 22px;
+  height: 17px;
+  margin: -8px -11px;
+  border-radius: 45% 55% 60% 40%;
+  background: #c98a35;
+}
+
+.crumb:nth-child(even) {
+  background: #8f5a1c;
+  width: 15px;
+}
+
+.heap {
+  transform-origin: 0 0;
+  touch-action: pan-y;
+}
+
+.heap img {
+  pointer-events: auto;
+}
+
+.heap.is-front {
+  z-index: 1;
+}
+
+.can-pick .heap img {
+  cursor: grab;
+}
+
+.tag {
+  z-index: 2;
+}
+
+.tag button {
+  touch-action: pan-y;
+  position: absolute;
+  translate: -50% -50%;
+  padding: 11px 16px 10px;
+  border: 0;
+  color: var(--ink);
+  font: 700 15px / 1.1 var(--text);
+  white-space: nowrap;
+  box-shadow: 0 6px 0 rgba(23, 18, 12, 0.28);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.tag b,
+.label b {
+  display: block;
+  margin-top: 4px;
+  font: 900 34px / 0.95 var(--display);
+  font-variation-settings: "wdth" 80;
+}
+
+.bag {
+  z-index: 0;
+}
+
+#bag-front {
+  z-index: 2;
+}
+
+.label {
+  position: absolute;
+  left: -14px;
+  top: -168px;
+  translate: -50% -50%;
+  rotate: -4deg;
+  width: 190px;
+  padding: 14px 10px 12px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 16px / 1.1 var(--text);
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hit {
+  position: absolute;
+  left: -181px;
+  top: -378px;
+  width: 362px;
+  height: 378px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* The end as a panel over the pile: its lime and word come to the front, over a scrim, and the bag, the
+   list and the buttons over them. */
+.scrim {
+  position: absolute;
+  inset: -100px calc(var(--s) * -1px - 100px) -300px;
+  visibility: hidden;
+  background: rgba(23, 18, 12, 0.5);
+}
+
+.has-panel .scrim {
+  visibility: visible;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.has-panel .ground-floor {
+  z-index: 1;
+}
+
+.has-panel :is(.bags, .end, .pill, .flights) {
+  z-index: 2;
+}
+
+.has-panel #field-bungkus {
+  pointer-events: auto;
+}
+
+.has-panel :is(#field-bungkus, .receipt, .shop) {
+  touch-action: pan-y;
+}
+
+.has-panel .shop {
+  left: calc(var(--edge) + var(--panel) * 1px);
+  width: 210px;
+}
+
+.has-panel :is(.hit, .label),
+.at-bungkus :is(.hit, .label) {
+  pointer-events: none;
+}
+
+.home {
+  position: absolute;
+  left: calc(var(--edge) - 8px);
+  top: 32px;
+  width: 172px;
+  height: 44px;
+}
+
+.at-ambil:not(.has-panel) .pill {
+  visibility: hidden;
+}
+
+.pill {
+  position: absolute;
+  right: var(--edge);
+  top: 32px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #c9f20a;
+  font: 700 16px / 44px var(--text);
+  text-decoration: none;
+}
+
+#pile .mark {
+  color: var(--ink);
+}
+
+
+:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The zoom out: the reviews, and the cart in its picture's own units. */
+/* The strip of pasar malam behind the cart; --shut goes from 1 (a line) to 0 (open). */
+.strip {
+  position: absolute;
+  left: calc(var(--s) * -1px - 2px);
+  right: calc(var(--s) * -1px - 2px);
+  top: calc(var(--strip-top) * 1px);
+  height: calc((var(--strip-bottom) - var(--strip-top)) * 1px);
+  overflow: hidden;
+  clip-path: inset(calc(var(--shut, 1) * 50%) 0);
+}
+
+/* A little wider than the strip, since it drifts. */
+.market {
+  position: absolute;
+  left: -150px;
+  right: -150px;
+  top: 45%;
+}
+
+.market img {
+  position: absolute;
+  width: 100%;
+  translate: 0 -45%;
+}
+
+.review {
+  position: absolute;
+  width: calc(var(--review) * 1px);
+  margin: 0;
+  padding: 26px 26px 24px;
+  color: var(--ink);
+}
+
+.stars {
+  font: 900 34px / 1 var(--display);
+  letter-spacing: 4px;
+}
+
+.review figcaption {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.review blockquote {
+  margin: 16px 0 18px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.22;
+}
+
+.ground {
+  position: absolute;
+  left: -900px;
+  top: 560px;
+  width: 1660px;
+  height: 240px;
+  background: radial-gradient(50% 50%, rgba(8, 4, 20, 0.55), rgba(8, 4, 20, 0.28) 55%, transparent);
+}
+
+.shelf {
+  position: absolute;
+  left: -504px;
+  top: -8px;
+  width: 1012px;
+  height: 48px;
+  background: radial-gradient(50% 50%, rgba(10, 5, 0, 0.8), rgba(10, 5, 0, 0.5) 60%, transparent);
+}
+
+.lamp {
+  position: absolute;
+  left: -514px;
+  top: -568px;
+  width: 1032px;
+  height: 610px;
+  background:
+    radial-gradient(70% 90% at 58% 0, rgba(255, 220, 140, 0.22), transparent 70%),
+    linear-gradient(transparent 60%, rgba(20, 8, 0, 0.18));
+}
+
+/* The wheel, in the cart picture's own units. */
+.well {
+  position: absolute;
+  left: -380px;
+  top: 345px;
+  width: 332px;
+  height: 332px;
+  border-radius: 50%;
+  background: linear-gradient(#222806 0 41.5%, #080705 41.5%);
+}
+
+.axle {
+  left: -214px;
+  top: 511px;
+}
+
+/* The end. */
+.end {
+  color: var(--ink);
+}
+
+.shop,
+.receipt {
+  position: absolute;
+  bottom: 40px;
+  margin: 0;
+}
+
+.shop {
+  left: var(--edge);
+  width: 260px;
+}
+
+.shop dt {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.shop dd {
+  margin: 4px 0 22px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.shop dd:last-child {
+  margin-bottom: 0;
+}
+
+.receipt {
+  right: var(--edge);
+  width: 400px;
+}
+
+
+.receipt ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.receipt li,
+.sum {
+  border-top: 2px solid var(--ink);
+}
+
+.sum {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  align-items: center;
+  width: 100%;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.row img {
+  width: 50px;
+  height: 42px;
+  object-fit: contain;
+  transition: translate 0.18s, rotate 0.18s;
+}
+
+.row:hover img {
+  translate: 0 -5px;
+  rotate: -8deg;
+}
+
+.foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sum {
+  margin: 0;
+  padding: 14px 0 16px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.sum b {
+  font: 900 58px / 0.82 var(--display);
+  font-variation-settings: "wdth" 84;
+}
+
+.order {
+  display: block;
+  margin-bottom: 14px;
+  border-radius: 34px;
+  background: var(--ink);
+  color: #c9f20a;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 68px;
+  text-align: center;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.order:hover {
+  background: #e5200f;
+  color: var(--paper);
+}
+
+.more {
+  margin: 0 22px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 32px;
+  text-underline-offset: 4px;
+  pointer-events: auto;
+}
+
+.probe {
+  position: fixed;
+  top: 0;
+  width: 0;
+  height: 100vh;
+  height: 100dvh;
+  visibility: hidden;
+}
+
+/* A phone: about two units to a pixel, so the small type is set twice as big. */
+.is-narrow .home {
+  width: 300px;
+  height: 80px;
+}
+
+/* A flatter curve on a tall screen, or the lime would leave the panel's corners open. */
+.is-narrow.has-panel #field-bungkus {
+  top: calc(var(--h) * 0.5px - 4500px);
+  height: 9000px;
+}
+
+.is-narrow .mark {
+  font-size: 38px;
+  line-height: 80px;
+}
+
+.is-narrow .pill {
+  height: 80px;
+  padding: 0 32px;
+  border-radius: 40px;
+  font-size: 29px;
+  line-height: 80px;
+}
+
+.is-narrow .lead p {
+  top: auto;
+  bottom: 112px;
+  font-size: 38px;
+}
+
+.is-narrow .lead .hint {
+  bottom: 48px;
+  font-size: 30px;
+}
+
+.is-narrow .copy {
+  bottom: 48px;
+  gap: 30px;
+}
+
+.is-narrow .story {
+  font-size: 32px;
+  line-height: 1.3;
+}
+
+.is-narrow .price {
+  font-size: 118px;
+}
+
+.is-narrow .price small {
+  font-size: 26px;
+}
+
+.is-narrow .beside {
+  left: var(--edge);
+  top: auto;
+  bottom: 48px;
+  width: 560px;
+  font-size: 36px;
+}
+
+.is-narrow .tag {
+  z-index: 4;
+}
+
+.is-narrow .label {
+  width: 270px;
+  padding: 18px 10px 16px;
+  font-size: 28px;
+}
+
+.is-narrow .label b {
+  font-size: 54px;
+}
+
+.is-narrow .review {
+  padding: 34px 34px 32px;
+}
+
+.is-narrow .review blockquote {
+  margin: 18px 0 20px;
+  font-size: 40px;
+}
+
+.is-narrow .review figcaption {
+  font-size: 28px;
+}
+
+.is-narrow .receipt {
+  left: var(--edge);
+  width: auto;
+  bottom: 190px;
+}
+
+.is-narrow .receipt ul,
+.is-narrow .sum {
+  font-size: 32px;
+}
+
+.is-narrow .row {
+  grid-template-columns: 92px 1fr auto;
+  height: 66px;
+}
+
+.is-narrow .row img {
+  width: 76px;
+  height: 58px;
+}
+
+.is-narrow .foot {
+  font-size: 25px;
+}
+
+.is-narrow.has-panel :is(.receipt, .shop) {
+  left: calc(var(--edge) + var(--panel) * 1px);
+  width: auto;
+}
+
+.is-narrow .sum b {
+  font-size: 84px;
+}
+
+.is-narrow .order {
+  border-radius: 52px;
+  font-size: 36px;
+  line-height: 104px;
+}
+
+.is-narrow .more {
+  font-size: 30px;
+  line-height: 56px;
+}
+
+
+.is-narrow .shop {
+  right: var(--edge);
+  bottom: 44px;
+  width: auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  grid-template-columns: 1fr 1.32fr;
+  column-gap: 14px;
+}
+
+.is-narrow .shop dt {
+  font-size: 27px;
+}
+
+.is-narrow .shop dd {
+  margin: 6px 0 0;
+  font-size: 34px;
+}
+
+/* In the wok and the strainer the pieces are squeezed a little while they turn. A sheet of their own is then
+   drawn again in every frame, and a phone cannot keep up: parts of them went missing. */
+.is-frying .food img {
+  will-change: auto;
+}

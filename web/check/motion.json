@@ -1,0 +1,114 @@
+{
+  "settle": 5000,
+  "limits": {
+    "strip": {"opacity":1},
+    "cart": {"opacity":1},
+    "cart-back": {"opacity":1},
+    "pick-0": {"opacity":1},
+    "pick-1": {"opacity":1},
+    "pick-2": {"opacity":1},
+    "pick-3": {"opacity":1},
+    "pick-4": {"opacity":1},
+    "praise": {"opacity":1},
+    "review-0": {"opacity":1},
+    "review-1": {"opacity":1},
+    "review-2": {"opacity":1},
+    "review-3": {"opacity":1},
+    "review-4": {"opacity":1},
+    "review-5": {"opacity":1},
+    "field-pile": {"opacity":1},
+    "buka": {"opacity":1},
+    "item-pisang": {"opacity":1},
+    "item-bakwan": {"opacity":1},
+    "item-cireng": {"opacity":1},
+    "item-tahu": {"opacity":1},
+    "item-risoles": {"opacity":1},
+    "mark-bakwan": {"opacity":1},
+    "letter-bakwan-5": {"wdth":16},
+    "hand-pisang": {"position":2000},
+    "hand-bakwan": {"position":2000},
+    "cabe": {"opacity":1},
+    "pile": {"opacity":1},
+    "bite": {"opacity":1},
+    "line-1-6": {"wdth":0.2},
+    "hand-cabe": {"position":2000}
+  },
+  "bursts": [
+    [
+      {"sweep":"scroll","from":0,"to":340,"ms":4000},
+      {"probe":"pisang","after":3000},
+      {"sweep":"scroll","from":340,"to":0,"ms":4000,"after":200},
+      {"probe":"wok","after":3000}
+    ],
+    [
+      {"sweep":"scroll","from":340,"to":1200,"ms":6000},
+      {"probe":"mendoan","after":4000},
+      {"sweep":"scroll","from":1200,"to":340,"ms":6000,"after":200},
+      {"probe":"pisang","after":4000}
+    ],
+    [
+      {"sweep":"scroll","from":340,"to":560,"ms":300},
+      {"sweep":"scroll","from":560,"to":340,"ms":300,"after":500},
+      {"sweep":"scroll","from":340,"to":720,"ms":400,"after":450}
+    ],
+    [
+      {"call":"poke","args":[1,0.5]},
+      {"sweep":"scroll","from":720,"to":340,"ms":500,"after":120},
+      {"call":"poke","args":[0,-0.6],"after":700}
+    ],
+    [
+      {"sweep":"scroll","from":340,"to":500,"ms":400},
+      {"call":"hold","args":[1,1000,-100],"after":300},
+      {"call":"hold","args":[1,900,-200],"after":60},
+      {"call":"drop","args":[1],"after":500}
+    ],
+    [
+      {"sweep":"scroll","from":500,"to":150,"ms":5000},
+      {"call":"shake","args":[],"after":200},
+      {"call":"shake","args":[],"after":160}
+    ],
+    [
+      {"sweep":"scroll","from":150,"to":1200,"ms":5000},
+      {"sweep":"scroll","from":1200,"to":1640,"ms":7000,"after":300},
+      {"probe":"bag","after":2500},
+      {"sweep":"scroll","from":1640,"to":1200,"ms":6000,"after":200},
+      {"probe":"mendoan","after":3000}
+    ],
+    [
+      {"sweep":"scroll","from":1200,"to":1640,"ms":6000},
+      {"call":"take","args":["ambil-0",2,560,760],"after":300},
+      {"call":"bag","args":["ambil-0"],"after":80},
+      {"call":"take","args":["ambil-1",0,150,700],"after":200},
+      {"call":"move","args":["ambil-1",400,400],"after":60},
+      {"call":"move","args":["ambil-1",700,260],"after":60},
+      {"call":"bag","args":["ambil-1"],"after":300},
+      {"call":"openPanel","args":[true],"after":900},
+      {"call":"hopBack","args":["ambil-9",1,1100,300,0.8,400,650,1],"after":20},
+      {"call":"openPanel","args":[false],"after":900}
+    ],
+    [
+      {"sweep":"scroll","from":1640,"to":1360,"ms":4000},
+      {"call":"holdBite","args":[420,250],"after":900},
+      {"call":"holdBite","args":[500,300],"after":60},
+      {"call":"dropBite","args":[],"after":400},
+      {"call":"flick","args":[1,1],"after":300},
+      {"call":"pokeBite","args":[0.4],"after":600}
+    ],
+    [
+      {"sweep":"scroll","from":1640,"to":1900,"ms":6000},
+      {"call":"take","args":["ambil-0",2,700,500,0.26],"after":600},
+      {"call":"bag","args":["ambil-0"],"after":80},
+      {"sweep":"scroll","from":1900,"to":1640,"ms":6000,"after":1200}
+    ],
+    [
+      {"sweep":"scroll","from":1860,"to":2170,"ms":7000},
+      {"probe":"review-1","after":1500},
+      {"sweep":"scroll","from":2170,"to":1860,"ms":7000,"after":200}
+    ],
+    [
+      {"sweep":"scroll","from":2130,"to":2390,"ms":6000},
+      {"probe":"bag","after":2500},
+      {"sweep":"scroll","from":2390,"to":2130,"ms":6000,"after":200}
+    ]
+  ]
+}

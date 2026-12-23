@@ -1,0 +1,676 @@
+// Builds the page from content.js, maps node names to elements, and passes scroll and pointer to
+// the motion module.
+import { createEngine } from "gerak";
+import {
+  createCanvasWriter,
+  createDomWriter,
+  createFrameClock,
+  ready,
+  reducedMotion,
+  routeWriters,
+  scrollValue,
+} from "gerak/dom";
+import { CRUMBS } from "./cabe.js";
+import { BAG, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE } from "./content.js";
+import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
+import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
+import { motion } from "./motion.js";
+import { createPanel } from "./panel.js";
+import { advance } from "./type.js";
+
+const track = document.getElementById("track");
+const stage = document.getElementById("stage");
+const nodes = new Map();
+
+function make(tag, className, parent, name) {
+  const el = document.createElement(tag);
+  el.className = className;
+  if (name) {
+    el.id = name;
+    nodes.set(name, el);
+  }
+  parent.append(el);
+  return el;
+}
+
+function letters(word, text, name) {
+  [...text].forEach((c, j) => {
+    const letter = make("span", "letter", word, `${name}-${j}`);
+    letter.setAttribute("aria-hidden", "true");
+    letter.textContent = c;
+  });
+}
+function picture(src, parent, className, name, w, h, x = 0, y = 0) {
+  const img = make("img", className, parent, name);
+  img.src = `img/${src}.webp`;
+  img.alt = "";
+  img.draggable = false;
+  Object.assign(img.style, { width: `${w}px`, height: `${h}px`, left: `${x}px`, top: `${y}px` });
+  return img;
+}
+
+// The opening's page: lime, GORENGAN and two lines of copy.
+const buka = make("section", "item", stage, "buka");
+make("div", "field", buka).style.background = TITLE.field;
+const title = make("h1", "word title", buka);
+title.style.color = TITLE.ink;
+make("span", "sr", title).textContent = "Gorengan";
+letters(title, TITLE.word, "title");
+make("span", "mark", buka).textContent = "gorengan.";
+const lead = make("div", "lead", buka, "buka-copy");
+make("p", "", lead).innerHTML = "Digoreng sedikit-sedikit,<br>dari sore sampai habis.";
+make("p", "hint", lead).textContent = "Gulir, kita angkat.";
+
+ITEMS.forEach((it, i) => {
+  const box = make("section", "item", stage, `item-${it.id}`);
+  box.setAttribute("aria-label", it.label);
+  if (it.text) box.style.color = it.text;
+  make("div", i ? "field is-round" : "field is-rising", box, `field-${it.id}`).style.background = it.field;
+  const word = make("h2", "word", box);
+  word.style.color = it.ink;
+  make("span", "sr", word).textContent = it.label;
+  letters(word, it.word, `letter-${it.id}`);
+  const mark = make("span", "mark", box, `mark-${it.id}`);
+  mark.textContent = "gorengan.";
+  mark.setAttribute("aria-hidden", "true");
+  const copy = make("div", "copy", box, `copy-${it.id}`);
+  make("p", "story", copy).textContent = it.story;
+  const price = make("p", "price", copy);
+  price.textContent = it.price;
+  make("small", "", price).textContent = "per potong";
+});
+
+// The wok, back to front: the wok itself, the bubbles on its oil, then on one plate the strainer
+// and the food (above every colour and word; see `z` in opening.js), and the wok's near rim.
+const WOK = { w: 1180, x: 130, y: -118 };
+const wok = make("div", "rest", stage, "wok");
+picture("wok", wok, "", null, WOK.w, WOK.w * 0.485, WOK.x, WOK.y);
+const oil = make("canvas", "", wok);
+Object.assign(oil.style, { width: "1180px", height: "460px", left: `${WOK.x}px`, top: "-40px" });
+Object.defineProperty(oil, "clientWidth", { value: 1180 }); // the canvas writer asks every frame, and each time the browser would lay out the page
+const plate = make("div", "plate", stage, "kitchen");
+const strainerParts = (name) => picture(name, make("div", "rest", plate, name), "", null, 680, 566.7, -212.5, -374.6);
+const strainer = strainerParts("strainer");
+strainerParts("strainer-front");
+picture("wok-front", make("div", "rest", stage, "wok-front"), "", null, WOK.w, WOK.w * 0.248, WOK.x, WOK.y + WOK.w * (0.485 - 0.248));
+
+const foods = ITEMS.map((it) => {
+  const food = make("div", "food", plate, `food-${it.id}`);
+  // The shadow's picture has 120 px of blur room on each side of a 640 px cut-out.
+  const room = (240 / 640) * Math.max(it.w, it.h);
+  const place = (src, name, w, h) => picture(src, food, name, null, w, h, -w / 2, -h / 2);
+  place(`${it.id}-shadow`, "shadow", it.w + room, it.h + room);
+  place(it.id, "picture", it.w, it.h);
+  return food;
+});
+
+// The chilli section lies over the menu, food and all.
+const cabe = make("section", "item over", stage, "cabe");
+make("div", "field is-round", cabe, "field-cabe").style.background = RED.field;
+const satu = make("h2", "satu", cabe);
+make("span", "sr", satu).textContent = "Satu gigit, satu cabe.";
+LINES.forEach((line, k) => {
+  const box = make("span", "word line", satu);
+  box.style.color = line.ink;
+  letters(box, line.text, `line-${k}`);
+});
+make("p", "beside", cabe, "copy-cabe").textContent = RED.copy;
+const mark = (parent, name) => {
+  const el = make("span", "mark", parent, name);
+  el.textContent = "gorengan.";
+  el.setAttribute("aria-hidden", "true");
+};
+mark(cabe, "mark-cabe");
+const chillies = CHILLIES.map((c, k) => {
+  const el = make("div", "point chili", cabe, `chili-${k}`);
+  // Its shadow is in the picture, which has 100 px of room for it all round.
+  const z = c.w / 480;
+  const high = (c.w * 0.19) / z;
+  picture(`chili-${c.img}-lit`, el, "", null, 680 * z, (high + 200) * z, -340 * z, -(high / 2 + 100) * z);
+  return el;
+});
+
+// The pile: pink, the strip of pasar malam, AMBIL, BIKIN NAGIH, the cart's inside, the back heaps, the front heaps, their price tags.
+const pile = make("section", "item over", stage, "pile");
+make("div", "field is-rising", pile, "field-pile").style.background = PINK;
+const market = make("img", "", make("div", "market", make("div", "strip", pile, "strip"), "market"));
+market.src = "img/market.webp";
+market.alt = "";
+const pick = make("h2", "word", pile);
+pick.style.color = PICK_WORD.ink;
+make("span", "sr", pick).textContent = "Ambil sendiri dari tumpukan";
+letters(pick, PICK_WORD.text, "pick");
+mark(pile, "mark-pile");
+// The big word behind the cart.
+const praise = make("section", "item", pile, "praise");
+const nagih = make("h2", "word", praise);
+nagih.style.color = PRAISE.ink;
+make("span", "sr", nagih).textContent = "Bikin nagih";
+letters(nagih, PRAISE.word, "praise");
+// The cart's inside, behind the heaps, and its shadow on the floor.
+const [x0, y0, x1, y1] = CART.inside;
+const inside = make("div", "point cart", pile, "cart-back");
+make("div", "ground", inside);
+picture("cart-inside", inside, "", null, x1 - x0, y1 - y0, x0 - CART.middle, y0 - CART.counter);
+make("div", "shelf", inside);
+const heaps = HEAPS.map((heap) => {
+  const el = make("div", heap.front ? "point heap is-front" : "point heap", pile, `heap-${heap.id}`);
+  picture(`heap-${heap.id}`, el, "", null, heap.w, heap.w * heap.tall, -heap.w / 2, -heap.w * heap.tall);
+  return el;
+});
+const tags = HEAPS.map((heap, i) => {
+  const el = make("div", "point tag", pile, `tag-${heap.id}`);
+  const button = make("button", "", el);
+  button.type = "button";
+  button.style.background = heap.paper;
+  button.setAttribute("aria-label", `Ambil satu ${ITEMS[i].label.toLowerCase()}, ${ITEMS[i].price} rupiah`);
+  make("span", "", button).textContent = ITEMS[i].label;
+  make("b", "", button).textContent = ITEMS[i].price;
+  return button;
+});
+
+// The end's lime and its word lie behind the cart. As a panel over the pile they come to the front, over
+// a scrim (see .has-panel in styles.css).
+const ground = make("section", "item over ground-floor", stage);
+const scrim = make("div", "scrim", ground, "scrim");
+const lime = make("div", "field is-round", ground, "field-bungkus");
+lime.style.background = CLOSE.field;
+const close = make("div", "word title", ground);
+close.style.color = CLOSE.ink;
+letters(close, CLOSE.text, "close");
+
+// The bakwan of the chilli section falls onto its heap, so it lies above both.
+const bite = make("div", "point", make("div", "plate", stage), "bite");
+picture("bakwan-shadow", bite, "shadow", null, 400 + 150, 390 + 150, -275, -270);
+picture("bakwan", bite, "picture", null, 400, 390, -200, -195);
+for (let k = 0; k < CRUMBS; k++) make("i", "point crumb", bite.parentElement, `crumb-${k}`);
+
+// The cart stands in front of the pile, and of the bakwan on it.
+const cart = make("div", "point cart", make("section", "item over", stage, "gerobak"), "cart");
+picture("cart-front", cart, "", null, CART.w, CART.h, -CART.middle, -CART.counter);
+make("div", "lamp", cart); // the light on what is inside
+make("div", "well", cart); // what is seen between the spokes, over the still wheel of the picture
+picture("wheel", make("div", "point axle", cart, "wheel"), "", null, 344, 344, -172, -172);
+
+// The reviews scroll by in front of the cart and behind the bag.
+const cards = make("section", "item over", stage, "ulasan");
+cards.setAttribute("aria-label", "Kata pelanggan");
+REVIEWS.forEach((r, k) => {
+  const card = make("figure", "review", make("div", "point", cards, `review-${k}`));
+  card.style.background = r.paper;
+  const stars = make("div", "stars", card);
+  stars.textContent = "★★★★★";
+  stars.setAttribute("role", "img");
+  stars.setAttribute("aria-label", "Lima bintang");
+  make("blockquote", "", card).textContent = `“${r.quote}”`;
+  make("figcaption", "", card).textContent = r.name;
+});
+
+// The bag, back to front: its back, the pieces in it, its front with the total. A flying piece is
+// above them all until it drops in.
+const room = make("div", "plate bags", stage, "bags");
+const bagPart = (name, src) => {
+  const el = make("div", "point bag", room, name);
+  // The picture has 110 px of room all round for its shadow.
+  picture(src, el, "", null, 1120 * BAG.scale, 1220 * BAG.scale, -580 * BAG.scale, -1045 * BAG.scale);
+  return el;
+};
+bagPart("bag", "bag-back-lit");
+const bagFront = bagPart("bag-front", "bag-front-lit");
+const hit = make("div", "hit", bagFront); // the bag itself, to tap or to drop a piece on
+const label = make("button", "label", bagFront);
+label.type = "button";
+// The end: the shop's details, the list, the button.
+const end = make("section", "item over end", stage, "bungkus");
+make("h2", "sr", end).textContent = "Bungkus";
+mark(end, "mark-bungkus");
+const shop = make("dl", "shop", end, "shop");
+make("dt", "", shop).textContent = "Mangkal di";
+make("dd", "", shop).textContent = SHOP.address;
+make("dt", "", shop).textContent = "Buka";
+make("dd", "", shop).textContent = SHOP.hours;
+const receipt = make("div", "receipt", end, "receipt");
+const rows = make("ul", "", receipt);
+const sum = make("p", "sum", receipt);
+const order = make("a", "order", receipt);
+const foot = make("p", "foot", receipt);
+const more = make("a", "more", foot);
+more.href = "#pile";
+more.textContent = "Tambah lagi";
+const hint = make("span", "", foot);
+hint.textContent = "Ketuk untuk keluarkan satu.";
+const pill = make("a", "pill", stage, "pill");
+pill.href = "#pile";
+pill.textContent = "Ambil";
+const top = make("a", "home", stage); // over the shop's name, which every section has in its own colour
+top.href = "#buka";
+top.setAttribute("aria-label", "Gorengan, kembali ke atas");
+const panel = createPanel({
+  scrim,
+  parts: [lime, receipt, shop],
+  on: { slide, place, push: (share) => input.pushPanel(share) },
+});
+const flights = make("div", "plate flights", stage); // pieces on their way from the bag back to the pile
+const news = make("p", "sr", stage);
+news.setAttribute("aria-live", "polite");
+
+let unit = 1;
+let height = 900;
+let side = 0; // the room left and right of the middle 1440; less than 0 on a phone
+let spread = 0;
+let below = 0;
+let slow = false; // a phone: the page is scrolled further for the same way (travel.js)
+const probe = make("div", "probe", document.body); // as tall as what is seen now, with the browser's bars or without
+const set = (word, { size, top }) => {
+  word.style.fontSize = `${size}px`;
+  word.style.setProperty("--top", `${top}px`);
+};
+function place(inPanel) {
+  stage.classList.toggle("has-panel", inPanel);
+  const L = layout(height, spread);
+  set(close, inPanel ? L.panel.word : L.close);
+}
+// A swipe on a phone stops at each gorengan. A stop taller than the screen can be scrolled freely, so the
+// first reaches back over the whole opening, and the last on to the end of the page.
+const stopAt = (from, to) => Object.assign(make("i", "stop", track).style, { top: `${from}vh`, height: `${to - from + 100}vh` });
+const rests = RESTS.map((v) => farOf(v, true));
+stopAt(0, rests[0]);
+for (const far of rests) stopAt(far, far);
+stopAt(rests.at(-1), lengthOf(true) + 200); // past the end, so that a hard swipe rests there too
+function measure() {
+  const { clientWidth } = document.documentElement;
+  const tall = probe.clientHeight;
+  const narrow = clientWidth / tall < NARROW.shape;
+  unit = narrow ? Math.min(clientWidth / NARROW.w, tall / NARROW.low) : Math.min(clientWidth / STAGE.w, tall / STAGE.low);
+  side = (clientWidth / unit - STAGE.w) / 2;
+  spread = Math.min(side, STAGE.spread);
+  height = tall / unit;
+  below = narrow ? Math.max(0, stage.parentElement.clientHeight - tall) / unit : 0;
+  stage.classList.toggle("is-narrow", narrow);
+  slow = narrow;
+  document.documentElement.classList.toggle("is-phone", slow);
+  track.style.height = `${100 + lengthOf(slow)}vh`;
+  // The words' sizes and places for this shape.
+  const L = layout(height, spread);
+  stage.style.setProperty("--rest", String(L.food));
+  set(title, L.title);
+  ITEMS.forEach((it, i) => set(nodes.get(`letter-${it.id}-0`).parentElement, L.words[i]));
+  LINES.forEach((line, k) => set(nodes.get(`line-${k}-0`).parentElement, { size: lineSize(k, height, spread), top: 0 }));
+  set(nagih, { size: praiseSize(height, spread), top: 0 });
+  stage.style.setProperty("--review", String(reviewWidth(spread)));
+  stage.style.setProperty("--strip-top", String(L.strip.top));
+  stage.style.setProperty("--strip-bottom", String(L.strip.bottom));
+  set(pick, L.pick);
+  place(stage.classList.contains("has-panel"));
+  stage.style.setProperty("--panel", String(L.panel.left - (STAGE.left - spread))); // how much less wide it is than the page
+  HEAPS.forEach((heap, i) => (heaps[i].style.zIndex = rowOf(heap, spread)));
+  stage.style.setProperty("--u", String(unit));
+  stage.style.setProperty("--h", String(height));
+  stage.style.setProperty("--s", String(side));
+  stage.style.setProperty("--e", String(spread));
+}
+measure();
+addEventListener("resize", () => {
+  const [was, v] = [slow, now];
+  measure();
+  // Turned on its side, or back: stay at the same place in the story.
+  if (slow !== was) scrollTo({ top: topOf(v), behavior: "instant" });
+});
+
+// Bubbles are drawn, not elements: a rim of light, and a glint at the top left.
+const bubbles = createCanvasWriter({
+  canvas: oil,
+  draw: (c) => {
+    c.arc(0, 0, 11, 0, 7);
+    c.fillStyle = "rgba(255, 214, 120, 0.22)";
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = "rgba(255, 236, 190, 0.75)";
+    c.stroke();
+    c.beginPath();
+    c.arc(-4, -4, 2.4, 0, 7);
+    c.fillStyle = "rgba(255, 255, 255, 0.9)";
+    c.fill();
+  },
+});
+const onOil = {
+  ...bubbles,
+  write: (node, pose) => bubbles.write(node, { ...pose, x: pose.x - WOK.x, y: pose.y + 40 }),
+};
+// Every new letter width makes the browser set and draw that letter again, which phones feel most. So the
+// width moves in steps, and a sideways stretch of a few percent makes up the difference.
+const WDTH_STEP = 8;
+const waiting = new Set(["cart", "cart-back", "strip"]);
+let now = 0; // how far the page is scrolled
+const dom = createDomWriter();
+const onPage = {
+  ...dom,
+  write: (node, pose) => {
+    // What cannot be seen is not drawn, nor kept ready to be.
+    if (pose.opacity !== undefined) node.style.visibility = pose.opacity === 0 ? "hidden" : "";
+    // The cart and the market would all have to be read and drawn in the frame they appear. So until then they
+    // wait just below the screen, where the browser gets them ready.
+    if (pose.opacity === 0 && now < GEROBAK && waiting.has(node.id)) {
+      node.style.visibility = "";
+      return dom.write(node, { ...pose, opacity: 1, shut: 0, y: height + below + 40 + (node.id === "strip" ? 0 : CART.counter * pose.scale) });
+    }
+    if (pose.wdth === undefined) return dom.write(node, pose);
+    const wdth = Math.round(pose.wdth / WDTH_STEP) * WDTH_STEP;
+    const size = parseFloat(node.parentElement.style.fontSize);
+    const [is, should] = [advance(node.textContent, wdth, size), advance(node.textContent, pose.wdth, size)];
+    dom.write(node, { ...pose, wdth, x: pose.x + (should - is) / 2, scaleX: should / is });
+  },
+};
+const engine = createEngine({
+  clock: createFrameClock(),
+  writer: routeWriters((node) => node instanceof Element, onPage, onOil),
+});
+const input = motion({
+  engine,
+  touch: matchMedia("(pointer: coarse)").matches,
+  // Helpers such as the driver are not on the page.
+  node: (name) => nodes.get(name) ?? (name.startsWith("bubble") ? { name } : document.createElement("i")),
+});
+if (reducedMotion()) input.calm(true);
+input.room(height, side, below);
+addEventListener("resize", () => input.room(height, side, below));
+
+let openedAt = 0;
+const scroll = scrollValue(engine, { section: track, span: "pin" });
+engine.watch(scroll.value, (share) => {
+  const v = placeOf(share * lengthOf(slow), slow);
+  input.scroll(v);
+  now = v;
+  stage.classList.toggle("is-frying", v < 200);
+  if (panel.isOpen() && Math.abs(v - openedAt) > 12) openBag(false);
+  // At the pile itself there is nowhere to go: the bag is there.
+  const picking = v > PILE + 60 && v < GEROBAK + 20;
+  stage.classList.toggle("at-ambil", picking);
+  pill.inert = picking && !panel.isOpen();
+  const there = v > PILE + 40;
+  stage.classList.toggle("at-pile", there);
+  pile.inert = !there || panel.isOpen(); // out of the tab order until it is on screen
+  // At the end the bag is on its own page already: there is nothing to open.
+  stage.classList.toggle("at-bungkus", v > BUNGKUS);
+
+  label.inert = !there || v > BUNGKUS || panel.isOpen();
+  end.inert = v < BUNGKUS + 150 && !panel.isOpen();
+  for (const button of tags) button.inert = v > GEROBAK;
+});
+const topOf = (v) => ((track.offsetHeight - stage.parentElement.offsetHeight) * farOf(v, slow)) / lengthOf(slow);
+const go = (v) => scrollTo({ top: topOf(v), behavior: reducedMotion() ? "auto" : "smooth" });
+const toPile = (e) => {
+  e.preventDefault();
+  openBag(false);
+  if (Math.abs(now - PILED) > 60) go(PILED);
+};
+top.addEventListener("click", (e) => {
+  e.preventDefault();
+  go(0);
+});
+pill.addEventListener("click", toPile);
+more.addEventListener("click", toPile);
+order.addEventListener("click", (e) => inBag.length || toPile(e));
+strainer.addEventListener("click", () => input.shake());
+
+// Drag a piece, or tap it. The point it was picked up by stays under the pointer. `restY` is where
+// the motion module counts the piece's y from.
+function draggable(food, restY, on) {
+  const picture = food.querySelector(".picture");
+  let held = null;
+  let wait;
+  const at = (e) => ({ x: e.clientX / unit - side, y: e.clientY / unit - restY() });
+  picture.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    const box = food.getBoundingClientRect(); // a point: the piece's centre
+    const p = at(e);
+    held = { dx: box.left / unit - side - p.x, dy: box.top / unit - restY() - p.y, x0: e.clientX, y0: e.clientY, moved: false, free: e.pointerType !== "touch" };
+    picture.setPointerCapture(e.pointerId);
+    // The piece fills most of a phone, so a swipe over it scrolls, whatever its slant. A finger that rests on
+    // it for a moment picks it up.
+    if (!held.free)
+      wait = setTimeout(() => {
+        if (!held) return;
+        held.free = held.moved = true;
+        food.classList.add("is-held");
+        on.hold(p.x + held.dx, p.y + held.dy);
+      }, 220);
+  });
+  picture.addEventListener("pointermove", (e) => {
+    if (!held) return;
+    if (!held.free) {
+      if (Math.hypot(e.clientX - held.x0, e.clientY - held.y0) > 8) clearTimeout(wait);
+      return;
+    }
+    if (!held.moved && Math.hypot(e.clientX - held.x0, e.clientY - held.y0) < 5) return;
+    held.moved = true;
+    food.classList.add("is-held");
+    const p = at(e);
+    on.hold(p.x + held.dx, p.y + held.dy);
+  });
+  picture.addEventListener("touchmove", (e) => held?.free && e.cancelable && e.preventDefault(), { passive: false });
+  picture.addEventListener("contextmenu", (e) => held && e.preventDefault());
+  const end = (e) => {
+    clearTimeout(wait);
+    if (!held) return;
+    if (held.moved) on.drop();
+    else if (e.type === "pointerup") on.poke(Math.max(-1, Math.min(1, -held.dx / 200)));
+    held = null;
+    food.classList.remove("is-held");
+  };
+  picture.addEventListener("pointerup", end);
+  picture.addEventListener("pointercancel", end);
+}
+foods.forEach((food, i) =>
+  draggable(food, () => layout(height, spread).food, {
+    hold: (x, y) => input.hold(i, x, y),
+    drop: () => input.drop(i),
+    poke: (side) => input.poke(i, side),
+  }),
+);
+draggable(bite, () => 0, { hold: input.holdBite, drop: input.dropBite, poke: input.pokeBite });
+chillies.forEach((el, k) =>
+  el.addEventListener("click", (e) => input.flick(k, e.clientX > el.getBoundingClientRect().left + el.firstChild.getBoundingClientRect().width / 2 ? -1 : 1)),
+);
+
+// Picking. What is in the bag, oldest first: { name, i }.
+const inBag = [];
+let made = 0;
+const rupiah = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+const priceOf = (i) => Number(ITEMS[i].price.replace(".", ""));
+function tell(message = "") {
+  const total = inBag.reduce((sum, p) => sum + priceOf(p.i), 0);
+  label.replaceChildren();
+  make("span", "", label).textContent = inBag.length ? `${inBag.length} potong` : "Masih kosong";
+  make("b", "", label).textContent = inBag.length ? rupiah(total) : "Ambil dulu";
+  label.setAttribute("aria-label", inBag.length ? `Buka kantong, ${inBag.length} potong` : "Buka kantong, masih kosong");
+  // The list, one line for each kind, in menu order.
+  const kinds = ITEMS.map((it, i) => ({ it, n: inBag.filter((p) => p.i === i).length, i })).filter((k) => k.n);
+  rows.replaceChildren();
+  // A tap on a line takes one of its kind out again.
+  for (const { it, n, i } of kinds) {
+    const row = make("button", "row", make("li", "", rows));
+    row.type = "button";
+    row.dataset.kind = i;
+    row.setAttribute("aria-label", `${n} ${it.label.toLowerCase()}, ${rupiah(n * priceOf(i))} rupiah. Keluarkan satu`);
+    const icon = make("img", "", row);
+    icon.src = `img/${it.id}-1.webp`;
+    icon.alt = "";
+    make("span", "", row).textContent = `${n} ${it.label.toLowerCase()}`;
+    make("span", "", row).textContent = rupiah(n * priceOf(i));
+    row.addEventListener("click", () => putBack(i));
+  }
+  sum.replaceChildren();
+  make("span", "", sum).textContent = kinds.length ? "Total" : "Kantongnya masih kosong.";
+  if (kinds.length) make("b", "", sum).textContent = rupiah(total);
+  foot.hidden = !kinds.length;
+  order.textContent = kinds.length ? "Pesan lewat WhatsApp" : "Ambil gorengan dulu";
+  if (kinds.length) {
+    const words = ["Halo, saya mau pesan gorengan:", ...kinds.map((k) => `${k.n} ${k.it.label.toLowerCase()}`), `Total ${rupiah(total)}`];
+    order.href = `https://wa.me/${SHOP.phone ?? ""}?text=${encodeURIComponent(words.join("\n"))}`;
+    order.target = "_blank";
+    order.rel = "noopener";
+  } else {
+    order.href = "#pile";
+    order.removeAttribute("target");
+  }
+  if (message) news.textContent = `${message} ${inBag.length} potong, ${rupiah(total)} rupiah.`;
+}
+tell();
+
+// Where a heap is seen now: its middle, and its size (1 at the pile, small in the cart).
+function heapSeen(i) {
+  const box = heaps[i].firstChild.getBoundingClientRect();
+  const k = Math.min(1, box.width / unit / HEAPS[i].w);
+  return [(box.left + box.width / 2) / unit - side, (box.top + box.height * 0.6) / unit, k];
+}
+function piece(i, look, parent) {
+  const name = `ambil-${made++}`;
+  const el = make("div", "point ambil", parent, name);
+  const img = picture(look, el, "", null, 0, 0);
+  img.style.cssText = "transform: translate(-50%, -50%) rotate(calc(var(--turn, 0) * 1deg)); width: auto; height: auto; zoom: 0.66";
+  return name;
+}
+function take(i, x, y) {
+  const look = `${HEAPS[i].id}-${1 + (made % 3)}`;
+  const name = piece(i, look, room);
+  input.take(name, i, x, y, heapSeen(i)[2]);
+  return { name, i, look };
+}
+function forget({ name }, after) {
+  setTimeout(() => {
+    input.forget(name);
+    nodes.delete(name);
+  }, after);
+}
+function toBag(p) {
+  input.bag(p.name);
+  inBag.push(p);
+  // Pieces this deep are out of sight behind the bag's front.
+  const deep = inBag.length - 9;
+  if (deep >= 0 && !inBag[deep].buried) {
+    inBag[deep].buried = true;
+    forget(inBag[deep], 1500);
+  }
+  tell(`${ITEMS[p.i].label} masuk kantong.`);
+}
+// The last piece of kind `i` that went in jumps out of the bag and back to its heap.
+function putBack(i) {
+  const p = inBag.findLast((q) => q.i === i);
+  inBag.splice(inBag.indexOf(p), 1);
+  input.leave(p.buried ? null : p.name);
+  if (!p.buried) forget(p, 300);
+  const name = piece(i, p.look, flights);
+  const bag = hit.getBoundingClientRect();
+  input.hopBack(name, i, (bag.left + bag.width / 2) / unit - side, bag.top / unit, bag.width / unit / 362, ...heapSeen(i));
+  forget({ name }, 1100);
+  // With less on them, pieces from deeper down come into sight again.
+  inBag.forEach((q, at) => {
+    const deep = inBag.length - 1 - at;
+    if (!q.buried || deep > 8) return;
+    q.buried = false;
+    q.name = piece(q.i, q.look, room);
+    const above = inBag.slice(at + 1).find((r) => !r.buried);
+    if (above) room.insertBefore(nodes.get(q.name), nodes.get(above.name));
+    input.nest(q.name, q.i, deep);
+  });
+  tell(`${ITEMS[i].label} dikeluarkan.`);
+  // The list is written anew: the keyboard stays on the same line, or on what is left.
+  (rows.querySelector(`[data-kind="${i}"]`) ?? rows.querySelector("button") ?? order).focus({ preventScroll: true });
+}
+function openBag(to) {
+  if (to === panel.isOpen() || (to && now > BUNGKUS)) return;
+  openedAt = now;
+  panel.set(to);
+}
+// The panel opens or closes, by whatever way: what is under it is out of reach.
+function slide(open) {
+  input.openPanel(open);
+  end.inert = !open && now < BUNGKUS + 150;
+  pile.inert = open || now < PILE + 40;
+  label.inert = open || now > BUNGKUS;
+  pill.inert = !open && stage.classList.contains("at-ambil");
+  (open ? pill : label).focus({ preventScroll: true });
+}
+for (const el of [hit, label]) el.addEventListener("click", () => openBag(true));
+
+// Which heap is under the pointer: the pictures overlap, so their own see-through parts decide.
+const shapes = heaps.map(() => null);
+function readShapes() {
+  heaps.forEach((el, i) => {
+    const c = document.createElement("canvas");
+    c.width = 110;
+    c.height = 64;
+    const pen = c.getContext("2d");
+    pen.drawImage(el.firstChild, 0, 0, 110, 64);
+    shapes[i] = pen.getImageData(0, 0, 110, 64).data;
+  });
+}
+function heapUnder(e) {
+  const depth = (i) => rowOf(HEAPS[i], spread);
+  const byDepth = HEAPS.map((heap, i) => i).sort((a, b) => depth(b) - depth(a) || b - a);
+  return byDepth.find((i) => {
+    const box = heaps[i].firstChild.getBoundingClientRect();
+    const x = Math.floor(((e.clientX - box.left) / box.width) * 110);
+    const y = Math.floor(((e.clientY - box.top) / box.height) * 64);
+    return x >= 0 && x < 110 && y >= 0 && y < 64 && shapes[i]?.[(y * 110 + x) * 4 + 3] > 90;
+  });
+}
+let picking = null;
+pile.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 || picking) return;
+  const tag = tags.findIndex((button) => button.contains(e.target)); // a tap on a price is a click, below
+  if (tag < 0 && !e.target.closest(".heap")) return;
+  const i = tag < 0 ? heapUnder(e) : tag;
+  if (i === undefined) return;
+  picking = { i, tag: tag >= 0, id: e.pointerId, x0: e.clientX, y0: e.clientY };
+  // A finger may only be scrolling: wait for it to lift, or to pull sideways.
+  if (e.pointerType !== "touch" && tag < 0) pickUp(e);
+});
+function pickUp(e) {
+  Object.assign(picking, take(picking.i, e.clientX / unit - side, e.clientY / unit));
+  pile.setPointerCapture(e.pointerId);
+}
+pile.addEventListener("pointermove", (e) => {
+  if (picking && e.pointerId === picking.id) {
+    if (!picking.name && Math.hypot(e.clientX - picking.x0, e.clientY - picking.y0) > 9) pickUp(e);
+    if (picking.name) input.move(picking.name, e.clientX / unit - side, e.clientY / unit);
+  } else if (!picking) pile.classList.toggle("can-pick", e.target.closest(".heap") !== null && heapUnder(e) !== undefined);
+});
+const letGo = (e) => {
+  if (!picking || e.pointerId !== picking.id) return;
+  if (!picking.name && !picking.tag && e.type === "pointerup") pickUp(e);
+  const { name, i, look, x0, y0 } = picking;
+  picking = null;
+  if (!name) return; // the finger was scrolling, or tapped a price
+  // Carried off and put down on the pile again: it stays there.
+  const bag = hit.getBoundingClientRect();
+  const inside = e.clientX > bag.left && e.clientX < bag.right && e.clientY > bag.top;
+  const kept = Math.hypot(e.clientX - x0, e.clientY - y0) > 30 && !inside && heapUnder(e) !== undefined;
+  if (e.type === "pointerup" && !kept) toBag({ name, i, look });
+  else {
+    input.back(name, ...heapSeen(i));
+    forget({ name }, 1100);
+  }
+};
+pile.addEventListener("pointerup", letGo);
+pile.addEventListener("pointercancel", letGo);
+tags.forEach((button, i) =>
+  button.addEventListener("click", () => {
+    const box = button.getBoundingClientRect();
+    toBag(take(i, (box.left + box.width / 2) / unit - side, box.top / unit));
+  }),
+);
+
+const everyLetter = TITLE.word + ITEMS.map((it) => it.word).join("") + LINES.map((l) => l.text).join("") + PICK_WORD.text + CLOSE.text;
+const pictures = [...stage.querySelectorAll("img")].map((img) => img.decode().catch(() => {}));
+ready(
+  Promise.all([document.fonts.load('900 100px "Anybody"', everyLetter), ...pictures]).then(() => {
+    readShapes();
+    input.light();
+    input.enter();
+  }),
+);
+
+const rekam = new URLSearchParams(location.search).get("rekam");
+if (rekam !== null) import("./rekam.js").then(({ record }) => record({ where: () => ({ v: now, panel: panel.isOpen() }), version: rekam || "baru" }));

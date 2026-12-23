@@ -1,0 +1,58 @@
+// The zoom out. The camera backs away from the pile until it lies on the shelf of a cart. The cart is
+// drawn in two layers, so that the heaps stand inside it: in front of its back posts, behind the front.
+import { mix } from "gerak/moves";
+import { BUNGKUS, CART, GEROBAK, HEAPS } from "./content.js";
+import { rollAt } from "./bungkus.js";
+import { CLOSER, across, growth, layout } from "./layout.js";
+import { smooth } from "./opening.js";
+
+// The cart's counter, from the pile's bottom edge: below it at first, then up to where the heaps'
+// feet are on the shelf.
+const FOOT = -26;
+const foot = (out) => mix(20, FOOT, smooth(0, 0.3, out));
+const first = HEAPS[0];
+const end = HEAPS[HEAPS.length - 1];
+const WINDOW = (CART.inside[2] - CART.inside[0]) * 0.985;
+// The whole pile from side to side as it stands in the cart, and the size it has to shrink to to fit.
+const reach = (e, scale) => {
+  const left = 720 + (across(first.x, e) - 720) * CLOSER - first.w * 0.47 * growth(e);
+  const right = 720 + (across(end.x, e) - 720) * CLOSER + end.w * 0.47 * growth(e);
+  return { middle: (left + right) / 2, size: (WINDOW * scale) / (right - left) };
+};
+
+// The camera, as a pose: `k` the size of everything standing at the pile, (ox, oy) how far it has
+// drifted, `out` 0 to 1 how far the zoom is, `roll` how far the cart has rolled off at the end.
+export function cameraAt(v, h, e, s) {
+  const { cart } = layout(h, e);
+  const { middle, size } = reach(e, cart.scale);
+  const k = Math.exp(Math.log(size) * smooth(GEROBAK, GEROBAK + 165, v));
+  const out = (1 - k) / (1 - size); // straight in k, so the zoom keeps one still point
+  const roll = rollAt(v, h, s);
+  const bump = 5 * Math.abs(Math.sin(roll / 90)); // the road is not smooth
+  return { k, out, roll, ox: (cart.x - 720 - (middle - 720) * size) * out - roll, oy: (cart.y - h - FOOT * size) * out - bump };
+}
+export const seen = (cam, h, x, y) => ({ x: 720 + (x - 720) * cam.k + cam.ox, y: h + (y - h) * cam.k + cam.oy });
+
+export function gerobak({ engine, node, page, view, cam }) {
+  // The pasar malam: a strip across the page that opens behind the cart. The market is far away, so it
+  // shrinks less as the camera backs away, and drifts more slowly when the cart rolls off.
+  engine.derive(node("strip"), [page], ({ v }) => ({
+    shut: 1 - smooth(GEROBAK + 14, GEROBAK + 120, v),
+    opacity: v > GEROBAK + 14 && v < BUNGKUS + 172 ? 1 : 0,
+  }));
+  engine.derive(node("market"), [cam], (c) => ({ x: -0.09 * c.roll, scale: 1.3 - 0.3 * c.out }));
+  // The cart is nearer than the pile, so it comes in from further outside the screen.
+  const front = engine.derive(node("cart"), [page, cam, view], ({ v }, c, { h, e }) => {
+    const { cart } = layout(h, e);
+    const { middle, size } = reach(e, cart.scale);
+    return {
+      ...seen(c, h, middle, h + foot(c.out)),
+      scale: cart.scale * (c.k / size) * (1.6 - 0.6 * c.out),
+      opacity: v < BUNGKUS + 172 ? smooth(GEROBAK, GEROBAK + 6, v) : 0,
+    };
+  });
+  engine.derive(node("cart-back"), [front], (c) => ({ ...c }));
+  // The wheel turns as far as the cart has rolled: 232 is its radius in the picture.
+  const wheel = engine.derive(node("wheel"), [cam, view], (c, { h, e }) => ({ rotate: (-c.roll / (232 * layout(h, e).cart.scale)) * (180 / Math.PI) }));
+  return { wheel };
+}
