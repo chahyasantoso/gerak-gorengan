@@ -275,12 +275,11 @@ export function motion({ engine, node, touch = false }) {
   const show = (name, from, to) => engine.derive(node(name), [page], ({ v }) => ({ opacity: v > from && v < to ? 1 : 0 }));
   show("kitchen", -1, CABE + 100);
   show("pile", PILE, BUNGKUS + 178); // under the lime from there on
-  show("bags", PILE + 60, TOTAL + 1);
   const onRoad = during("road", GEROBAK - 2, BUNGKUS + 176);
   const cam = engine.derive(node("camera"), [onRoad, view, bar], ({ v }, { h, s, e, b }, { open }) => cameraAt(v, h, e, s, b, open));
   const chilli = cabe({ engine, node, page: during("cabe", COME[0], PILE + 130), view, cam, scroll: page });
   const panel = engine.element(node("panel-hand"), { play: 0, pull: 0 });
-  const heaps = pile({ engine, node, page: during("pile", PILE, BUNGKUS + 176), view, bar, cam, hand: panel });
+  const heaps = pile({ engine, node, page: during("pile", PILE, BUNGKUS + 176), view, raw, bar, cam, hand: panel });
   const { wheel } = gerobak({ engine, node, page: onRoad, view, cam });
   const praise = reviews({ engine, node, page: during("reviews", PILE, BUNGKUS + 176), view, raw, cam, wheel });
   const { bagEl, ...picking } = heaps;

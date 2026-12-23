@@ -87,6 +87,13 @@
       {"call":"openPanel","args":[false],"after":900}
     ],
     [
+      {"sweep":"scroll","from":340,"to":500,"ms":1500},
+      {"call":"openPanel","args":[true],"after":1500},
+      {"probe":"bag","after":1500},
+      {"call":"openPanel","args":[false],"after":200},
+      {"probe":"bag","after":1500}
+    ],
+    [
       {"sweep":"scroll","from":1640,"to":1360,"ms":4000},
       {"call":"holdBite","args":[420,250],"after":900},
       {"call":"holdBite","args":[500,300],"after":60},

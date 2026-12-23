@@ -54,6 +54,7 @@ function make(h, e) {
       pick: word,
       close: { size: CLOSE.size, mid: TITLE.mid, top: TITLE.top },
       bite: { x: 735, y: 455 + (h - 900) / 2, scale: 1 },
+      up: { y: 94, scale: 0.21 },
       corner: { x: BAG.x + e, scale: 1 },
       bag: { x: CLOSE.bag.x, y: h - CLOSE.bag.up, scale: CLOSE.bag.scale },
       panel: panelAt(h, e, h - CLOSE.bag.up, CLOSE.bag.scale),
@@ -82,6 +83,7 @@ function make(h, e) {
     close: at(close, 140 + (CAPS * close) / 2),
     row,
     bite: { x: 735, y: 150 + row * 0.8 * 2 - row * 0.06, scale: 1.12 },
+    up: { y: 128, scale: 0.31 },
     corner: { x: 720 + across / 2 - 150, scale: 0.86 },
     bag: { x: 712, y: foot, scale: size },
     panel: panelAt(h, e, foot, size),
@@ -200,6 +202,9 @@ export function heapTop(id, h, e, b, out) {
   const p = heapAt(heap, h, e, b, out);
   return { x: p.x + heap.peak * heap.w * p.k, y: p.y - heap.tall * heap.w * p.k + 34 };
 }
+
+// The bag's place at the top right: against the page's margin, on one line with the shop's name.
+export const bagUp = (h, e, s) => ({ x: STAGE.right + s - (BAG.w / 2) * layout(h, e).up.scale, ...layout(h, e).up });
 
 // Where a colour's round edge has to go to cover the screen, corners and all.
 export const behind = (h, s) => Math.min(-170 - 1.3 * Math.max(0, s), -s - 30 - 2600 * (1 - Math.sqrt(1 - Math.min(1, (h / 4400) ** 2))));

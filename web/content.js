@@ -143,7 +143,9 @@ export const HEAPS = [
   { id: "mendoan", x: 1236, w: 640, drop: -50, tall: 0.639, peak: -0.05, front: false, order: 2, tag: [1196, -462, 5], paper: "#fffdf4" },
 ];
 // The bag stands with the middle of its foot at x; `mouth` is how high its rim is.
-export const BAG = { x: 1248, drop: 14, scale: 0.47, mouth: 374 };
+export const BAG = { x: 1248, drop: 14, scale: 0.47, mouth: 374, w: 362 };
+// Until the pile it hangs small at the top right, and [from, to] is where it slides down to its corner.
+export const BAG_DOWN = [PILE + 44, PILE + 124];
 
 // The cart at the end of the zoom: its picture (1920 x 1536) with `middle` and `counter` the point it is
 // placed by, `foot` where its wheel stands, and `inside` its window: left, top, right, bottom. What is

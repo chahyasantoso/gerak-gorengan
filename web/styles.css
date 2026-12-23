@@ -419,9 +419,32 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 700 16px / 1.1 var(--text);
+  text-align: center;
   white-space: nowrap;
-  pointer-events: auto;
-  cursor: pointer;
+  opacity: calc(1 - 2.5 * var(--small, 0));
+}
+
+/* How many are in the bag, while it hangs small at the top right (--small is 1 there). Drawn five times as
+   big as it is seen on a computer, and three times on a phone. */
+.badge {
+  position: absolute;
+  left: -168px;
+  top: -318px;
+  translate: -50% -50%;
+  scale: var(--small, 0);
+  min-width: 128px;
+  height: 128px;
+  padding: 0 30px;
+  border-radius: 64px;
+  background: var(--ink);
+  color: #c9f20a;
+  font: 700 76px / 128px var(--text);
+  text-align: center;
+}
+
+.label,
+.badge {
+  pointer-events: none;
 }
 
 .hit {
@@ -430,11 +453,25 @@ body {
   top: -378px;
   width: 362px;
   height: 378px;
+  padding: 0;
+  border: 0;
+  background: none;
   pointer-events: auto;
   cursor: pointer;
 }
 
-/* The end as a panel over the pile: its lime and word come to the front, over a scrim, and the bag, the
+.hit:focus-visible {
+  outline-width: calc(4px + 14px * var(--small, 0)); /* as thick when the bag is small */
+  outline-offset: 0;
+}
+
+/* The bag at rest at the top, drawn at the size it is seen (see hang() in page.js). */
+.is-hanging .bags .point,
+.is-hanging .bags img {
+  will-change: auto;
+}
+
+/* The end as a sidebar over the page: its lime and word come to the front, over a scrim, and the bag, the
    list and the buttons over them. */
 .scrim {
   position: absolute;
@@ -453,7 +490,7 @@ body {
   z-index: 1;
 }
 
-.has-panel :is(.bags, .end, .pill, .flights) {
+.has-panel :is(.bags, .end, .pill, .shut, .flights) {
   z-index: 2;
 }
 
@@ -461,8 +498,9 @@ body {
   pointer-events: auto;
 }
 
-.has-panel :is(#field-bungkus, .receipt, .shop) {
-  touch-action: pan-y;
+/* No finger scrolls the page behind it; two can still zoom. */
+.has-panel {
+  touch-action: pinch-zoom;
 }
 
 .has-panel .shop {
@@ -470,8 +508,8 @@ body {
   width: 210px;
 }
 
-.has-panel :is(.hit, .label),
-.at-bungkus :is(.hit, .label) {
+.has-panel .hit,
+.at-bungkus .hit {
   pointer-events: none;
 }
 
@@ -483,13 +521,52 @@ body {
   height: 44px;
 }
 
-.at-ambil:not(.has-panel) .pill {
-  visibility: hidden;
+/* The sidebar's buttons, on one line at its top right; seen only while it is open. Not `visibility`: the X
+   takes the keyboard before it is in sight. */
+.shut,
+.pill {
+  opacity: var(--shown, 0);
+  pointer-events: none;
+}
+
+.has-panel :is(.shut, .pill) {
+  pointer-events: auto;
+}
+
+.shut {
+  position: absolute;
+  right: var(--edge);
+  top: 32px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.shut::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  rotate: 45deg;
+  --bar: linear-gradient(#c9f20a 0 0);
+  background: var(--bar) center / 46% 7% no-repeat, var(--bar) center / 7% 46% no-repeat;
+}
+
+.shut:hover {
+  background: #e5200f;
+}
+
+.pill:hover {
+  background: #e5200f;
+  color: var(--paper);
 }
 
 .pill {
   position: absolute;
-  right: var(--edge);
+  right: calc(var(--edge) + 56px);
   top: 32px;
   height: 44px;
   padding: 0 22px;
@@ -800,7 +877,13 @@ body {
   line-height: 80px;
 }
 
+.is-narrow .shut {
+  width: 80px;
+  height: 80px;
+}
+
 .is-narrow .pill {
+  right: calc(var(--edge) + 98px);
   height: 80px;
   padding: 0 32px;
   border-radius: 40px;

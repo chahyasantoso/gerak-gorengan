@@ -1,7 +1,8 @@
 // The end. The cart rolls off to the left and pulls the last review away with it; lime follows. The bag
 // comes to the middle, next to the list of what is in it and the button that sends the order.
-// There is one such page, and two ways to it: the scroll brings it at the end, and a tap on the bag slides
-// it in from the right as a panel, with a strip of the page still in view. Then time drives it, not the
+// There is one such page, and two ways to it: the scroll brings it at the end, and a tap on the bag, anywhere
+// before that, slides it in from the right as a sidebar, with a strip of the page still in view, an X that
+// closes it and AMBIL that goes to the pile. Then time drives it, not the
 // scroll: `play` goes from 0 (closed) to 1, and a finger pushes it back out by `pull`.
 import { clamp, ease, easeTo, kick, mix, springTo } from "gerak/moves";
 import { BUNGKUS, CLOSE } from "./content.js";
@@ -52,6 +53,15 @@ export function bungkus({ engine, node, page, view, raw, bag, hand }) {
   come("receipt", 90, BUNGKUS + 140, 0.5);
   come("shop", -90, BUNGKUS + 150, 0.55);
 
+  // The sidebar's own buttons: AMBIL slides in, and the X rolls in after it, where the small bag was.
+  const only = (name, from, turn, start) =>
+    engine.derive(node(name), [view, hand], ({ h, e }, { play, pull }) => {
+      const u = smooth(start, start + 0.28, play);
+      return { x: from * (1 - u) + pull * wide(h, e), rotate: turn * (1 - u), shown: u };
+    });
+  only("pill", 150, 0, 0.44);
+  only("shut", 150, 270, 0.5);
+
   // The bag is set down: it squashes, and the word jumps.
   let calm = false;
   const land = (now) => {
@@ -78,7 +88,7 @@ export function bungkus({ engine, node, page, view, raw, bag, hand }) {
   };
 }
 
-// Where the bag stands and how big it is: `corner` is its pose while picking, `L` the layout with its
+// Where the bag stands and how big it is: `corner` is its pose until the end (`small` is 1 while it hangs at the top), `L` the layout with its
 // place at the end and in the panel. `more` is how much a phone's browser has opened up below.
 export function bagAt(corner, L, v, { play, pull }, more = 0) {
   const open = play > 0;
@@ -88,8 +98,9 @@ export function bagAt(corner, L, v, { play, pull }, more = 0) {
   return {
     x: mix(corner.x, end.x, m) + (open ? pull * m * (L.panel.right + 40 - L.panel.edge) : 0),
     y: mix(corner.y, end.y + more / 2, m) - (open ? 0 : 90 * Math.sin(Math.PI * m)),
-    rotate: corner.rotate - 9 * Math.sin(Math.PI * m),
+    rotate: corner.rotate * (1 - m) - 9 * Math.sin(Math.PI * m),
     scaleX: size,
     scaleY: size,
+    small: corner.small * (1 - m), // its label shows when this is 0, its count when it is 1
   };
 }

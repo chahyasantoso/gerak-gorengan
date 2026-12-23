@@ -1,10 +1,14 @@
-// The Bungkus page as a panel over the pile: opening it, and the ways to close it (Esc, a tap on what is
-// still in view beside it, a finger that pushes it out to the right). bungkus.js moves it.
+// The Bungkus page as a sidebar over the page: opening it, and the ways to close it (its X, Esc, a tap on
+// what is still in view beside it, a finger that pushes it out to the right). bungkus.js moves it.
+// While it is open the page behind it does not scroll. Its scrollbar stays, so that nothing shifts: the wheel
+// and the keys are stopped here, a finger by touch-action in styles.css.
 import { SHUT } from "./bungkus.js";
+
+const SCROLLS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
 
 // `parts` are what a finger can push it by. `on.slide(open)` and `on.push(share)` move it;
 // `on.place(open)` puts its things in their places, before it slides in and after it has slid out.
-export function createPanel({ scrim, parts, on }) {
+export function createPanel({ scrim, shut, parts, on }) {
   let open = false;
   let leaving = 0;
   const set = (to) => {
@@ -16,8 +20,14 @@ export function createPanel({ scrim, parts, on }) {
     else leaving = setTimeout(() => on.place(false), SHUT + 60);
     on.slide(to);
   };
-  scrim.addEventListener("click", () => set(false));
-  addEventListener("keydown", (e) => e.key === "Escape" && set(false));
+  for (const el of [scrim, shut]) el.addEventListener("click", () => set(false));
+  addEventListener("keydown", (e) => {
+    if (!open) return;
+    if (e.key === "Escape") set(false);
+    // Space still presses a button.
+    else if (SCROLLS.has(e.key) && !(e.key === " " && e.target.closest?.("button"))) e.preventDefault();
+  });
+  addEventListener("wheel", (e) => open && !e.ctrlKey && e.preventDefault(), { passive: false });
 
   let push = null;
   let pushedAt = 0;
