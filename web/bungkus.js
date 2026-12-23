@@ -53,7 +53,7 @@ export function bungkus({ engine, node, page, view, raw, bag, hand }) {
   come("receipt", 90, BUNGKUS + 140, 0.5);
   come("shop", -90, BUNGKUS + 150, 0.55);
 
-  // The sidebar's own buttons: AMBIL slides in, and the X rolls in after it, where the small bag was.
+  // The sidebar's own buttons: AMBIL slides in, and the X rolls in after it.
   const only = (name, from, turn, start) =>
     engine.derive(node(name), [view, hand], ({ h, e }, { play, pull }) => {
       const u = smooth(start, start + 0.28, play);
@@ -88,7 +88,7 @@ export function bungkus({ engine, node, page, view, raw, bag, hand }) {
   };
 }
 
-// Where the bag stands and how big it is: `corner` is its pose until the end (`small` is 1 while it hangs at the top), `L` the layout with its
+// Where the bag stands and how big it is: `corner` is its pose until the end, `L` the layout with its
 // place at the end and in the panel. `more` is how much a phone's browser has opened up below.
 export function bagAt(corner, L, v, { play, pull }, more = 0) {
   const open = play > 0;
@@ -101,6 +101,5 @@ export function bagAt(corner, L, v, { play, pull }, more = 0) {
     rotate: corner.rotate * (1 - m) - 9 * Math.sin(Math.PI * m),
     scaleX: size,
     scaleY: size,
-    small: corner.small * (1 - m), // its label shows when this is 0, its count when it is 1
   };
 }

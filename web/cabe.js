@@ -91,9 +91,9 @@ export function cabe({ engine, node, page, view, cam, scroll }) {
   const chillies = CHILLIES.map((c, k) =>
     engine.derive(node(`chili-${k}`), [edge, page, view, bakwan], (red, { v }, { h, e }, b) => {
       const mid = (h - 900) / 2;
-      const cx = 720 + (c.x - 720) * (1 + e / 720);
+      const cx = 720 + (((e < 0 ? c : (c.wide ?? c)).x) - 720) * (1 + e / 720);
       // On a phone they lie along the edges of a taller page.
-      const cy = e < 0 ? (c.y < 100 ? 150 : c.y > 700 ? Math.min(h - 240, Math.max(h * 0.75, 260 + layout(h, e).row * 3.2)) + (c.y - 830) : (c.y / 900) * h) : mid + c.y;
+      const cy = e < 0 ? (c.y < 100 ? 150 : c.y > 700 ? Math.min(h - 240, Math.max(h * 0.75, 260 + layout(h, e).row * 3.2)) + (c.y - 830) : (c.y / 900) * h) : mid + (c.wide ?? c).y;
       const lane = e < 0 ? (c.lane / 900) * h : mid + c.lane;
       const turn = smooth(CABE + 40 + k * 3, CABE + 96 + k * 3, v);
       const sway = smooth(CABE, CABE + 24, v) * (1 - turn); // a little wobble, only while it flies

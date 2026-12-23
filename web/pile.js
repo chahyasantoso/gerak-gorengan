@@ -1,12 +1,12 @@
 // The pile you pick from, and the paper bag. Pink comes up from below with six heaps on it. A tap on
-// a heap sends a piece to the bag; or drag one there yourself. The bag hangs small at the top right until
-// then; here it slides down to the bottom right and grows, and stays there.
+// a heap sends a piece to the bag; or drag one there yourself. The bag floats at the bottom right until
+// then; here it grows, and on a phone it comes to the middle, above the heaps, for as long as they are there.
 // Positions are stage units from the top of the screen; the heaps stand on its bottom edge, `h`.
 import { clamp, ease, easeTo, kick, mix, springTo } from "gerak/moves";
-import { BAG, BAG_DOWN, GEROBAK, HEAPS, PICK_WORD, PILE } from "./content.js";
+import { BAG, FROM_PILE, GEROBAK, HEAPS, PICK_WORD, PILE, TO_PILE } from "./content.js";
 import { bagAt } from "./bungkus.js";
 import { seen } from "./gerobak.js";
-import { bagUp, heapAt, layout, rowOf, sizeOf, tagAt } from "./layout.js";
+import { bagFloat, bagInPile, heapAt, layout, rowOf, sizeOf, tagAt } from "./layout.js";
 import { smooth } from "./opening.js";
 import { WMIN, giveWay, spreadLine } from "./type.js";
 
@@ -66,19 +66,19 @@ export function pile({ engine, node, page, view, raw, bar, cam, hand }) {
   );
 
   const bag = engine.derive(node("bag"), [page, view, hand, bar], ({ v }, room, hand, { open }) => {
-    const { h, s, e } = room;
-    const L = layout(h, e);
-    const up = bagUp(h, e, s);
-    const down = smooth(...BAG_DOWN, v);
-    const swing = Math.sin(Math.PI * down); // it swings out to the left on its way
+    const { h, s, e, b } = room;
+    const [float, there] = [bagFloat(h, e, s, open), bagInPile(h, e, b, open)];
+    const [to, from] = [smooth(...TO_PILE, v), e < 0 ? smooth(...FROM_PILE, v) : 0];
+    const m = to * (1 - from);
+    const lift = Math.sin(Math.PI * m); // it hops there, and leans the way it goes
+    const lean = lift * (from > 0 ? 1 : -1);
     const corner = {
-      x: mix(up.x, L.corner.x, down) - 46 * swing,
-      y: mix(up.y, h + open + BAG.drop, down),
-      scale: mix(up.scale, L.corner.scale, down),
-      rotate: 13 * swing,
-      small: 1 - down,
+      x: mix(float.x, there.x, m),
+      y: mix(float.y, there.y, m) - 60 * lift,
+      scale: mix(float.scale, there.scale, m),
+      rotate: 9 * lean,
     };
-    return bagAt(corner, L, v, hand, open);
+    return bagAt(corner, layout(h, e), v, hand, open);
   });
   engine.derive(node("bag-front"), [bag], (b) => ({ ...b }));
   const fill = engine.element(node("fill"), { n: 0 });
@@ -89,9 +89,10 @@ export function pile({ engine, node, page, view, raw, bar, cam, hand }) {
 
   const hop = (el, params, at) => !calm && el.run(kick, params, { lane: "hop", at });
 
-  // It is set down in its corner, or hung up again at the top.
-  engine.cross(raw, BAG_DOWN[1] - 6, (dir) => dir === "forward" && hop(bag, { speed: { scaleY: -1.4, scaleX: 0.9 }, stiffness: 420, damping: 14 }, engine.time().current + 60));
-  engine.cross(raw, BAG_DOWN[0] + 6, (dir) => dir === "back" && hop(bag, { speed: { rotate: 190 }, stiffness: 210, damping: 9 }, engine.time().current + 60));
+  // It is set down in its place in the pile, and at the corner again.
+  const setDown = () => hop(bag, { speed: { scaleY: -1.3, scaleX: 0.8 }, stiffness: 420, damping: 14 }, engine.time().current + 60);
+  engine.cross(raw, TO_PILE[1] - 6, (dir) => dir === "forward" && setDown());
+  engine.cross(raw, TO_PILE[0] + 6, (dir) => dir === "back" && setDown());
 
   // A piece of its own: `pose` is its hand's, with `in` 0 where the hand is and 1 in the bag.
   const add = (name, i, pose) => {

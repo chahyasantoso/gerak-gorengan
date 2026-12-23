@@ -112,18 +112,19 @@ export const ITEMS = [
   },
 ];
 
-// The chilli section. `mid` is the middle of a line's capitals, from the line's top.
+// The chilli section. `mid` is the middle of a line's capitals, from the line's top. The second line and the
+// chilli after it leave room for the bag at the bottom right.
 export const RED = { field: "#e5200f", copy: "Cabe rawitnya gratis. Ambil secukupnya, jangan sok kuat." };
 export const LINES = [
   { text: "SATU GIGIT,", left: 40, right: 1372, top: 128, mid: 105, size: 296, ink: "#fffdf4" },
-  { text: "SATU CABE.", left: 104, right: 1396, top: 530, mid: 105, size: 296, ink: "#c9f20a" },
+  { text: "SATU CABE.", left: 52, right: 1096, top: 530, mid: 105, size: 296, ink: "#c9f20a" },
 ];
 // Each chilli: picture, length, where it comes to rest (its middle, on a 900-unit-tall stage), and
-// how it flies in: `lane` its height, `lead` how far ahead of the red's edge.
+// how it flies in: `lane` its height, `lead` how far ahead of the red's edge. `wide` is its place off a phone.
 export const CHILLIES = [
   { img: 1, w: 380, x: 520, y: 62, turn: 14, lane: 130, lead: -60 },
   { img: 2, w: 420, x: 1222, y: 412, turn: -24, lane: 455, lead: -300 },
-  { img: 3, w: 300, x: 1330, y: 822, turn: 160, lane: 700, lead: -120 },
+  { img: 3, w: 300, x: 1330, y: 822, wide: { x: 1318, y: 532 }, turn: 160, lane: 700, lead: -120 },
   { img: 2, w: 400, x: 92, y: 410, turn: -38, lane: 330, lead: -230 },
   { img: 1, w: 440, x: 860, y: 832, turn: 6, lane: 590, lead: -40 },
   { img: 3, w: 380, x: 280, y: 838, turn: -12, lane: 820, lead: -210 },
@@ -144,8 +145,10 @@ export const HEAPS = [
 ];
 // The bag stands with the middle of its foot at x; `mouth` is how high its rim is.
 export const BAG = { x: 1248, drop: 14, scale: 0.47, mouth: 374, w: 362 };
-// Until the pile it hangs small at the top right, and [from, to] is where it slides down to its corner.
-export const BAG_DOWN = [PILE + 44, PILE + 124];
+// Outside the pile it floats above the bottom right corner: `gap` from the edges, `share` of its size in the pile.
+export const FLOAT = { gap: 40, share: 0.75 };
+export const TO_PILE = [PILE + 44, PILE + 124]; // where it goes to its place in the pile,
+export const FROM_PILE = [GEROBAK - 6, GEROBAK + 74]; // and, on a phone, back to floating
 
 // The cart at the end of the zoom: its picture (1920 x 1536) with `middle` and `counter` the point it is
 // placed by, `foot` where its wheel stands, and `inside` its window: left, top, right, bottom. What is

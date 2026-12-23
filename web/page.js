@@ -11,7 +11,7 @@ import {
   scrollValue,
 } from "gerak/dom";
 import { CRUMBS } from "./cabe.js";
-import { BAG, BAG_DOWN, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE } from "./content.js";
+import { BAG, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE } from "./content.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
 import { motion } from "./motion.js";
@@ -239,8 +239,7 @@ const bagFront = bagPart("bag-front", "bag-front-lit");
 const hit = make("button", "hit", bagFront); // the bag itself, to tap or to drop a piece on
 hit.type = "button";
 const label = make("div", "label", bagFront);
-const badge = make("div", "badge", bagFront); // how many are in it, while it hangs small at the top
-for (const el of [label, badge]) el.setAttribute("aria-hidden", "true");
+label.setAttribute("aria-hidden", "true"); // the button says it
 // The sidebar's X, and AMBIL that goes to the pile.
 const shut = make("button", "shut", stage, "shut");
 shut.type = "button";
@@ -299,14 +298,8 @@ const set = (word, { size, top }) => {
 };
 function place(inPanel) {
   stage.classList.toggle("has-panel", inPanel);
-  hang();
   const L = layout(height, spread);
   set(close, inPanel ? L.panel.word : L.close);
-}
-// While the bag hangs still at the top right the browser draws it at that size; the big one made small would look
-// rough. Once it moves or grows it has its own sheet again (see .point in styles.css).
-function hang() {
-  stage.classList.toggle("is-hanging", now < BAG_DOWN[0] - 10 && !stage.classList.contains("has-panel"));
 }
 // A swipe on a phone stops at each gorengan. A stop taller than the screen can be scrolled freely, so the
 // first reaches back over the whole opening, and the last on to the end of the page.
@@ -458,7 +451,6 @@ engine.watch(scroll.value, () => {
   now = v;
   // The page stands still behind the sidebar, but its scrollbar can still be dragged: at the end this is no sidebar.
   if (panel.isOpen() && v > BUNGKUS) openBag(false);
-  hang();
   const there = v > PILE + 40;
   stage.classList.toggle("at-pile", there);
   pile.inert = !there || panel.isOpen(); // out of the tab order until it is on screen
@@ -590,8 +582,6 @@ function tell(message = "") {
   label.replaceChildren();
   make("span", "", label).textContent = inBag.length ? `${inBag.length} potong` : "Masih kosong";
   make("b", "", label).textContent = inBag.length ? rupiah(total) : "Ambil dulu";
-  badge.textContent = inBag.length;
-  badge.hidden = !inBag.length;
   hit.setAttribute("aria-label", inBag.length ? `Buka kantong, ${inBag.length} potong` : "Buka kantong, masih kosong");
   // The list, one line for each kind, in menu order.
   const kinds = ITEMS.map((it, i) => ({ it, n: inBag.filter((p) => p.i === i).length, i })).filter((k) => k.n);
@@ -765,7 +755,7 @@ const letGo = (e) => {
   droppedAt = e.timeStamp;
   // Carried off and put down on the pile again: it stays there.
   const bag = hit.getBoundingClientRect();
-  const inside = e.clientX > bag.left && e.clientX < bag.right && e.clientY > bag.top;
+  const inside = e.clientX > bag.left && e.clientX < bag.right && e.clientY > bag.top && e.clientY < bag.bottom;
   const kept = Math.hypot(e.clientX - x0, e.clientY - y0) > 30 && !inside && heapUnder(e) !== undefined;
   if (e.type === "pointerup" && !kept) toBag({ name, i, look });
   else {
