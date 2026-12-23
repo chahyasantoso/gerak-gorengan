@@ -12,6 +12,10 @@ import { WMIN, giveWay } from "./type.js";
 const TURN = 8; // the bakwan between the lines; layout.js says where
 const R = 195; // its radius there
 export const CRUMBS = 9;
+// The chillies come in ahead of the red: from outside the screen, `FAR` behind their places, between these.
+export const COME = [CABE - 42, CABE + 50];
+const FAR = 520;
+const READY = CABE - 140; // from here on they wait there, drawn
 
 export const redEdge = (v, h, s) => mix(1560 + s, behind(h, s), smooth(CABE + 6, CABE + 88, v));
 
@@ -32,8 +36,8 @@ function bakwanAt(v, h, e, b, out) {
   };
 }
 
-export function cabe({ engine, node, page, view, cam }) {
-  engine.derive(node("cabe"), [page], ({ v }) => ({ opacity: v > CABE && v < PILE + 96 ? 1 : 0 }));
+export function cabe({ engine, node, page, view, cam, scroll }) {
+  engine.derive(node("cabe"), [scroll], ({ v }) => ({ opacity: v > READY && v < PILE + 96 ? 1 : 0 }));
   const edge = engine.derive(node("field-cabe"), [page, view], ({ v }, { h, s, b }) => ({ x: redEdge(v, h + b, s) }));
   engine.derive(node("mark-cabe"), [page], ({ v }) => ({ opacity: smooth(CABE + 76, CABE + 88, v) }));
 
@@ -93,7 +97,7 @@ export function cabe({ engine, node, page, view, cam }) {
       const lane = e < 0 ? (c.lane / 900) * h : mid + c.lane;
       const turn = smooth(CABE + 40 + k * 3, CABE + 96 + k * 3, v);
       const sway = smooth(CABE, CABE + 24, v) * (1 - turn); // a little wobble, only while it flies
-      const fly = { x: red.x + c.lead, y: lane + 16 * sway * Math.sin(v / 5 + k * 2), rotate: 180 + 5 * sway * Math.sin(v / 6 + k) };
+      const fly = { x: red.x + c.lead + FAR * (1 - smooth(...COME, v)), y: lane + 16 * sway * Math.sin(v / 5 + k * 2), rotate: 180 + 5 * sway * Math.sin(v / 6 + k) };
       const home = { x: cx, y: cy, rotate: c.turn };
       const off = smooth(PILE + k * 4, PILE + 74 + k * 4, v);
       const g = giveWay(cx, cy, b.x, b.y, 330, b.loose * turn);

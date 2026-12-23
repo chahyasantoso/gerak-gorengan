@@ -4,7 +4,7 @@
 import { bungkus } from "./bungkus.js";
 import { clamp, easeTo, kick, mix, oscillate, springTo } from "gerak/moves";
 import { BUNGKUS, CABE, GEROBAK, INTRO, ITEMS, PILE, STAGE, STEP, TITLE, TOTAL, WORD } from "./content.js";
-import { cabe, redEdge } from "./cabe.js";
+import { COME, cabe, redEdge } from "./cabe.js";
 import { createHand } from "./hand.js";
 import { cameraAt, gerobak } from "./gerobak.js";
 import { behind, layout, sizeOf } from "./layout.js";
@@ -278,7 +278,7 @@ export function motion({ engine, node, touch = false }) {
   show("bags", PILE + 60, TOTAL + 1);
   const onRoad = during("road", GEROBAK - 2, BUNGKUS + 176);
   const cam = engine.derive(node("camera"), [onRoad, view, bar], ({ v }, { h, s, e, b }, { open }) => cameraAt(v, h, e, s, b, open));
-  const chilli = cabe({ engine, node, page: during("cabe", CABE - 2, PILE + 130), view, cam });
+  const chilli = cabe({ engine, node, page: during("cabe", COME[0], PILE + 130), view, cam, scroll: page });
   const panel = engine.element(node("panel-hand"), { play: 0, pull: 0 });
   const heaps = pile({ engine, node, page: during("pile", PILE, BUNGKUS + 176), view, bar, cam, hand: panel });
   const { wheel } = gerobak({ engine, node, page: onRoad, view, cam });
