@@ -34,7 +34,7 @@ function bakwanAt(v, h, e, b, out) {
 
 export function cabe({ engine, node, page, view, cam }) {
   engine.derive(node("cabe"), [page], ({ v }) => ({ opacity: v > CABE && v < PILE + 96 ? 1 : 0 }));
-  const edge = engine.derive(node("field-cabe"), [page, view], ({ v }, { h, s }) => ({ x: redEdge(v, h, s) }));
+  const edge = engine.derive(node("field-cabe"), [page, view], ({ v }, { h, s, b }) => ({ x: redEdge(v, h + b, s) }));
   engine.derive(node("mark-cabe"), [page], ({ v }) => ({ opacity: smooth(CABE + 76, CABE + 88, v) }));
 
   const hand = createHand(engine, node("hand-cabe"), 735, 455);
@@ -62,9 +62,9 @@ export function cabe({ engine, node, page, view, cam }) {
     [...line.text].forEach((c, j) => {
       const from = (h) => (k ? 640 : -560) * (h / 900);
       const start = CABE + 36 + j * 2.6 + k * 8;
-      engine.derive(node(`line-${k}-${j}`), [page, view, bakwan], ({ v }, { h, e }, b) => {
+      engine.derive(node(`line-${k}-${j}`), [page, view, bakwan], ({ v }, { h, e, b: more }, b) => {
         const L = chilliLine(k, h, e)[j];
-        const come = from(h) * (1 - smooth(start, start + 34, v));
+        const come = from(h + more) * (1 - smooth(start, start + 34, v));
         const go = -(h + 80) * smooth(PILE + 8 + j * 1.6, PILE + 86 + j * 1.6, v);
         const y = L.top + come + go;
         const g = giveWay(L.x + L.w / 2, L.mid + y, b.x, b.y, R * b.scale + 170, b.loose);

@@ -72,28 +72,28 @@ body {
 
 .field {
   position: absolute;
-  inset: 0 -1200px;
+  inset: 0 -1200px calc(var(--b, 0) * -1px);
 }
 
 /* The next colour's round leading edge; motion.js moves it by its left edge. */
 .field.is-round {
   inset: auto;
   left: 0;
-  top: calc(var(--h) * 0.5px - 2200px);
+  top: calc((var(--h) + var(--b, 0)) * 0.5px - 2200px);
   width: 5200px;
   height: 4400px;
   border-radius: 50%;
 }
 
-/* The first menu colour rises from below the screen. */
+/* The first menu colour rises from below the screen, also below what a phone's bar still hides (--b). */
 .field.is-rising {
   inset: auto;
   left: -1480px;
-  top: calc(var(--h) * 1px + 20px);
+  top: calc((var(--h) + var(--b, 0)) * 1px + 20px);
   width: 4400px;
   height: 4400px;
   border-radius: 50%;
-  translate: 0 calc(var(--rise, 0) * (var(--h) + 330) * -1px);
+  translate: 0 calc(var(--rise, 0) * (var(--h) + var(--b, 0) + 330) * -1px);
 }
 
 .word {
@@ -213,7 +213,7 @@ body {
   height: 0;
 }
 
-.food img {
+.food canvas {
   position: absolute;
   max-width: none;
   transform: rotate(calc(var(--turn, 0) * 1deg));
@@ -252,8 +252,8 @@ body {
 /* What moves gets a sheet of its own: the browser then only shifts and scales it, and does not draw it
    again every frame. A picture with a sheet to itself is kept at its own size, however far it is zoomed. */
 .point,
-.point img,
-.food img,
+.point :is(img, canvas),
+.food canvas,
 .field,
 .market,
 .market img,
@@ -276,7 +276,7 @@ body {
   height: 0;
 }
 
-.point img {
+.point :is(img, canvas) {
   position: absolute;
   max-width: none;
   user-select: none;
@@ -327,6 +327,9 @@ body {
   pointer-events: auto;
   cursor: grab;
   touch-action: manipulation;
+}
+
+#bite.is-bitten .picture {
   --r: calc(var(--bite, 0) * 1px);
   mask:
     radial-gradient(circle at 356px 96px, #0000 calc(var(--r) * 68), #000 calc(var(--r) * 68 + 1px)),
@@ -354,7 +357,7 @@ body {
 
 .heap {
   transform-origin: 0 0;
-  touch-action: pan-y;
+  touch-action: manipulation; /* page.js tells a drag from a swipe */
 }
 
 .heap img {
@@ -374,7 +377,8 @@ body {
 }
 
 .tag button {
-  touch-action: pan-y;
+  touch-action: manipulation;
+  user-select: none;
   position: absolute;
   translate: -50% -50%;
   padding: 11px 16px 10px;
@@ -762,6 +766,11 @@ body {
   visibility: hidden;
 }
 
+.probe.is-low {
+  height: 100vh;
+  height: 100svh;
+}
+
 /* A phone: about two units to a pixel, so the small type is set twice as big. */
 .is-narrow .home {
   width: 300px;
@@ -770,7 +779,7 @@ body {
 
 /* A flatter curve on a tall screen, or the lime would leave the panel's corners open. */
 .is-narrow.has-panel #field-bungkus {
-  top: calc(var(--h) * 0.5px - 4500px);
+  top: calc((var(--h) + var(--b, 0)) * 0.5px - 4500px);
   height: 9000px;
 }
 
@@ -915,10 +924,4 @@ body {
 .is-narrow .shop dd {
   margin: 6px 0 0;
   font-size: 34px;
-}
-
-/* In the wok and the strainer the pieces are squeezed a little while they turn. A sheet of their own is then
-   drawn again in every frame, and a phone cannot keep up: parts of them went missing. */
-.is-frying .food img {
-  will-change: auto;
 }

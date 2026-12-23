@@ -135,13 +135,13 @@ export function motion({ engine, node, touch = false }) {
   page.run((t) => ({ v: t }), {}, { time: scroll });
   const view = engine.element(node("view"), { h: 900, s: 0, e: 0, b: 0 }); // the stage's height, and its room and spread at each side
   // The opening's scene for the window's shape; see opening.js.
-  const sceneFor = (h, e) => {
+  const sceneFor = (h, e, b) => {
     const L = layout(h, e);
-    return { ...L.wok, fall: h - L.food };
+    return { ...L.wok, fall: h + b - L.food };
   };
-  const strainer = engine.derive(node("strainer"), [intro, view], ({ v }, { h, e }) => strainerAt(v, sceneFor(h, e)));
+  const strainer = engine.derive(node("strainer"), [intro, view], ({ v }, { h, e, b }) => strainerAt(v, sceneFor(h, e, b)));
   engine.derive(node("strainer-front"), [strainer], (s) => ({ ...s }));
-  const wok = engine.derive(node("wok"), [intro, view], ({ v }, { h, e }) => wokAt(v, sceneFor(h, e)));
+  const wok = engine.derive(node("wok"), [intro, view], ({ v }, { h, e, b }) => wokAt(v, sceneFor(h, e, b)));
   engine.derive(node("wok-front"), [wok], (w) => ({ ...w }));
   engine.derive(node("buka"), [intro], ({ v }) => ({ opacity: v < COVERED ? 1 : 0 }));
   engine.derive(node("buka-copy"), [intro], ({ v }) => ({ opacity: 1 - smooth(14, 52, v), y: -30 * smooth(14, 52, v) }));
@@ -157,7 +157,7 @@ export function motion({ engine, node, touch = false }) {
   );
 
   // The red of the chilli section shoves the last word out, as a next piece would.
-  const red = engine.derive(node("red"), [engine.derive(node("during-red"), [page], ({ v }) => ({ v: clamp(v, CABE, CABE + 90) })), view], ({ v }, { h, s }) => ({ x: redEdge(v, h, s), away: 0, on: smooth(CABE, CABE + 84, v) }));
+  const red = engine.derive(node("red"), [engine.derive(node("during-red"), [page], ({ v }) => ({ v: clamp(v, CABE, CABE + 90) })), view], ({ v }, { h, s, b }) => ({ x: redEdge(v, h + b, s), away: 0, on: smooth(CABE, CABE + 84, v) }));
 
   // The menu as the page shows it. While the opening is on screen it stays at (or hurries back to)
   // its first stop, so a very fast scroll never shows both at once.
@@ -170,7 +170,7 @@ export function motion({ engine, node, touch = false }) {
     engine.derive(node(`food-${it.id}`), [menu, hands[i].el, intro, strainer, view], ({ p }, hand, { v }, s, room) => {
       const place = foodAt(it, p - i, room);
       const wait = foodAt(it, -i, room);
-      const own = pieceAt(it.id, v, s, wait, sceneFor(room.h, room.e));
+      const own = pieceAt(it.id, v, s, wait, sceneFor(room.h, room.e, room.b));
       for (const k of ["x", "y", "turn"]) own[k] += place[k] - wait[k];
       const x = mix(own.x, hand.x, hand.grip);
       // What the words and colours that follow the piece leave out: where the opening holds it, and,
@@ -223,9 +223,9 @@ export function motion({ engine, node, touch = false }) {
   // The next colour comes in behind a round edge just ahead of its piece, then runs on to fill the page.
   items.forEach((it, i) => {
     if (i === 0) return;
-    engine.derive(node(`field-${it.id}`), [menu, foods[i], view], ({ p }, food, { h, s, e }) => {
+    engine.derive(node(`field-${it.id}`), [menu, foods[i], view], ({ p }, food, { h, s, e, b }) => {
       const u = 1 + p - i;
-      return { x: mix(food.x - food.away - it.r * layout(h, e).grow - 80, behind(h, s), smooth(0.5, 0.98, u)) };
+      return { x: mix(food.x - food.away - it.r * layout(h, e).grow - 80, behind(h + b, s), smooth(0.5, 0.98, u)) };
     });
   });
 
@@ -234,11 +234,11 @@ export function motion({ engine, node, touch = false }) {
     return it.letters.map((_, j) => {
       const rise = i ? () => 0 : riseOf(j);
       return engine.derive(node(`letter-${it.id}-${j}`), inputs, ({ p }, { v }, room, food, next) => {
-        const { h, e } = room;
+        const { h, e, b } = room;
         const { grow, food: line, words: W } = layout(h, e);
         const r = it.r * grow;
         const L = it.layout(p - i, food, next, items[i + 1] ?? { r: 0 }, e, grow)[j];
-        const below = rise(v, h + 150 - W[i].mid);
+        const below = rise(v, h + b + 150 - W[i].mid);
         // Pushed aside by a piece somebody is dragging or has knocked off its path.
         const base = foodAt(it, p - i, room);
         const loose = clamp(Math.hypot(food.x - base.x, food.y - base.y) / 90, 0, 1);
@@ -276,7 +276,7 @@ export function motion({ engine, node, touch = false }) {
   show("pile", PILE, BUNGKUS + 178); // under the lime from there on
   show("bags", PILE + 60, TOTAL + 1);
   const onRoad = during("road", GEROBAK - 2, BUNGKUS + 176);
-  const cam = engine.derive(node("camera"), [onRoad, view], ({ v }, { h, s, e }) => cameraAt(v, h, e, s));
+  const cam = engine.derive(node("camera"), [onRoad, view], ({ v }, { h, s, e, b }) => cameraAt(v, h, e, s, b));
   const chilli = cabe({ engine, node, page: during("cabe", CABE - 2, PILE + 130), view, cam });
   const panel = engine.element(node("panel-hand"), { play: 0, pull: 0 });
   const heaps = pile({ engine, node, page: during("pile", PILE, BUNGKUS + 176), view, cam, hand: panel });

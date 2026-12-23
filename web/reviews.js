@@ -13,23 +13,23 @@ const LANDED = letterAt(PRAISE.word.length - 1) + RISE;
 export function reviews({ engine, node, page, view, raw, cam, wheel }) {
   engine.derive(node("praise"), [page], ({ v }) => ({ opacity: v > PILE + 100 && v < BUNGKUS + 172 ? 1 : 0 }));
   const word = [...PRAISE.word].map((c, j) =>
-    engine.derive(node(`praise-${j}`), [page, view], ({ v }, { h, e }) => {
+    engine.derive(node(`praise-${j}`), [page, view], ({ v }, { h, e, b }) => {
       const L = praiseLine(h, e)[j];
       const u = clamp((v - letterAt(j)) / RISE, 0, 1) - 1;
       const up = 1 + 2.3 * u * u * u + 1.3 * u * u; // past its place, and back
-      return { x: L.x, y: L.top + (h + 90 - L.top) * (1 - up), rotate: (j % 2 ? 14 : -14) * (1 - up), wdth: L.wdth };
+      return { x: L.x, y: L.top + (h + b + 90 - L.top) * (1 - up), rotate: (j % 2 ? 14 : -14) * (1 - up), wdth: L.wdth };
     }),
   );
-  engine.derive(node("mark-pile"), [page, view], ({ v }, { h, s }) => ({
-    opacity: smooth(PILE + 82, PILE + 92, v) * smooth(150 - s, 250 - s, limeAt(v, h, s)),
+  engine.derive(node("mark-pile"), [page, view], ({ v }, { h, s, b }) => ({
+    opacity: smooth(PILE + 82, PILE + 92, v) * smooth(150 - s, 250 - s, limeAt(v, h + b, s)),
   }));
 
   // Word and reviews wait below the screen, drawn and ready, from the pile on.
   REVIEWS.forEach((r, k) => {
     const from = REVIEWS_AT + k * REVIEW;
-    engine.derive(node(`review-${k}`), [page, view], ({ v }, { h, e }) => ({
+    engine.derive(node(`review-${k}`), [page, view], ({ v }, { h, e, b }) => ({
       x: reviewX(k, e),
-      y: h + 30 - (clamp(v - from, 0, 160) / 100) * h,
+      y: h + b + 30 - (clamp(v - from, 0, 160) / 100) * h,
       opacity: v > PILE + 100 && v < BUNGKUS + 20 ? 1 : 0,
     }));
   });

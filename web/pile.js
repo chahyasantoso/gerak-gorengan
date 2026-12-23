@@ -69,7 +69,7 @@ export function pile({ engine, node, page, view, cam, hand }) {
     const L = layout(h, e);
     const corner = {
       x: L.corner.x + (560 + Math.max(0, s)) * (1 - settle(PILE + 78, PILE + 126, v)),
-      y: h + b * 0.3 + BAG.drop,
+      y: h + b * 0.5 + BAG.drop,
       scale: L.corner.scale,
       rotate: 14 * (1 - smooth(PILE + 78, PILE + 130, v)),
     };

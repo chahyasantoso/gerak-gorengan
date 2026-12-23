@@ -16,6 +16,7 @@ import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
 import { motion } from "./motion.js";
 import { createPanel } from "./panel.js";
+import { QUICK_REST, REST, isPull } from "./touch.js";
 import { advance } from "./type.js";
 
 const track = document.getElementById("track");
@@ -47,6 +48,24 @@ function picture(src, parent, className, name, w, h, x = 0, y = 0) {
   img.draggable = false;
   Object.assign(img.style, { width: `${w}px`, height: `${h}px`, left: `${x}px`, top: `${y}px` });
   return img;
+}
+
+// The same, drawn once into a canvas. A phone draws an <img> again in pieces whenever it comes into view, and on
+// a fast swipe the small shadow was ready before the food. A canvas is kept whole, so they appear together.
+const drawings = [];
+function drawn(src, parent, className, w, h, x, y) {
+  const canvas = make("canvas", className, parent);
+  Object.assign(canvas.style, { width: `${w}px`, height: `${h}px`, left: `${x}px`, top: `${y}px` });
+  const img = new Image();
+  img.src = `img/${src}.webp`;
+  const draw = () => {
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext("2d").drawImage(img, 0, 0);
+  };
+  canvas.addEventListener("contextrestored", draw); // the phone may take a canvas back while the page is away
+  drawings.push(img.decode().then(draw, () => {}));
+  return canvas;
 }
 
 // The opening's page: lime, GORENGAN and two lines of copy.
@@ -98,7 +117,7 @@ const foods = ITEMS.map((it) => {
   const food = make("div", "food", plate, `food-${it.id}`);
   // The shadow's picture has 120 px of blur room on each side of a 640 px cut-out.
   const room = (240 / 640) * Math.max(it.w, it.h);
-  const place = (src, name, w, h) => picture(src, food, name, null, w, h, -w / 2, -h / 2);
+  const place = (src, name, w, h) => drawn(src, food, name, w, h, -w / 2, -h / 2);
   place(`${it.id}-shadow`, "shadow", it.w + room, it.h + room);
   place(it.id, "picture", it.w, it.h);
   return food;
@@ -181,8 +200,8 @@ letters(close, CLOSE.text, "close");
 
 // The bakwan of the chilli section falls onto its heap, so it lies above both.
 const bite = make("div", "point", make("div", "plate", stage), "bite");
-picture("bakwan-shadow", bite, "shadow", null, 400 + 150, 390 + 150, -275, -270);
-picture("bakwan", bite, "picture", null, 400, 390, -200, -195);
+drawn("bakwan-shadow", bite, "shadow", 400 + 150, 390 + 150, -275, -270);
+drawn("bakwan", bite, "picture", 400, 390, -200, -195);
 for (let k = 0; k < CRUMBS; k++) make("i", "point crumb", bite.parentElement, `crumb-${k}`);
 
 // The cart stands in front of the pile, and of the bakwan on it.
@@ -261,6 +280,9 @@ let spread = 0;
 let below = 0;
 let slow = false; // a phone: the page is scrolled further for the same way (travel.js)
 const probe = make("div", "probe", document.body); // as tall as what is seen now, with the browser's bars or without
+const lowProbe = make("div", "probe is-low", document.body); // as tall as what is seen with all its bars showing
+let range = 1; // how many px the page scrolls from start to end
+let measured = "";
 const set = (word, { size, top }) => {
   word.style.fontSize = `${size}px`;
   word.style.setProperty("--top", `${top}px`);
@@ -277,19 +299,28 @@ const rests = RESTS.map((v) => farOf(v, true));
 stopAt(0, rests[0]);
 for (const far of rests) stopAt(far, far);
 stopAt(rests.at(-1), lengthOf(true) + 200); // past the end, so that a hard swipe rests there too
+// A phone's page is laid out once, for the height with the browser's bars showing, and every colour and
+// everything that waits below the screen reaches `below` further. So nothing changes when a bar slides away.
+// Returns whether there was anything to do.
 function measure() {
   const { clientWidth } = document.documentElement;
-  const tall = probe.clientHeight;
-  const narrow = clientWidth / tall < NARROW.shape;
+  const low = lowProbe.clientHeight;
+  const narrow = clientWidth / low < NARROW.shape;
+  const tall = narrow ? low : probe.clientHeight;
+  const full = stage.parentElement.clientHeight;
+  const shape = `${clientWidth} ${tall} ${full}`;
+  if (shape === measured) return false;
+  measured = shape;
   unit = narrow ? Math.min(clientWidth / NARROW.w, tall / NARROW.low) : Math.min(clientWidth / STAGE.w, tall / STAGE.low);
   side = (clientWidth / unit - STAGE.w) / 2;
   spread = Math.min(side, STAGE.spread);
   height = tall / unit;
-  below = narrow ? Math.max(0, stage.parentElement.clientHeight - tall) / unit : 0;
+  below = narrow ? Math.max(0, full - tall) / unit : 0;
   stage.classList.toggle("is-narrow", narrow);
   slow = narrow;
   document.documentElement.classList.toggle("is-phone", slow);
   track.style.height = `${100 + lengthOf(slow)}vh`;
+  range = (full * lengthOf(slow)) / 100;
   // The words' sizes and places for this shape.
   const L = layout(height, spread);
   stage.style.setProperty("--rest", String(L.food));
@@ -306,13 +337,16 @@ function measure() {
   HEAPS.forEach((heap, i) => (heaps[i].style.zIndex = rowOf(heap, spread)));
   stage.style.setProperty("--u", String(unit));
   stage.style.setProperty("--h", String(height));
+  stage.style.setProperty("--b", String(below));
   stage.style.setProperty("--s", String(side));
   stage.style.setProperty("--e", String(spread));
+  return true;
 }
 measure();
 addEventListener("resize", () => {
   const [was, v] = [slow, now];
-  measure();
+  if (!measure()) return; // only a browser's bar came or went
+  input.room(height, side, below);
   // Turned on its side, or back: stay at the same place in the story.
   if (slow !== was) scrollTo({ top: topOf(v), behavior: "instant" });
 });
@@ -354,6 +388,7 @@ const onPage = {
       node.style.visibility = "";
       return dom.write(node, { ...pose, opacity: 1, shut: 0, y: height + below + 40 + (node.id === "strip" ? 0 : CART.counter * pose.scale) });
     }
+    if (pose.bite !== undefined) node.classList.toggle("is-bitten", pose.bite > 0);
     if (pose.wdth === undefined) return dom.write(node, pose);
     const wdth = Math.round(pose.wdth / WDTH_STEP) * WDTH_STEP;
     const size = parseFloat(node.parentElement.style.fontSize);
@@ -373,15 +408,17 @@ const input = motion({
 });
 if (reducedMotion()) input.calm(true);
 input.room(height, side, below);
-addEventListener("resize", () => input.room(height, side, below));
 
 let openedAt = 0;
 const scroll = scrollValue(engine, { section: track, span: "pin" });
-engine.watch(scroll.value, (share) => {
-  const v = placeOf(share * lengthOf(slow), slow);
+let scrolledAt = -Infinity;
+addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true });
+const gliding = () => performance.now() - scrolledAt < 100; // a finger that lands now only stops the page
+engine.watch(scroll.value, () => {
+  // Its own share counts from the height seen now, so it would jump a little when a phone's bar comes or goes.
+  const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
   input.scroll(v);
   now = v;
-  stage.classList.toggle("is-frying", v < 200);
   if (panel.isOpen() && Math.abs(v - openedAt) > 12) openBag(false);
   // At the pile itself there is nowhere to go: the bag is there.
   const picking = v > PILE + 60 && v < GEROBAK + 20;
@@ -397,7 +434,7 @@ engine.watch(scroll.value, (share) => {
   end.inert = v < BUNGKUS + 150 && !panel.isOpen();
   for (const button of tags) button.inert = v > GEROBAK;
 });
-const topOf = (v) => ((track.offsetHeight - stage.parentElement.offsetHeight) * farOf(v, slow)) / lengthOf(slow);
+const topOf = (v) => (range * farOf(v, slow)) / lengthOf(slow);
 const go = (v) => scrollTo({ top: topOf(v), behavior: reducedMotion() ? "auto" : "smooth" });
 const toPile = (e) => {
   e.preventDefault();
@@ -411,36 +448,44 @@ top.addEventListener("click", (e) => {
 pill.addEventListener("click", toPile);
 more.addEventListener("click", toPile);
 order.addEventListener("click", (e) => inBag.length || toPile(e));
-strainer.addEventListener("click", () => input.shake());
 
 // Drag a piece, or tap it. The point it was picked up by stays under the pointer. `restY` is where
-// the motion module counts the piece's y from.
-function draggable(food, restY, on) {
+// the motion module counts the piece's y from. On a phone a finger that rests on the piece picks it up; where
+// `pulls()` says so it needs less rest, and a quick pull sideways does it too. Any other swipe scrolls.
+// Returns what picks it up from elsewhere, for a pointerdown event there.
+function draggable(food, restY, on, pulls = () => false) {
   const picture = food.querySelector(".picture");
   let held = null;
   let wait;
   const at = (e) => ({ x: e.clientX / unit - side, y: e.clientY / unit - restY() });
-  picture.addEventListener("pointerdown", (e) => {
+  const down = (e) => {
     if (e.button !== 0) return;
+    if (e.pointerType === "touch" && gliding()) return;
     const box = food.getBoundingClientRect(); // a point: the piece's centre
     const p = at(e);
     held = { dx: box.left / unit - side - p.x, dy: box.top / unit - restY() - p.y, x0: e.clientX, y0: e.clientY, moved: false, free: e.pointerType !== "touch" };
     picture.setPointerCapture(e.pointerId);
-    // The piece fills most of a phone, so a swipe over it scrolls, whatever its slant. A finger that rests on
-    // it for a moment picks it up.
     if (!held.free)
       wait = setTimeout(() => {
         if (!held) return;
-        held.free = held.moved = true;
+        held.free = held.rested = true;
         food.classList.add("is-held");
         on.hold(p.x + held.dx, p.y + held.dy);
-      }, 220);
-  });
+      }, pulls() ? QUICK_REST : REST);
+  };
+  picture.addEventListener("pointerdown", down);
   picture.addEventListener("pointermove", (e) => {
     if (!held) return;
     if (!held.free) {
-      if (Math.hypot(e.clientX - held.x0, e.clientY - held.y0) > 8) clearTimeout(wait);
-      return;
+      const [dx, dy] = [e.clientX - held.x0, e.clientY - held.y0];
+      if (Math.hypot(dx, dy) <= 8) return;
+      clearTimeout(wait);
+      // The first move decides, before the browser starts to scroll.
+      if (held.scrolls || !pulls() || !isPull(dx, dy)) {
+        held.scrolls = true;
+        return;
+      }
+      held.free = true;
     }
     if (!held.moved && Math.hypot(e.clientX - held.x0, e.clientY - held.y0) < 5) return;
     held.moved = true;
@@ -448,26 +493,53 @@ function draggable(food, restY, on) {
     const p = at(e);
     on.hold(p.x + held.dx, p.y + held.dy);
   });
-  picture.addEventListener("touchmove", (e) => held?.free && e.cancelable && e.preventDefault(), { passive: false });
+  const keep = (e) => held?.free && e.cancelable && e.preventDefault(); // the page stays where it is
+  picture.addEventListener("touchmove", keep, { passive: false });
   picture.addEventListener("contextmenu", (e) => held && e.preventDefault());
   const end = (e) => {
     clearTimeout(wait);
     if (!held) return;
-    if (held.moved) on.drop();
-    else if (e.type === "pointerup") on.poke(Math.max(-1, Math.min(1, -held.dx / 200)));
+    if (held.moved || held.rested) on.drop();
+    if (held.moved || held.scrolls) {
+      // It was dragged, or the page was.
+    } else if (e.type === "pointerup") on.poke(Math.max(-1, Math.min(1, -held.dx / 200)));
     held = null;
     food.classList.remove("is-held");
   };
   picture.addEventListener("pointerup", end);
   picture.addEventListener("pointercancel", end);
+  return { down, keep };
 }
-foods.forEach((food, i) =>
-  draggable(food, () => layout(height, spread).food, {
-    hold: (x, y) => input.hold(i, x, y),
-    drop: () => input.drop(i),
-    poke: (side) => input.poke(i, side),
-  }),
+const inWok = () => now < 200;
+const grips = foods.map((food, i) =>
+  draggable(
+    food,
+    () => layout(height, spread).food,
+    {
+      hold: (x, y) => input.hold(i, x, y),
+      drop: () => input.drop(i),
+      poke: (side) => input.poke(i, side),
+    },
+    inWok, // in the menu a piece fills most of a phone, so there a swipe over it always scrolls
+  ),
 );
+// The strainer's picture is a large see-through square, and it lies over the pieces that still fry. So a pointer
+// that lands on it takes the piece seen there, if there is one; elsewhere a tap shakes the strainer.
+function foodUnder(e) {
+  let best;
+  let least = 1;
+  foods.forEach((food, i) => {
+    const box = food.querySelector(".picture").getBoundingClientRect();
+    const dx = (e.clientX - box.left - box.width / 2) / (box.width * 0.46);
+    const dy = (e.clientY - box.top - box.height / 2) / (box.height * 0.46);
+    if (Math.hypot(dx, dy) < least) [best, least] = [i, Math.hypot(dx, dy)];
+  });
+  return best;
+}
+strainer.addEventListener("pointerdown", (e) => grips[foodUnder(e)]?.down(e));
+strainer.addEventListener("touchmove", (e) => grips.forEach((grip) => grip.keep(e)), { passive: false });
+strainer.addEventListener("contextmenu", (e) => foodUnder(e) !== undefined && e.preventDefault());
+strainer.addEventListener("click", (e) => foodUnder(e) === undefined && input.shake());
 draggable(bite, () => 0, { hold: input.holdBite, drop: input.dropBite, poke: input.pokeBite });
 chillies.forEach((el, k) =>
   el.addEventListener("click", (e) => input.flick(k, e.clientX > el.getBoundingClientRect().left + el.firstChild.getBoundingClientRect().width / 2 ? -1 : 1)),
@@ -617,15 +689,18 @@ function heapUnder(e) {
   });
 }
 let picking = null;
+let droppedAt = -Infinity;
 pile.addEventListener("pointerdown", (e) => {
   if (e.button !== 0 || picking) return;
+  if (e.pointerType === "touch" && gliding()) return;
   const tag = tags.findIndex((button) => button.contains(e.target)); // a tap on a price is a click, below
   if (tag < 0 && !e.target.closest(".heap")) return;
   const i = tag < 0 ? heapUnder(e) : tag;
   if (i === undefined) return;
   picking = { i, tag: tag >= 0, id: e.pointerId, x0: e.clientX, y0: e.clientY };
-  // A finger may only be scrolling: wait for it to lift, or to pull sideways.
-  if (e.pointerType !== "touch" && tag < 0) pickUp(e);
+  // A finger may only be scrolling: wait for it to lift, to rest a moment, or to pull sideways.
+  if (e.pointerType === "touch") picking.wait = setTimeout(() => picking && pickUp(e), QUICK_REST);
+  else if (tag < 0) pickUp(e);
 });
 function pickUp(e) {
   Object.assign(picking, take(picking.i, e.clientX / unit - side, e.clientY / unit));
@@ -633,16 +708,23 @@ function pickUp(e) {
 }
 pile.addEventListener("pointermove", (e) => {
   if (picking && e.pointerId === picking.id) {
-    if (!picking.name && Math.hypot(e.clientX - picking.x0, e.clientY - picking.y0) > 9) pickUp(e);
+    const [dx, dy] = [e.clientX - picking.x0, e.clientY - picking.y0];
+    if (!picking.name && !picking.scrolls && Math.hypot(dx, dy) > 9) {
+      clearTimeout(picking.wait);
+      if (e.pointerType !== "touch" || isPull(dx, dy)) pickUp(e);
+      else picking.scrolls = true;
+    }
     if (picking.name) input.move(picking.name, e.clientX / unit - side, e.clientY / unit);
   } else if (!picking) pile.classList.toggle("can-pick", e.target.closest(".heap") !== null && heapUnder(e) !== undefined);
 });
 const letGo = (e) => {
   if (!picking || e.pointerId !== picking.id) return;
-  if (!picking.name && !picking.tag && e.type === "pointerup") pickUp(e);
+  clearTimeout(picking.wait);
+  if (!picking.name && !picking.tag && !picking.scrolls && e.type === "pointerup") pickUp(e);
   const { name, i, look, x0, y0 } = picking;
   picking = null;
   if (!name) return; // the finger was scrolling, or tapped a price
+  droppedAt = e.timeStamp;
   // Carried off and put down on the pile again: it stays there.
   const bag = hit.getBoundingClientRect();
   const inside = e.clientX > bag.left && e.clientX < bag.right && e.clientY > bag.top;
@@ -655,8 +737,14 @@ const letGo = (e) => {
 };
 pile.addEventListener("pointerup", letGo);
 pile.addEventListener("pointercancel", letGo);
+// While a piece is held the page stays where it is, and a long press opens no menu.
+for (const el of [...heaps, ...tags]) {
+  el.addEventListener("touchmove", (e) => picking?.name && e.cancelable && e.preventDefault(), { passive: false });
+  el.addEventListener("contextmenu", (e) => picking && e.preventDefault());
+}
 tags.forEach((button, i) =>
-  button.addEventListener("click", () => {
+  button.addEventListener("click", (e) => {
+    if (e.detail && e.timeStamp - droppedAt < 80) return; // the end of a drag, not a tap
     const box = button.getBoundingClientRect();
     toBag(take(i, (box.left + box.width / 2) / unit - side, box.top / unit));
   }),
@@ -665,7 +753,7 @@ tags.forEach((button, i) =>
 const everyLetter = TITLE.word + ITEMS.map((it) => it.word).join("") + LINES.map((l) => l.text).join("") + PICK_WORD.text + CLOSE.text;
 const pictures = [...stage.querySelectorAll("img")].map((img) => img.decode().catch(() => {}));
 ready(
-  Promise.all([document.fonts.load('900 100px "Anybody"', everyLetter), ...pictures]).then(() => {
+  Promise.all([document.fonts.load('900 100px "Anybody"', everyLetter), ...pictures, ...drawings]).then(() => {
     readShapes();
     input.light();
     input.enter();

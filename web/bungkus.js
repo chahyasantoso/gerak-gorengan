@@ -13,7 +13,7 @@ const OPEN = 950; // ms
 export const SHUT = 400;
 const STEP = 0.62; // the share of `play` at which the bag has arrived
 
-// How far the cart has rolled, in stage units; `h` is the stage's height, `s` the room at each side.
+// How far the cart has rolled, in stage units; `h` is the height to cover, `s` the room at each side.
 export const rollAt = (v, h, s) => Math.max(1290 + 1.4 * s, BACK - behind(h, s)) * smooth(BUNGKUS, BUNGKUS + 170, v);
 // The left edge of the lime: it hurries in from the right, then stays just behind the cart.
 export function limeAt(v, h, s) {
@@ -26,21 +26,21 @@ const wide = (h, e) => layout(h, e).panel.right + 40 - layout(h, e).panel.edge;
 // `hand` is the panel's: { play, pull }.
 export function bungkus({ engine, node, page, view, raw, bag, hand }) {
   engine.derive(node("scrim"), [hand], ({ play, pull }) => ({ opacity: smooth(0, 0.4, play) * (1 - 0.8 * pull) }));
-  engine.derive(node("field-bungkus"), [page, view, hand], ({ v }, { h, s, e }, { play, pull }) => ({
-    x: play > 0 ? mix(1500 + Math.max(s, e), layout(h, e).panel.edge, smooth(0, 0.42, play)) + pull * wide(h, e) : limeAt(v, h, s),
+  engine.derive(node("field-bungkus"), [page, view, hand], ({ v }, { h, s, e, b }, { play, pull }) => ({
+    x: play > 0 ? mix(1500 + Math.max(s, e), layout(h, e).panel.edge, smooth(0, 0.42, play)) + pull * wide(h, e) : limeAt(v, h + b, s),
   }));
-  engine.derive(node("mark-bungkus"), [page, view], ({ v }, { h, s }) => ({ opacity: 1 - smooth(-30 - s, 40 - s, limeAt(v, h, s)) }));
+  engine.derive(node("mark-bungkus"), [page, view], ({ v }, { h, s, b }) => ({ opacity: 1 - smooth(-30 - s, 40 - s, limeAt(v, h + b, s)) }));
 
   const text = [...CLOSE.text];
   const n = text.length;
   const word = text.map((c, j) => {
     // From the right, as the lime uncovers their places.
     const at = BUNGKUS + 84 + (n - 1 - j) * 8;
-    return engine.derive(node(`close-${j}`), [page, view, hand], ({ v }, { h, e }, { play, pull }) => {
+    return engine.derive(node(`close-${j}`), [page, view, hand], ({ v }, { h, e, b }, { play, pull }) => {
       const L = closeLine(h, e, play > 0)[j];
       const u = clamp(play > 0 ? (play - 0.3 - (n - 1 - j) * 0.03) / 0.29 : (v - at) / 54, 0, 1) - 1;
       const up = 1 + 2.3 * u * u * u + 1.3 * u * u;
-      return { x: L.x + pull * wide(h, e), y: (h - 60) * (1 - up), rotate: (j % 2 ? 22 : -22) * (1 - up), wdth: L.wdth };
+      return { x: L.x + pull * wide(h, e), y: (h + b - 60) * (1 - up), rotate: (j % 2 ? 22 : -22) * (1 - up), wdth: L.wdth };
     });
   });
 
