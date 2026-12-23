@@ -90,6 +90,7 @@ function insertEvent(events, event) {
   events.splice(i, 0, event);
 }
 function envelopeAt(events, time, epoch) {
+  if (events.length === 0) return { weight: 1, epoch, fading: false };
   let weight = 1;
   let slope = 0;
   let ms = 1;
@@ -250,6 +251,9 @@ function withSample(at, work) {
     sampleAt = previous;
   }
 }
+function sampling() {
+  return sampleAt !== void 0;
+}
 function readValue(value, time) {
   if (sampleAt !== void 0 && time === sampleAt - 1)
     return valueAt(value, sampleAt) - speedAt(value, sampleAt) / 1e3;
@@ -307,8 +311,11 @@ function createLane(name, mode, order, index, weight) {
   };
 }
 function lanesInOrder(element) {
-  const sorted = [...element.lanes].sort((a, b) => a.order - b.order || a.index - b.index);
-  return [...sorted, element.exit];
+  element.ordered ??= [
+    ...[...element.lanes].sort((a, b) => a.order - b.order || a.index - b.index),
+    element.exit
+  ];
+  return element.ordered;
 }
 function insertRun(lane, run) {
   let i = lane.runs.length;
@@ -332,6 +339,7 @@ function compose(element, time, stop) {
   let pose = { ...element.rest };
   for (const lane of lanesInOrder(element)) {
     if (lane === stop) break;
+    if (lane.runs.length === 0) continue;
     const envelope = envelopeAt(lane.events, time, lane.epoch);
     const own = lanePose(element, lane, time, void 0, envelope.epoch);
     if (Object.keys(own).length > 0)
@@ -340,6 +348,9 @@ function compose(element, time, stop) {
   return pose;
 }
 function lanePose(element, lane, time, cut, epoch = envelopeAt(lane.events, time, lane.epoch).epoch) {
+  const [only] = lane.runs;
+  if (only !== void 0 && lane.runs.length === 1 && cut === void 0)
+    return only.startAt > time || only.startAt < epoch ? {} : runPose(element, only, time) ?? {};
   const counted = [];
   for (const run of lane.runs) {
     if (cut !== void 0 && run === cut.run) {
@@ -421,6 +432,7 @@ function moving(element, run, time) {
     case "stop":
       return false;
     case "move": {
+      if (run.derives) return false;
       if (run.time !== void 0) return settling(run.time, time);
       const learned = learn(element, run, i);
       return segment.step(time - segment.from, learned.start) !== null;
@@ -598,6 +610,7 @@ function takenOver(element, run, time) {
   const lane = run.lane;
   const at = lane.runs.indexOf(run);
   if (at < 0) return true;
+  if (at === lane.runs.length - 1) return claims(element, run, time).size === 0;
   const later = /* @__PURE__ */ new Set();
   for (const other of lane.runs.slice(at + 1))
     if (other.startAt <= time) for (const name of claims(element, other, time)) later.add(name);
@@ -606,6 +619,7 @@ function takenOver(element, run, time) {
 }
 function prune(element, time) {
   for (const lane of lanesInOrder(element)) {
+    if (lane.runs.length === 0 && lane.events.length === 0) continue;
     const envelope = envelopeAt(lane.events, time, lane.epoch);
     if (!envelope.fading && envelope.weight === 1) {
       lane.epoch = envelope.epoch;
@@ -700,6 +714,7 @@ function createStarts() {
 
 // src/core/engine.ts
 var MAIN = "main";
+var ROUNDING = 1e-6;
 var FULL = { kind: "fixed", n: 1 };
 function fireCrossings(entries, prev, next, onError) {
   if (entries.size === 0 || next === prev || Number.isNaN(prev) || Number.isNaN(next)) return;
@@ -723,8 +738,34 @@ function fireCrossings(entries, prev, next, onError) {
     }
   }
 }
+function isExit(args) {
+  return typeof args[0] === "function";
+}
 function derived(t, start, params, world) {
   return params.fn(...params.inputs.map((input) => world.poseOf(input, start.at + t)));
+}
+function onNewPoses(fn) {
+  let last;
+  return (...poses) => {
+    const known = last;
+    if (known !== void 0 && poses.every((pose, i) => samePose(pose, known.poses[i] ?? {})))
+      return known.out;
+    const out2 = fn(...poses.map((pose) => ({ ...pose })));
+    last = { poses, out: out2 };
+    return out2;
+  };
+}
+function derivedInputs(move, params) {
+  if (move !== derived || typeof params !== "object" || params === null) return void 0;
+  const inputs = Reflect.get(params, "inputs");
+  if (!Array.isArray(inputs)) return void 0;
+  const ids = [];
+  for (const item of inputs) {
+    if (typeof item !== "object" || item === null) continue;
+    const id = Reflect.get(item, "id");
+    if (typeof id === "number") ids.push(id);
+  }
+  return ids;
 }
 function samePose(a, b) {
   const names = Object.keys(a);
@@ -743,19 +784,25 @@ function createEngine(options) {
   const byId = /* @__PURE__ */ new Map();
   const derivedFrom = /* @__PURE__ */ new Map();
   const reading = /* @__PURE__ */ new Set();
+  const read = /* @__PURE__ */ new Map();
   let horizon = Number.NEGATIVE_INFINITY;
   const world = {
-    poseOf: (element2, time) => {
+    poseOf: (element2, asked) => {
       const state = byId.get(element2.id);
       if (state === void 0)
         throw new RangeError(`gerak: element ${element2.id} is not in this engine's page`);
-      if (time < horizon)
-        throw new RangeError(`gerak: ${time} is older than the engine keeps (${horizon})`);
+      if (asked < horizon - ROUNDING)
+        throw new RangeError(`gerak: ${asked} is older than the engine keeps (${horizon})`);
+      const time = Math.max(asked, horizon);
+      const known = read.get(state);
+      if (known !== void 0 && known.time === time && !sampling()) return { ...known.pose };
       if (reading.has(element2.id))
         throw new RangeError(`gerak: element ${element2.id} follows itself through a loop`);
       reading.add(element2.id);
       try {
-        return compose(state, time);
+        const pose = compose(state, time);
+        if (!sampling()) read.set(state, { time, pose });
+        return { ...pose };
       } finally {
         reading.delete(element2.id);
       }
@@ -875,6 +922,7 @@ function createEngine(options) {
     derivedFrom.delete(element2);
     for (const dependents of derivedFrom.values()) dependents.delete(element2);
     byId.delete(element2.id);
+    read.delete(element2);
     writer.detach(element2.node);
     dirty = true;
   };
@@ -892,9 +940,11 @@ function createEngine(options) {
       if (elements.has(next.item)) learnStarted(next.item, now);
       starts.shift();
     }
+    read.clear();
     return now;
   };
   const relearn = (now, changed = elements) => {
+    read.clear();
     for (const element2 of changed) forget(element2, now);
     for (const element2 of changed) learnStarted(element2, now);
   };
@@ -915,6 +965,7 @@ function createEngine(options) {
         onError(error);
         while (bad !== void 0) {
           drop(bad);
+          read.clear();
           try {
             relearn(now);
             break;
@@ -970,7 +1021,7 @@ function createEngine(options) {
     };
   };
   const watch = (signal, fn) => {
-    const source = signal === timeSignal ? { kind: "time" } : { kind: "value", state: watchedState(signal) };
+    const source = signal === timeSignal ? { kind: "time" } : { kind: "value", state: stateOf(signal) };
     return addWatcher(source, fn, true);
   };
   const crossWatched = (signal, source, initial, entry) => {
@@ -983,15 +1034,15 @@ function createEngine(options) {
         (n) => {
           const before = prev;
           prev = n;
-          let caught;
+          let caught2;
           fireCrossings(entries, before, n, (error) => {
-            caught ??= { error };
+            caught2 ??= { error };
           });
           if (entries.size === 0 && watchedCrossings.get(signal) === group) {
             watchedCrossings.delete(signal);
             stop();
           }
-          if (caught !== void 0) throw caught.error;
+          if (caught2 !== void 0) throw caught2.error;
         },
         false
       );
@@ -1011,7 +1062,7 @@ function createEngine(options) {
   const cross = (signal, at, listener) => {
     const entry = { at, order: crossOrder++, listener };
     if (signal === timeSignal) return crossWatched(signal, { kind: "time" }, clock.now(), entry);
-    const state = watchedState(signal);
+    const state = stateOf(signal);
     switch (state.kind) {
       case "set": {
         let entries = setCrossings.get(state);
@@ -1029,22 +1080,25 @@ function createEngine(options) {
         return crossWatched(signal, { kind: "value", state }, valueAt(state, clock.now()), entry);
     }
   };
-  const watchedState = (signal) => {
-    const state = values.get(signal);
-    if (state === void 0) throw new TypeError("gerak: this value was not made by this engine");
-    return state;
+  const drawnPose = (element2, now) => {
+    const known = read.get(element2);
+    if (known !== void 0 && known.time === now) return known.pose;
+    const pose = compose(element2, now);
+    if (derivedFrom.has(element2)) read.set(element2, { time: now, pose });
+    return pose;
   };
   function draw() {
     failed = void 0;
+    read.clear();
     const now = clock.now();
     let again = false;
-    let caught;
+    let caught2;
     const onError = (error) => {
-      caught ??= { error };
+      caught2 ??= { error };
       again = true;
     };
     const onWatchError = (error) => {
-      caught ??= { error };
+      caught2 ??= { error };
     };
     const leaving = [];
     for (const element2 of [...elements]) {
@@ -1052,7 +1106,7 @@ function createEngine(options) {
         leaving.push(element2);
         continue;
       }
-      const pose = recover(now, () => compose(element2, now), onError);
+      const pose = recover(now, () => drawnPose(element2, now), onError);
       const cut = pendingCuts.has(element2);
       if (element2.written === void 0 || cut || !samePose(pose, element2.written)) {
         if (cut) writer.cut?.(element2.node);
@@ -1081,13 +1135,14 @@ function createEngine(options) {
     }
     pendingCuts.clear();
     if (again) schedule();
-    if (caught !== void 0) throw caught.error;
+    if (caught2 !== void 0) throw caught2.error;
   }
   function tick() {
     scheduled = false;
     draw();
   }
   const declare = (element2, name, mode, order, weight) => {
+    element2.ordered = void 0;
     const existing = element2.lanes.find((candidate) => candidate.name === name);
     if (existing !== void 0) {
       existing.mode = mode;
@@ -1114,6 +1169,7 @@ function createEngine(options) {
       rest: { ...rest },
       lanes: [createLane(MAIN, "replace", 0, 0, FULL)],
       exit: createLane("", "replace", Number.POSITIVE_INFINITY, -1, FULL),
+      ordered: void 0,
       removeAt: void 0,
       written: void 0
     };
@@ -1126,7 +1182,7 @@ function createEngine(options) {
         return world.poseOf(other, time);
       }
     };
-    const begin = (lane, runId, step, startAt, time, moveName) => {
+    const begin = (lane, runId, step, startAt, time, moveName, derives = false) => {
       const run = {
         id: runId,
         seq: seq++,
@@ -1134,6 +1190,7 @@ function createEngine(options) {
         move: moveName === "" ? "anonymous" : moveName,
         startAt,
         time,
+        derives,
         segments: [],
         claimed: /* @__PURE__ */ new Set(),
         dropped: false
@@ -1148,6 +1205,17 @@ function createEngine(options) {
       insertEvent(lane.events, { kind: "start", at: startAt, seq: run.seq });
       starts.push(startAt, state);
       return run;
+    };
+    const halt = (run, now) => {
+      if (run.dropped) return false;
+      if (now < run.startAt) {
+        drop(run);
+        return true;
+      }
+      if (takenOver(state, run, now)) return false;
+      run.segments.push({ kind: "stop", from: now, frozen: void 0 });
+      starts.push(now, state);
+      return true;
     };
     emit({ kind: "element", time: clock.now(), element: id, node, rest: { ...rest } });
     state.written = { ...state.rest };
@@ -1221,7 +1289,8 @@ function createEngine(options) {
             (t, start) => move(t, start, params, own),
             startAt,
             time,
-            move.name
+            move.name,
+            derivedInputs(move, params) !== void 0
           );
           if (time !== void 0) use(state, time);
           try {
@@ -1269,16 +1338,24 @@ function createEngine(options) {
             emit({ kind: "stop", time: clock.now(), run: runId });
             if (runState === void 0 || runState.dropped || !live()) return;
             const now = settleBefore();
-            if (now < runState.startAt) drop(runState);
-            else if (takenOver(state, runState, now)) return;
-            else {
-              runState.segments.push({ kind: "stop", from: now, frozen: void 0 });
-              starts.push(now, state);
-            }
+            if (!halt(runState, now)) return;
             relearn(now, around(state));
             schedule();
           }
         };
+      },
+      stop: (stopOptions = {}) => {
+        failed = void 0;
+        const laneName = stopOptions.lane ?? MAIN;
+        emit({ kind: "stopLane", time: clock.now(), element: id, lane: laneName });
+        const lane = state.lanes.find((candidate) => candidate.name === laneName);
+        if (!live() || lane === void 0) return;
+        const now = settleBefore();
+        let changed = false;
+        for (const run of [...lane.runs]) if (halt(run, now)) changed = true;
+        if (!changed) return;
+        relearn(now, around(state));
+        schedule();
       },
       cut: () => {
         emit({ kind: "cut", time: clock.now(), element: id });
@@ -1298,30 +1375,37 @@ function createEngine(options) {
       },
       remove: (...args) => {
         failed = void 0;
-        let bound;
-        let step;
-        let exitName = "";
-        let removeOptions;
-        const isExit = (given) => typeof given[0] === "function";
-        if (isExit(args)) {
-          const [exit, params, opts] = args;
-          bound = (use2) => use2(exit, params);
-          step = (t, start) => exit(t, start, params, own);
-          exitName = exit.name;
-          removeOptions = opts;
-        } else {
-          removeOptions = args[0];
-        }
+        const exit = isExit(args) ? args : void 0;
+        const removeOptions = isExit(args) ? args[2] : args[0];
+        const bound = exit && ((use2) => use2(exit[0], exit[1]));
+        const step = exit && ((t, start) => exit[0](t, start, exit[1], own));
+        const exitName = exit?.[0].name ?? "";
+        const atOption = removeOptions !== void 0 && "at" in removeOptions ? removeOptions.at : void 0;
+        const removeNow = removeOptions !== void 0 && "now" in removeOptions && removeOptions.now === true;
+        if (removeNow && (bound !== void 0 || atOption !== void 0))
+          throw new RangeError("gerak: remove with now takes no exit and no at");
         emit({
           kind: "remove",
           time: clock.now(),
           element: id,
           exit: bound,
-          at: removeOptions?.at
+          at: atOption,
+          now: removeNow
         });
+        if (removeNow) {
+          if (!elements.has(state)) return;
+          const now2 = settleBefore();
+          if (state.removeAt !== void 0 && state.removeAt <= now2 && state.exit.runs.length === 0)
+            return;
+          for (const exitRun2 of [...state.exit.runs]) drop(exitRun2);
+          state.removeAt = now2;
+          relearn(now2, around(state));
+          schedule();
+          return;
+        }
         if (!live() || state.removeAt !== void 0) return;
         const now = settleBefore();
-        const at = Math.max(removeOptions?.at ?? now, now);
+        const at = Math.max(atOption ?? now, now);
         const exitRun = step === void 0 ? void 0 : begin(state.exit, ids++, step, at, void 0, exitName);
         state.removeAt = at;
         try {
@@ -1348,7 +1432,7 @@ function createEngine(options) {
     const now = clock.now();
     const initialPoses = inputs.map((input) => world.poseOf(input, now));
     const handle = element(node, fn(...initialPoses));
-    handle.run(derived, { inputs: [...inputs], fn });
+    handle.run(derived, { inputs: [...inputs], fn: onNewPoses(fn) });
     const state = byId.get(handle.id);
     if (state !== void 0) {
       for (const input of inputs) {
@@ -1375,19 +1459,14 @@ function createEngine(options) {
         const jump = setOptions?.jump === true;
         const now = clock.now();
         emit({ kind: "set", time: now, value: state.id, n, jump });
-        let caught;
+        let caught2;
         const onError = (error) => {
-          caught ??= { error };
+          caught2 ??= { error };
         };
-        recover(
-          now,
-          () => {
-            settleBefore();
-          },
-          onError
-        );
+        recover(now, settleBefore, onError);
         const previous = valueAt(state, now);
         setValue(state, now, n, now - 200, jump);
+        read.clear();
         const using = users.get(state) ?? /* @__PURE__ */ new Set();
         if (jump) {
           for (const element2 of using) markCut(element2);
@@ -1404,17 +1483,11 @@ function createEngine(options) {
         const changed = /* @__PURE__ */ new Set([...using, ...readers]);
         for (const child of state.smoothed)
           for (const element2 of users.get(child) ?? []) changed.add(element2);
-        recover(
-          now,
-          () => {
-            relearn(now, changed);
-          },
-          onError
-        );
+        recover(now, () => relearn(now, changed), onError);
         schedule();
         const entries = setCrossings.get(state);
         if (entries !== void 0) fireCrossings(entries, previous, n, onError);
-        if (caught !== void 0) throw caught.error;
+        if (caught2 !== void 0) throw caught2.error;
       }
     };
     values.set(handle, state);
@@ -1489,6 +1562,9 @@ function clamp(value, min, max) {
 }
 function mix(from, to, share) {
   return from + (to - from) * share;
+}
+function smoothstep(u) {
+  return u * u * (3 - 2 * u);
 }
 function wrap(t, ms) {
   return (t % ms + ms) % ms;
@@ -1805,8 +1881,21 @@ function checkFinite(name, numbers) {
     if (!Number.isFinite(value)) throw new RangeError(`${name}: ${key} must be a finite number.`);
 }
 
+// src/moves/memo.ts
+function memo(prepare) {
+  const known = /* @__PURE__ */ new WeakMap();
+  return (key) => {
+    const found = known.get(key);
+    if (found !== void 0) return found.value;
+    const value = prepare(key);
+    known.set(key, { value });
+    return value;
+  };
+}
+
 // src/moves/springs.ts
-function optionsOf(name, params, targets) {
+var SHIFTED = ["x", "y"];
+function preparedOf(name, params, targets) {
   const options = {
     stiffness: params.stiffness ?? SPRING_STIFFNESS,
     damping: params.damping ?? SPRING_DAMPING
@@ -1814,20 +1903,18 @@ function optionsOf(name, params, targets) {
   checkFinite(name, { ...targets, ...options });
   if (!(options.stiffness > 0) || !(options.damping > 0))
     throw new RangeError(`${name}: stiffness and damping must be above 0.`);
-  return options;
+  return { options, landing: springLanding(1, 0, options) };
 }
-function settle(t, from, speed, to, options) {
+function settle(t, from, speed, to, spring2) {
   let end = 0;
-  for (const [name, target] of Object.entries(to)) {
-    const offset = (from[name] ?? identity(name)) - target;
-    end = Math.max(end, springLanding(offset, speed[name] ?? 0, options));
-  }
+  for (const [name, target] of Object.entries(to))
+    if ((from[name] ?? identity(name)) !== target || (speed[name] ?? 0) !== 0) end = spring2.landing;
   if (t >= end + 1) return null;
   if (t >= end) return { ...to };
   const pose = {};
   for (const [name, target] of Object.entries(to)) {
     const offset = (from[name] ?? identity(name)) - target;
-    pose[name] = target + spring(offset, speed[name] ?? 0, t / 1e3, options).offset;
+    pose[name] = target + spring(offset, speed[name] ?? 0, t / 1e3, spring2.options).offset;
   }
   return pose;
 }
@@ -1839,47 +1926,64 @@ function kickRest(mode, name, began) {
       return began;
   }
 }
-var springTo = (t, start, params) => settle(t, start.pose, start.speed, params.to, optionsOf("springTo", params, params.to));
+var springToPrepared = memo(
+  (params) => preparedOf("springTo", params, params.to)
+);
+var springTo = (t, start, params) => settle(t, start.pose, start.speed, params.to, springToPrepared(params));
+var kicked = memo((params) => {
+  const spring2 = preparedOf("kick", params, params.speed);
+  const legs = memo((start) => {
+    const speed = {};
+    const from = {};
+    const to = {};
+    for (const [name, added] of Object.entries(params.speed)) {
+      const began = start.pose[name] ?? identity(name);
+      speed[name] = (start.speed[name] ?? 0) + added;
+      from[name] = began;
+      to[name] = params.rest?.[name] ?? kickRest(start.mode, name, began);
+    }
+    checkFinite("kick", to);
+    return { speed, from, to };
+  });
+  return { spring: spring2, legs };
+});
 var kick = (t, start, params) => {
-  const speed = {};
-  const from = {};
-  const to = {};
-  for (const [name, added] of Object.entries(params.speed)) {
-    const began = start.pose[name] ?? identity(name);
-    speed[name] = (start.speed[name] ?? 0) + added;
-    from[name] = began;
-    to[name] = params.rest?.[name] ?? kickRest(start.mode, name, began);
-  }
-  const options = optionsOf("kick", params, params.speed);
-  checkFinite("kick", to);
-  return settle(t, from, speed, to, options);
+  const { spring: spring2, legs } = kicked(params);
+  const { from, speed, to } = legs(start);
+  return settle(t, from, speed, to, spring2);
 };
+var shiftPrepared = memo((params) => {
+  const targets = {};
+  for (const name of SHIFTED) {
+    const by = params.by[name];
+    if (by !== void 0) targets[name] = by;
+  }
+  return preparedOf("shift", params, targets);
+});
 var shift = (t, start, params) => {
   const from = {};
   const to = {};
-  const targets = {};
-  if (params.by.x !== void 0) {
-    targets.x = params.by.x;
-    from.x = (start.pose.x ?? 0) + params.by.x;
-    to.x = 0;
+  for (const name of SHIFTED) {
+    const by = params.by[name];
+    if (by === void 0) continue;
+    from[name] = (start.pose[name] ?? 0) + by;
+    to[name] = 0;
   }
-  if (params.by.y !== void 0) {
-    targets.y = params.by.y;
-    from.y = (start.pose.y ?? 0) + params.by.y;
-    to.y = 0;
-  }
-  return settle(t, from, start.speed, to, optionsOf("shift", params, targets));
+  return settle(t, from, start.speed, to, shiftPrepared(params));
 };
 
 // src/moves/follow.ts
-var follow = (t, start, params, world) => {
+var caught = memo((params) => {
   const ms = params.ms ?? 200;
   const offset = params.offset ?? {};
   checkFinite("follow", { ms, ...offset });
   if (ms < 0) throw new RangeError("follow: ms must be 0 or more.");
+  return { ms, offset };
+});
+var follow = (t, start, params, world) => {
+  const { ms, offset } = caught(params);
   const lead = world.poseOf(params.target, start.at + t);
-  const u = ms === 0 ? 1 : Math.min(1, t / ms);
-  const share = u * u * (3 - 2 * u);
+  const share = smoothstep(ms === 0 ? 1 : Math.min(1, t / ms));
   const pose = {};
   for (const name of params.props ?? ["x", "y"]) {
     const goal = (lead[name] ?? identity(name)) + (offset[name] ?? 0);
@@ -1997,9 +2101,13 @@ var ease = Object.freeze({
 function shareAt(t, ms) {
   return t >= ms + 1 ? null : clamp(t / ms, 0, 1);
 }
-var easeTo = (t, start, params) => {
+var easeToChecked = memo((params) => {
   checkMs("easeTo", params.ms);
   checkFinite("easeTo", params.to);
+  return params;
+});
+var easeTo = (t, start, params) => {
+  easeToChecked(params);
   const u = shareAt(t, params.ms);
   if (u === null) return null;
   if (u === 1) return { ...params.to };
@@ -2009,9 +2117,13 @@ var easeTo = (t, start, params) => {
     pose[name] = mix(start.pose[name] ?? identity(name), target, eased);
   return pose;
 };
-var arc = (t, start, params) => {
+var arcChecked = memo((params) => {
   checkMs("arc", params.ms);
   checkFinite("arc", { ...params.to, height: params.height });
+  return params;
+});
+var arc = (t, start, params) => {
+  arcChecked(params);
   const u = shareAt(t, params.ms);
   if (u === null) return null;
   if (u === 1) return { ...params.to, y: params.to.y ?? start.pose.y ?? 0 };
@@ -2029,11 +2141,15 @@ var arc = (t, start, params) => {
   pose.y = (pose.y ?? 0) - params.height * 16 * u * u * (1 - u) * (1 - u);
   return pose;
 };
-var throwOut = (t, start, params) => {
+var thrown = memo((params) => {
   checkMs("throwOut", params.ms);
   const gravity = params.gravity ?? 1200;
   const spin = params.spin ?? 0;
   checkFinite("throwOut", { vx: params.vx, vy: params.vy, gravity, spin });
+  return { gravity, spin };
+});
+var throwOut = (t, start, params) => {
+  const { gravity, spin } = thrown(params);
   const u = shareAt(t, params.ms);
   if (u === null) return null;
   const s = u * params.ms / 1e3;
@@ -2048,23 +2164,51 @@ var throwOut = (t, start, params) => {
 };
 
 // src/moves/periodic.ts
-var oscillate = (t, start, params) => {
+function phaseShare(t, ms) {
+  const u = clamp(t / (ms / 4), 0, 1);
+  return smoothstep(u);
+}
+var phaseOf = memo((params) => {
   checkMs("oscillate", params.ms);
   const phase = params.phase ?? 0;
   checkFinite("oscillate", { ...params.by, phase });
-  const wrapped = wrap(t + phase * params.ms, params.ms);
+  return phase;
+});
+var oscillate = (t, start, params) => {
+  const phase = phaseOf(params);
+  const share = params.fromRest === false || phase === 0 ? 1 : phaseShare(t, params.ms);
+  const wrapped = wrap(t + phase * share * params.ms, params.ms);
   const factor = Math.sin(2 * Math.PI * wrapped / params.ms);
   const pose = {};
   for (const [name, amplitude] of Object.entries(params.by))
     pose[name] = (start.pose[name] ?? identity(name)) + amplitude * factor;
   return pose;
 };
+var BISECTIONS = 52;
 function loop(move, options) {
   checkMs("loop", options.ms);
+  const ends = /* @__PURE__ */ new WeakMap();
+  const lastGiven = (start, params, world) => {
+    const known = ends.get(start);
+    if (known !== void 0 && known.params === params) return known.given;
+    let given = 0;
+    let ended2 = options.ms;
+    if (move(given, start, params, world) === null)
+      throw new RangeError("loop: move gives no pose at its start.");
+    for (let i = 0; i < BISECTIONS; i += 1) {
+      const middle = (given + ended2) / 2;
+      if (move(middle, start, params, world) === null) ended2 = middle;
+      else given = middle;
+    }
+    ends.set(start, { params, given });
+    return given;
+  };
   return (t, start, params, world) => {
     const pose = move(wrap(t, options.ms), start, params, world);
-    if (pose === null) throw new RangeError("loop: move ended before ms.");
-    return pose;
+    if (pose !== null) return pose;
+    const last = move(lastGiven(start, params, world), start, params, world);
+    if (last === null) throw new RangeError("loop: move gives no pose at its start.");
+    return last;
   };
 }
 
@@ -2110,19 +2254,14 @@ function checkStops(stops) {
   }
   return last.at;
 }
-function sampleSmooth(knots, t, end) {
+function slopesOf(knots, end) {
   const n = knots.length;
-  const first = knots[0];
-  const last = knots[n - 1];
-  if (first === void 0 || last === void 0) return 0;
-  if (n === 1 || t <= first.at) return first.value;
-  if (t >= last.at) return last.value;
   const d = [];
-  for (let i2 = 0; i2 < n - 1; i2++) {
-    const a2 = knots[i2];
-    const b2 = knots[i2 + 1];
-    if (a2 === void 0 || b2 === void 0) continue;
-    d.push((b2.value - a2.value) / (b2.at - a2.at));
+  for (let i = 0; i < n - 1; i++) {
+    const a = knots[i];
+    const b = knots[i + 1];
+    if (a === void 0 || b === void 0) continue;
+    d.push((b.value - a.value) / (b.at - a.at));
   }
   let endSlope;
   switch (end) {
@@ -2134,12 +2273,12 @@ function sampleSmooth(knots, t, end) {
       break;
   }
   const m = [0];
-  for (let i2 = 1; i2 < n - 1; i2++) {
-    const d0 = d[i2 - 1];
-    const d1 = d[i2];
-    const prev = knots[i2 - 1];
-    const cur = knots[i2];
-    const next = knots[i2 + 1];
+  for (let i = 1; i < n - 1; i++) {
+    const d0 = d[i - 1];
+    const d1 = d[i];
+    const prev = knots[i - 1];
+    const cur = knots[i];
+    const next = knots[i + 1];
     if (d0 === void 0 || d1 === void 0 || prev === void 0 || cur === void 0 || next === void 0 || d0 * d1 <= 0) {
       m.push(0);
     } else {
@@ -2151,6 +2290,15 @@ function sampleSmooth(knots, t, end) {
     }
   }
   m.push(endSlope);
+  return m;
+}
+function sampleSmooth({ knots, slopes: m }, t) {
+  const n = knots.length;
+  const first = knots[0];
+  const last = knots[n - 1];
+  if (first === void 0 || last === void 0) return 0;
+  if (n === 1 || t <= first.at) return first.value;
+  if (t >= last.at) return last.value;
   let i = 0;
   while (i < n - 2) {
     const next = knots[i + 1];
@@ -2197,15 +2345,27 @@ function smoothKnots(stops, startPose) {
   }
   return byKey;
 }
-var keyframes = (t, start, params) => {
+var prepared = memo((params) => {
   const { stops, smooth } = params;
   const lastAt = checkStops(stops);
-  if (smooth !== void 0) {
-    const byKey = smoothKnots(stops, start.pose);
+  if (smooth === void 0) return { lastAt, splines: void 0 };
+  const end = smooth === true ? "rest" : smooth.end;
+  const splines = memo((start) => {
+    const byKey = /* @__PURE__ */ new Map();
+    for (const [name, knots] of smoothKnots(stops, start.pose))
+      byKey.set(name, { knots, slopes: slopesOf(knots, end) });
+    return byKey;
+  });
+  return { lastAt, splines };
+});
+var keyframes = (t, start, params) => {
+  const { stops } = params;
+  const { lastAt, splines } = prepared(params);
+  if (splines !== void 0) {
+    const byKey = splines(start);
     if (t >= lastAt + 1) return null;
-    const end = smooth === true ? "rest" : smooth.end;
     const pose2 = {};
-    for (const [name, knots] of byKey) pose2[name] = sampleSmooth(knots, t, end);
+    for (const [name, spline] of byKey) pose2[name] = sampleSmooth(spline, t);
     return pose2;
   }
   if (t >= lastAt + 1) return null;
@@ -2230,11 +2390,6 @@ var keyframes = (t, start, params) => {
 
 // src/moves/path/arc-length.ts
 var SAMPLES = 32;
-function distanceBetween(a, b) {
-  let sum = 0;
-  for (let i = 0; i < a.length; i += 1) sum += ((b[i] ?? 0) - (a[i] ?? 0)) ** 2;
-  return Math.sqrt(sum);
-}
 function arcLength(segments, pointAt) {
   const table = [{ length: 0, segment: 0, t: 0 }];
   let length = 0;
@@ -2243,7 +2398,7 @@ function arcLength(segments, pointAt) {
     for (let i = 1; i <= SAMPLES; i += 1) {
       const t = i / SAMPLES;
       const next = pointAt(segment, t);
-      length += distanceBetween(last, next);
+      length += Math.sqrt((next.x - last.x) ** 2 + (next.y - last.y) ** 2);
       table.push({ length, segment, t });
       last = next;
     }
@@ -2412,6 +2567,16 @@ function pathFrom(data) {
     if (cubics.length > 0 || closed) outlines.push(cubics);
     cubics = [];
   };
+  const lineTo = (nx, ny) => {
+    cubics.push(line(x, y, nx, ny));
+    x = nx;
+    y = ny;
+  };
+  const curveTo = (cubic) => {
+    cubics.push(cubic);
+    x = cubic[6];
+    y = cubic[7];
+  };
   const fail = (why) => {
     finish(false);
     return { outlines: outlines.map((outline) => outline.map(fromTuple)), error: why };
@@ -2457,81 +2622,48 @@ function pathFrom(data) {
     const [v0 = 0, v1 = 0, v2 = 0, v3 = 0, v4 = 0, v5 = 0, v6 = 0] = values;
     const ox = relative ? x : 0;
     const oy = relative ? y : 0;
+    let nextControl;
+    let nextQuadratic;
     switch (lower) {
-      case "m": {
+      case "m":
         finish(false);
         x = ox + v0;
         y = oy + v1;
         startX = x;
         startY = y;
         started = true;
-        control = void 0;
-        quadratic = void 0;
         command = relative ? "l" : "L";
         break;
-      }
-      case "l": {
-        const nx = ox + v0;
-        const ny = oy + v1;
-        cubics.push(line(x, y, nx, ny));
-        x = nx;
-        y = ny;
-        control = void 0;
-        quadratic = void 0;
+      case "l":
+        lineTo(ox + v0, oy + v1);
         break;
-      }
-      case "h": {
-        const nx = ox + v0;
-        cubics.push(line(x, y, nx, y));
-        x = nx;
-        control = void 0;
-        quadratic = void 0;
+      case "h":
+        lineTo(ox + v0, y);
         break;
-      }
-      case "v": {
-        const ny = oy + v0;
-        cubics.push(line(x, y, x, ny));
-        y = ny;
-        control = void 0;
-        quadratic = void 0;
+      case "v":
+        lineTo(x, oy + v0);
         break;
-      }
-      case "c": {
-        const cubic = [x, y, ox + v0, oy + v1, ox + v2, oy + v3, ox + v4, oy + v5];
-        cubics.push(cubic);
-        control = [cubic[4], cubic[5]];
-        quadratic = void 0;
-        x = cubic[6];
-        y = cubic[7];
+      case "c":
+        curveTo([x, y, ox + v0, oy + v1, ox + v2, oy + v3, ox + v4, oy + v5]);
+        nextControl = [ox + v2, oy + v3];
         break;
-      }
       case "s": {
         const [cx, cy] = control === void 0 ? [x, y] : [2 * x - control[0], 2 * y - control[1]];
-        const cubic = [x, y, cx, cy, ox + v0, oy + v1, ox + v2, oy + v3];
-        cubics.push(cubic);
-        control = [cubic[4], cubic[5]];
-        quadratic = void 0;
-        x = cubic[6];
-        y = cubic[7];
+        curveTo([x, y, cx, cy, ox + v0, oy + v1, ox + v2, oy + v3]);
+        nextControl = [ox + v0, oy + v1];
         break;
       }
       case "q": {
         const qx = ox + v0;
         const qy = oy + v1;
-        cubics.push(raised(x, y, qx, qy, ox + v2, oy + v3));
-        quadratic = [qx, qy];
-        control = void 0;
-        x = ox + v2;
-        y = oy + v3;
+        curveTo(raised(x, y, qx, qy, ox + v2, oy + v3));
+        nextQuadratic = [qx, qy];
         break;
       }
       case "t": {
         const [qx, qy] = quadratic === void 0 ? [x, y] : [2 * x - quadratic[0], 2 * y - quadratic[1]];
-        cubics.push(raised(x, y, qx, qy, ox + v0, oy + v1));
-        quadratic = [qx, qy];
-        control = void 0;
-        x = ox + v0;
-        y = oy + v1;
+        curveTo(raised(x, y, qx, qy, ox + v0, oy + v1));
+        nextQuadratic = [qx, qy];
         break;
       }
       case "a": {
@@ -2540,13 +2672,13 @@ function pathFrom(data) {
         cubics.push(...arcTuples(x, y, v0, v1, v2, v3 === 1, v4 === 1, nx, ny));
         x = nx;
         y = ny;
-        control = void 0;
-        quadratic = void 0;
         break;
       }
       default:
         return fail(`unknown command "${command}"`);
     }
+    control = nextControl;
+    quadratic = nextQuadratic;
   }
   finish(false);
   return { outlines: outlines.map((outline) => outline.map(fromTuple)) };
@@ -2610,8 +2742,7 @@ function path(data) {
   const arc2 = arcLength(segments.length, (index, t) => {
     const c = segments[index];
     if (c === void 0) throw new RangeError("path: the path has no segments.");
-    const p = pointOf(c, t);
-    return [p.x, p.y];
+    return pointOf(c, t);
   });
   const turns = [];
   segments.forEach((cubic, segment) => {
@@ -2632,12 +2763,13 @@ function path(data) {
   };
   return { length: arc2.total, sample };
 }
+var firstOf = memo((travelled) => travelled.sample(0));
 var along = (t, start, params) => {
   checkMs("along", params.ms);
   if (t >= params.ms + 1) return null;
   const u = (params.ease ?? ease.linear)(clamp(t / params.ms, 0, 1));
   checkFinite("along", { u });
-  const first = params.path.sample(0);
+  const first = firstOf(params.path);
   const here = params.path.sample(u);
   const pose = {
     x: (start.pose.x ?? 0) + (here.x - first.x),
@@ -2794,6 +2926,7 @@ function createCanvasWriter(options) {
   let nextOrder = 0;
   let dirty = false;
   let disposed = false;
+  let cssWidth;
   const readEntry = (entry, rect, shown) => {
     const { pose } = entry;
     const k = canvas.clientWidth === 0 ? 1 : rect.width / canvas.clientWidth;
@@ -2844,7 +2977,8 @@ function createCanvasWriter(options) {
     dirty = false;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
-    const ratio = canvas.clientWidth === 0 ? 1 : canvas.width / canvas.clientWidth;
+    cssWidth ??= canvas.clientWidth;
+    const ratio = cssWidth === 0 ? 1 : canvas.width / cssWidth;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     const ordered = [...entries.values()].sort(
       (a, b) => finiteOr(a.pose.z, 0) - finiteOr(b.pose.z, 0) || a.order - b.order
@@ -2871,6 +3005,12 @@ function createCanvasWriter(options) {
       }
     }
   };
+  const observer = new ResizeObserver(() => {
+    if (cssWidth === void 0 || cssWidth === canvas.clientWidth) return;
+    cssWidth = void 0;
+    render();
+  });
+  observer.observe(canvas);
   return {
     write: (node, pose) => {
       if (disposed) throw new Error("gerak: write after dispose");
@@ -2913,6 +3053,7 @@ function createCanvasWriter(options) {
     },
     redraw: () => {
       if (disposed) return;
+      cssWidth = void 0;
       render();
     },
     dispose: () => {
@@ -2920,6 +3061,7 @@ function createCanvasWriter(options) {
       entries.clear();
       kept.clear();
       unregister();
+      observer.disconnect();
       cuts = /* @__PURE__ */ new WeakMap();
       disposed = true;
     }
@@ -2950,9 +3092,10 @@ function withoutInlineTransforms(nodes, read) {
     }
   }
 }
-function place(node, origin) {
+function place(node, origin, options) {
+  const drawn = options?.drawn === true;
   if (origin === void 0) {
-    return withoutInlineTransforms([node], () => {
+    return withoutInlineTransforms(drawn ? [] : [node], () => {
       const rect = node.getBoundingClientRect();
       return {
         x: rect.left + rect.width / 2 + window.scrollX,
@@ -2960,7 +3103,7 @@ function place(node, origin) {
       };
     });
   }
-  return withoutInlineTransforms([node, origin], () => {
+  return withoutInlineTransforms(drawn ? [origin] : [node, origin], () => {
     const rect = node.getBoundingClientRect();
     const originRect = origin.getBoundingClientRect();
     const style = getComputedStyle(origin);

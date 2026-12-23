@@ -86,7 +86,8 @@ The site names its covered stills `coveredStill` with an opacity limit and runs 
 
 ## Round 2, from 2026-12-22: the new site in `web/`
 
-Open: nothing in this round is changed in gerak yet. New findings are added here while the site is built.
+**Status 2026-12-23:** gerak fixed items 8, 16, 17, 19, 20 and most of 23 (its PRs 40 and 45), and the page runs on gerak's
+own build again. The other items are open. New findings are added here while the site is built.
 
 ### 8. A page with a derived element never stops redrawing
 
@@ -155,7 +156,7 @@ Open: nothing in this round is changed in gerak yet. New findings are added here
   the page stood still. With the processor slowed 4 times (Chrome's throttling, standing in for a slower phone) a frame
   took 30 to 56 ms, about 28 of it in scripts.
 - **Suggestion:** keep each element's composed pose for the length of one `draw()` and give the kept one to every reader.
-  Tried in `web/vendor/gerak.once-a-frame.js` (`frame` in `createEngine`): scripts fell to about 7 ms and frames to 10 to
+  Tried in a patched copy of gerak (`frame` in `createEngine`): scripts fell to about 7 ms and frames to 10 to
   27 ms. The readers then share one pose object, so a `derive` function must not change its inputs.
 - Elements at rest whose inputs did not change could also skip their compose altogether.
 

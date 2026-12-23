@@ -106,7 +106,6 @@ const wok = make("div", "rest", stage, "wok");
 picture("wok", wok, "", null, WOK.w, WOK.w * 0.485, WOK.x, WOK.y);
 const oil = make("canvas", "", wok);
 Object.assign(oil.style, { width: "1180px", height: "460px", left: `${WOK.x}px`, top: "-40px" });
-Object.defineProperty(oil, "clientWidth", { value: 1180 }); // the canvas writer asks every frame, and each time the browser would lay out the page
 const plate = make("div", "plate", stage, "kitchen");
 const strainerParts = (name) => picture(name, make("div", "rest", plate, name), "", null, 680, 566.7, -212.5, -374.6);
 const strainer = strainerParts("strainer");
