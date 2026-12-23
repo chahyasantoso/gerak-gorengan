@@ -54,7 +54,7 @@ function make(h, e) {
       pick: word,
       close: { size: CLOSE.size, mid: TITLE.mid, top: TITLE.top },
       bite: { x: 735, y: 455 + (h - 900) / 2, scale: 1 },
-      corner: { x: BAG.x + e, scale: 1 },
+      picking: 1,
       bag: { x: CLOSE.bag.x, y: h - CLOSE.bag.up, scale: CLOSE.bag.scale },
       panel: panelAt(h, e, h - CLOSE.bag.up, CLOSE.bag.scale),
       ...standing(720, 862 + (h - 900) * 0.7, 0.405),
@@ -82,7 +82,7 @@ function make(h, e) {
     close: at(close, 140 + (CAPS * close) / 2),
     row,
     bite: { x: 735, y: 150 + row * 0.8 * 2 - row * 0.06, scale: 1.12 },
-    corner: { x: 720 + across / 2 - 150, scale: 0.86 },
+    picking: 0.86, // the bag's full size
     bag: { x: 712, y: foot, scale: size },
     panel: panelAt(h, e, foot, size),
     ...standing(720, h - 420, Math.min(0.47, ((h - 550) * 0.66) / CART.foot)),
@@ -201,21 +201,19 @@ export function heapTop(id, h, e, b, out) {
   return { x: p.x + heap.peak * heap.w * p.k, y: p.y - heap.tall * heap.w * p.k + 34 };
 }
 
-// The bag's place before the pile (and on a phone after it): floating above the bottom right corner. `open` is
+// The bag's place, on a phone all but in the pile: floating above the bottom right corner. `open` is
 // how much a phone's browser has opened up below.
 export function bagFloat(h, e, s, open) {
-  const scale = layout(h, e).corner.scale * FLOAT.share;
+  const scale = layout(h, e).picking * FLOAT.share;
   return { x: 1440 - FLOAT.gap + s - (BAG.w / 2) * scale, y: h - FLOAT.gap + open, scale };
 }
-// Its place in the pile: in the corner, on the screen's edge. On a phone it stands in the middle, as at the end
-// of the page, in the room between AMBIL and the heaps.
-export function bagInPile(h, e, b, open) {
-  const { corner, bag, pick } = layout(h, e);
-  if (e >= 0) return { ...corner, y: h + open + BAG.drop };
+// Its place in the pile on a phone: in the middle, as at the end of the page, in the room between AMBIL and the heaps.
+export function bagInPile(h, e, b) {
+  const { picking, bag, pick } = layout(h, e);
   const back = HEAPS.filter((heap) => rowOf(heap, e) === 0).map((heap) => ({ ...heapAt(heap, h, e, b), heap }));
   const y = Math.min(...back.map((p) => p.y - p.heap.tall * p.heap.w * p.k)) + 16;
   const word = pick.mid + (CAPS * pick.size) / 2;
-  return { x: bag.x, y, scale: clamp((y - word + 10) / BAG.mouth, 0.45, corner.scale) };
+  return { x: bag.x, y, scale: clamp((y - word + 10) / BAG.mouth, 0.45, picking) };
 }
 
 // Where a colour's round edge has to go to cover the screen, corners and all.

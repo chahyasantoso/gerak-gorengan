@@ -117,7 +117,7 @@ export const ITEMS = [
 export const RED = { field: "#e5200f", copy: "Cabe rawitnya gratis. Ambil secukupnya, jangan sok kuat." };
 export const LINES = [
   { text: "SATU GIGIT,", left: 40, right: 1372, top: 128, mid: 105, size: 296, ink: "#fffdf4" },
-  { text: "SATU CABE.", left: 52, right: 1096, top: 530, mid: 105, size: 296, ink: "#c9f20a" },
+  { text: "SATU CABE.", left: 52, right: 1138, top: 530, mid: 105, size: 296, ink: "#c9f20a" },
 ];
 // Each chilli: picture, length, where it comes to rest (its middle, on a 900-unit-tall stage), and
 // how it flies in: `lane` its height, `lead` how far ahead of the red's edge. `wide` is its place off a phone.
@@ -143,12 +143,12 @@ export const HEAPS = [
   { id: "risoles", x: 1010, w: 690, drop: 36, tall: 0.524, peak: 0.02, front: true, order: 5, tag: [950, -92, -4], paper: "#c9f20a" },
   { id: "mendoan", x: 1236, w: 640, drop: -50, tall: 0.639, peak: -0.05, front: false, order: 2, tag: [1196, -462, 5], paper: "#fffdf4" },
 ];
-// The bag stands with the middle of its foot at x; `mouth` is how high its rim is.
-export const BAG = { x: 1248, drop: 14, scale: 0.47, mouth: 374, w: 362 };
-// Outside the pile it floats above the bottom right corner: `gap` from the edges, `share` of its size in the pile.
-export const FLOAT = { gap: 40, share: 0.75 };
-export const TO_PILE = [PILE + 44, PILE + 124]; // where it goes to its place in the pile,
-export const FROM_PILE = [GEROBAK - 6, GEROBAK + 74]; // and, on a phone, back to floating
+// The bag; `mouth` is how high its rim is.
+export const BAG = { scale: 0.47, mouth: 374, w: 362 };
+// It floats above the bottom right corner: `gap` from the edges, `share` of its full size.
+export const FLOAT = { gap: 40, share: 0.64 };
+export const TO_PILE = [PILE + 44, PILE + 124]; // where it goes, on a phone, to its place in the pile,
+export const FROM_PILE = [GEROBAK - 6, GEROBAK + 74]; // and back to floating
 
 // The cart at the end of the zoom: its picture (1920 x 1536) with `middle` and `counter` the point it is
 // placed by, `foot` where its wheel stands, and `inside` its window: left, top, right, bottom. What is

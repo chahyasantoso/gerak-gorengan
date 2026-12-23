@@ -1,6 +1,6 @@
 // The pile you pick from, and the paper bag. Pink comes up from below with six heaps on it. A tap on
 // a heap sends a piece to the bag; or drag one there yourself. The bag floats at the bottom right until
-// then; here it grows, and on a phone it comes to the middle, above the heaps, for as long as they are there.
+// then; here, on a phone, it grows and comes to the middle, above the heaps, for as long as they are there.
 // Positions are stage units from the top of the screen; the heaps stand on its bottom edge, `h`.
 import { clamp, ease, easeTo, kick, mix, springTo } from "gerak/moves";
 import { BAG, FROM_PILE, GEROBAK, HEAPS, PICK_WORD, PILE, TO_PILE } from "./content.js";
@@ -65,10 +65,14 @@ export function pile({ engine, node, page, view, raw, bar, cam, hand }) {
     })),
   );
 
+  let moves = false; // on a phone the bag has a place of its own in the pile
   const bag = engine.derive(node("bag"), [page, view, hand, bar], ({ v }, room, hand, { open }) => {
     const { h, s, e, b } = room;
-    const [float, there] = [bagFloat(h, e, s, open), bagInPile(h, e, b, open)];
-    const [to, from] = [smooth(...TO_PILE, v), e < 0 ? smooth(...FROM_PILE, v) : 0];
+    const float = bagFloat(h, e, s, open);
+    moves = e < 0;
+    if (!moves) return bagAt({ ...float, rotate: 0 }, layout(h, e), v, hand, open);
+    const there = bagInPile(h, e, b);
+    const [to, from] = [smooth(...TO_PILE, v), smooth(...FROM_PILE, v)];
     const m = to * (1 - from);
     const lift = Math.sin(Math.PI * m); // it hops there, and leans the way it goes
     const lean = lift * (from > 0 ? 1 : -1);
@@ -89,8 +93,8 @@ export function pile({ engine, node, page, view, raw, bar, cam, hand }) {
 
   const hop = (el, params, at) => !calm && el.run(kick, params, { lane: "hop", at });
 
-  // It is set down in its place in the pile, and at the corner again.
-  const setDown = () => hop(bag, { speed: { scaleY: -1.3, scaleX: 0.8 }, stiffness: 420, damping: 14 }, engine.time().current + 60);
+  // On a phone it is set down in its place in the pile, and at the corner again.
+  const setDown = () => moves && hop(bag, { speed: { scaleY: -1.3, scaleX: 0.8 }, stiffness: 420, damping: 14 }, engine.time().current + 60);
   engine.cross(raw, TO_PILE[1] - 6, (dir) => dir === "forward" && setDown());
   engine.cross(raw, TO_PILE[0] + 6, (dir) => dir === "back" && setDown());
 
