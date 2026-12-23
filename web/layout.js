@@ -201,19 +201,11 @@ export function heapTop(id, h, e, b, out) {
   return { x: p.x + heap.peak * heap.w * p.k, y: p.y - heap.tall * heap.w * p.k + 34 };
 }
 
-// The bag's place, on a phone all but in the pile: floating above the bottom right corner. `open` is
+// The bag's place until the end: floating above the bottom right corner. `open` is
 // how much a phone's browser has opened up below.
 export function bagFloat(h, e, s, open) {
   const scale = layout(h, e).picking * FLOAT.share;
   return { x: 1440 - FLOAT.gap + s - (BAG.w / 2) * scale, y: h - FLOAT.gap + open, scale };
-}
-// Its place in the pile on a phone: in the middle, as at the end of the page, in the room between AMBIL and the heaps.
-export function bagInPile(h, e, b) {
-  const { picking, bag, pick } = layout(h, e);
-  const back = HEAPS.filter((heap) => rowOf(heap, e) === 0).map((heap) => ({ ...heapAt(heap, h, e, b), heap }));
-  const y = Math.min(...back.map((p) => p.y - p.heap.tall * p.heap.w * p.k)) + 16;
-  const word = pick.mid + (CAPS * pick.size) / 2;
-  return { x: bag.x, y, scale: clamp((y - word + 10) / BAG.mouth, 0.45, picking) };
 }
 
 // Where a colour's round edge has to go to cover the screen, corners and all.

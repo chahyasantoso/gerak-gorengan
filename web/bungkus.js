@@ -98,7 +98,7 @@ export function bagAt(corner, L, v, { play, pull }, more = 0) {
   return {
     x: mix(corner.x, end.x, m) + (open ? pull * m * (L.panel.right + 40 - L.panel.edge) : 0),
     y: mix(corner.y, end.y + more / 2, m) - (open ? 0 : 90 * Math.sin(Math.PI * m)),
-    rotate: corner.rotate * (1 - m) - 9 * Math.sin(Math.PI * m),
+    rotate: -9 * Math.sin(Math.PI * m),
     scaleX: size,
     scaleY: size,
   };

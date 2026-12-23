@@ -147,8 +147,6 @@ export const HEAPS = [
 export const BAG = { scale: 0.47, mouth: 374, w: 362 };
 // It floats above the bottom right corner: `gap` from the edges, `share` of its full size.
 export const FLOAT = { gap: 40, share: 0.64 };
-export const TO_PILE = [PILE + 44, PILE + 124]; // where it goes, on a phone, to its place in the pile,
-export const FROM_PILE = [GEROBAK - 6, GEROBAK + 74]; // and back to floating
 
 // The cart at the end of the zoom: its picture (1920 x 1536) with `middle` and `counter` the point it is
 // placed by, `foot` where its wheel stands, and `inside` its window: left, top, right, bottom. What is
