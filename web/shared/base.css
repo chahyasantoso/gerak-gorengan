@@ -85,6 +85,15 @@ body {
   display: inline-block;
 }
 
+/* Where a copy of the word is measured, out of the page's layout. */
+.trial {
+  position: fixed;
+  contain: strict;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+}
+
 .letter {
   display: inline-block;
 }
