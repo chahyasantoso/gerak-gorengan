@@ -874,6 +874,23 @@ body {
   }
 }
 
+/* On a small laptop a unit is well under a pixel: the smallest type never gets smaller than 12 px there. */
+.stage:not(.is-narrow) :is(.price small, .tag button, .lead .hint, .shop dt, .beside, .review figcaption) {
+  font-size: max(var(--least), 12px / var(--u));
+}
+
+.stage :is(.price small, .tag button) {
+  --least: 15px;
+}
+
+.stage :is(.lead .hint, .shop dt) {
+  --least: 17px;
+}
+
+.stage :is(.beside, .review figcaption) {
+  --least: 19px;
+}
+
 /* A phone: about two units to a pixel, so the small type is set twice as big. */
 .is-narrow .home {
   width: 300px;

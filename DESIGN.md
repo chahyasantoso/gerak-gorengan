@@ -13,7 +13,7 @@ colors:
   yellow: "#ffd000"
   pink: "#ff5fa8"
   purple: "#6a1bd6"
-  teal: "#00917f"
+  teal: "#007d6d"
   navy: "#12106b"
   pale-pink: "#ffb3d4"
 typography:
@@ -276,7 +276,7 @@ word and against the small text.
 | Opening, Bungkus | lime | red | ink | 3.6 | 14.4 |
 | Pisang | blue | yellow | paper | 5.0 | 7.2 |
 | Bakwan | red | lime | paper | 3.6 | 4.5 |
-| Cireng | teal | pale pink | paper | 2.4 | 3.9 |
+| Cireng | teal | pale pink | paper | 3.1 | 5.0 |
 | Tahu isi | purple | yellow | paper | 5.2 | 7.5 |
 | Risoles | lime | blue | ink | 5.7 | 14.4 |
 | Mendoan | navy | pink | paper | 5.7 | 15.7 |
@@ -302,6 +302,9 @@ Rules for the huge word:
 - On a phone it is tall and condensed: width about 62, as big as the line allows, at most 400. SATU GIGIT, SATU CABE. gets
   one row per word, BIKIN NAGIH gets two.
 - One huge word or phrase per scene. Everything else is small. There is no middle size of heading.
+
+On a small laptop a unit is well under a pixel, so on a wide window the smallest type has a floor of **12 real pixels**
+(`--least` in `web/styles.css`). Give new small type there the same floor.
 
 ## Layout
 
@@ -433,8 +436,6 @@ seller. Short sentences, everyday words.
 
 ### Known gaps
 
-These are how the site is today, not rules to copy.
+This is how the site is today, not a rule to copy.
 
-- The small text on Cireng (paper on teal) has a contrast of 3.9, under the 4.5 that small text needs.
-- On the short laptop one unit is about 0.66 px, so the smallest text ("per potong", the names on the tags) is about 10 px.
 - `#fff`, `#c9f20a` and `#e5200f` are written out in `web/styles.css` instead of being named there like ink and paper.
