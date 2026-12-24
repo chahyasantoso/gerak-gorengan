@@ -476,6 +476,11 @@ body {
   pointer-events: auto;
 }
 
+/* All that lies under it when it is open (cover in page.js). */
+.is-covered > :not(.ground-floor, .bags, .end, .shut, .home, .sr) {
+  visibility: hidden;
+}
+
 /* No finger scrolls the page behind it; two can still zoom. */
 .has-panel {
   touch-action: pinch-zoom;

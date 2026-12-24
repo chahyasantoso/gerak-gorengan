@@ -40,10 +40,12 @@ and `real`, and build. That adds the address, the preview picture (`img/bagikan.
 for the opening's pictures and the bag (`OPENING` in `page.js`; the same list is asked for early in the head of `index.html`), and
 the rest come after it in the order of the page. After a reload it waits for all, since the page may open anywhere.
 
-**The cut-off list** (2026-12-24). On the user's phone (the Claude app's preview) the first opening of the Bungkus panel showed the total and
-the order button cut off, and no shop details. It did not happen in Brave on the same phone, nor here. The likely cause: `.receipt` and `.shop` were first drawn
-while partly off the screen. Taking their browser layers away made them flicker heavily on that phone, so they keep them, and are
-drawn ahead in their place soon after the site opens, too faint to see, then wait as a speck (`kept` in `page.js`), like the cart.
+**The cut-off list** (2026-12-24). In the Claude app's preview, not in Brave on the same phone, the first opening of the Bungkus panel
+showed the list, the total and the order button cut off. An app's own browser (WebView) has little memory for what it has drawn, and
+leaves out the blocks that do not fit. Start Chromium with `--force-gpu-mem-available-mb=56` to see the same thing. So when the panel opens,
+the cart and market that were drawn ahead give their memory back, and what lies under the lime is hidden once it is covered (`slide`
+and `cover` in `page.js`, `.is-covered`); the end's lime is hidden while it waits beside the screen. With 40 MB the list is whole.
+After closing, the pile still has holes below about 56 MB. Do not take the list's browser layer away: that flickered on the phone.
 
 **Measuring.** Lighthouse takes the loading screen for the page, so do not go by its LCP. The site marks when it opens itself:
 `performance.getEntriesByName("situs-terbuka")[0].duration`, also under "User Timing" in Lighthouse and DevTools. Run Lighthouse on
