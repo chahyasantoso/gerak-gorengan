@@ -19,8 +19,7 @@
   // Secrets, set with `wrangler secret put`: CONTOH_KEY, and SELLERS (who may log in: addresses with commas).
   "vars": { "DESK": "contoh", "PAYMENT": "contoh", "ACCESS_TEAM": "", "ACCESS_AUDIENCE": "" },
 
-  // The id is a stand-in until the database is made on the account.
-  "d1_databases": [{ "binding": "DB", "database_name": "gorengan", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "gorengan", "database_id": "da7d09e4-2f5a-429a-811e-18fbbbbaeaac" }],
 
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
