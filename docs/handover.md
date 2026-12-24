@@ -40,6 +40,11 @@ and `real`, and build. That adds the address, the preview picture (`img/bagikan.
 for the opening's pictures and the bag (`OPENING` in `page.js`; the same list is asked for early in the head of `index.html`), and
 the rest come after it in the order of the page. After a reload it waits for all, since the page may open anywhere.
 
+**The cut-off list** (2026-12-24). On the user's phone (the Claude app's preview) the first opening of the Bungkus panel showed the total and
+the order button cut off, and no shop details. It could not be reproduced here. The likely cause: `.receipt` and `.shop` had a browser
+layer of their own that was first drawn while partly off the screen. They have none now, and `slide` in `page.js` draws the list once
+more when it stands. If it comes back, look there first.
+
 **Measuring.** Lighthouse takes the loading screen for the page, so do not go by its LCP. The site marks when it opens itself:
 `performance.getEntriesByName("situs-terbuka")[0].duration`, also under "User Timing" in Lighthouse and DevTools. Run Lighthouse on
 `?polos` for the plain page. On 2026-12-24, simulated phone with a 4x slower processor, until the loading screen was gone: slow 4G

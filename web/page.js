@@ -10,6 +10,7 @@ import {
   routeWriters,
   scrollValue,
 } from "gerak/dom";
+import { OPEN } from "./bungkus.js";
 import { CRUMBS } from "./cabe.js";
 import { BAG, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, rupiah } from "./content.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
@@ -770,9 +771,14 @@ function openBag(to) {
   if (to) scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
   panel.set(to);
 }
+let redraw;
 // The panel opens or closes, by whatever way: what is under it is out of reach.
 function slide(open, ms) {
   input.openPanel(open, ms);
+  // Once it stands, all of the list is drawn once more, in case a phone missed a part of it on the way.
+  clearTimeout(redraw);
+  end.style.outline = "";
+  if (open) redraw = setTimeout(() => (end.style.outline = "1px solid transparent"), (ms ?? OPEN) + 100);
   end.inert = !open && now < BUNGKUS + 150;
   pile.inert = prices.inert = open || now < PILE + 40;
   hit.inert = open || now > BUNGKUS;
