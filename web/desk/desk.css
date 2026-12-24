@@ -1,0 +1,168 @@
+/* The seller's dashboard: pink ground, blue word, one paper card for each order. */
+body {
+  background: var(--pink);
+}
+
+main {
+  padding: 10px var(--edge) 40px;
+}
+
+.word {
+  color: var(--blue);
+}
+
+.sums {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  column-gap: clamp(20px, 5vw, 64px);
+  margin: 18px 0 0;
+  padding: 12px 0;
+  border-block: 2px solid var(--ink);
+}
+
+.sums div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.sums dd {
+  margin: 0;
+  font: 900 clamp(23px, 6.2vw, 40px) / 1 var(--display);
+  font-variation-settings: "wdth" 84;
+}
+
+.sums dt {
+  margin-top: 5px;
+  font-size: 15px;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 14px 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.empty {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.card {
+  padding: 16px 18px 18px;
+  background: var(--paper);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.code {
+  color: var(--ink);
+  font: 900 38px/1.05 var(--display);
+  font-variation-settings: "wdth" 84;
+  text-decoration: none;
+}
+
+.code:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.card p {
+  margin: 2px 0 10px;
+}
+
+[data-status="waiting"] .tag {
+  background: var(--yellow);
+}
+
+[data-status="frying"] .tag {
+  background: var(--red);
+  color: var(--paper);
+}
+
+[data-status="ready"] .tag {
+  background: var(--lime);
+}
+
+.food {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+}
+
+.food li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.food img {
+  width: 40px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.card .actions {
+  column-gap: 10px;
+}
+
+.card .pill {
+  padding-inline: 12px;
+}
+
+.past {
+  margin-top: 32px;
+}
+
+.past h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.past ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.past li {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 46px;
+  padding: 6px 0;
+  border-top: 2px solid var(--ink);
+}
+
+.past .code {
+  font-size: 21px;
+}
+
+.past .actions {
+  grid-column: 1 / -1;
+  padding-bottom: 6px;
+}
+
+.past .actions .pill {
+  flex-grow: 0;
+}

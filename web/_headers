@@ -1,0 +1,7 @@
+# Read by Cloudflare: headers for the files it serves itself. Those of the order page and the dashboard are stricter and
+# come from server/src/web/respond.js.
+/*
+  Content-Security-Policy: base-uri 'none'; frame-ancestors 'none'; object-src 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff

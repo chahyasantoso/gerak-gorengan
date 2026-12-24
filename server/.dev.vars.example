@@ -1,0 +1,3 @@
+# Copy to .dev.vars for `npm run dev`. Never put real keys in git.
+CONTOH_KEY="pretend-key-for-this-computer-0123456789"
+SELLERS=""

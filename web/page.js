@@ -17,6 +17,7 @@ import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
 import { allIn, inTurn, leave, pictureReady, pictureUrl } from "./loading.js";
 import { motion } from "./motion.js";
+import { createOrdering } from "./ordering.js";
 import { createPanel } from "./panel.js";
 import { QUICK_REST, REST, isPull } from "./touch.js";
 import { advance } from "./type.js";
@@ -276,7 +277,6 @@ const receipt = make("div", "receipt", end, "receipt");
 const rows = make("ul", "", receipt);
 const more = make("a", "more", receipt); // under the list, back to the pile
 more.href = "#pile";
-more.textContent = "+ Ambil gorengan lagi";
 const sum = make("p", "sum", receipt);
 const order = make("a", "order", receipt);
 const top = make("a", "home", stage); // over the shop's name, which every section has in its own colour
@@ -524,8 +524,12 @@ top.addEventListener("click", (e) => {
   e.preventDefault();
   go(0);
 });
-more.addEventListener("click", toPile);
-order.addEventListener("click", (e) => inBag.length || toPile(e));
+more.addEventListener("click", (e) => more.target || toPile(e));
+order.addEventListener("click", (e) => {
+  if (!inBag.length) return toPile(e);
+  ordering.place(bagItems());
+  setTimeout(tell); // once the link has been followed
+});
 
 // Drag a piece, or tap it. The point it was picked up by stays under the pointer. `restY` is where
 // the motion module counts the piece's y from. On a phone a finger that rests on the piece picks it up; where
@@ -643,7 +647,15 @@ chillies.forEach((el, k) =>
 // Picking. What is in the bag, oldest first: { name, i }.
 const inBag = [];
 let made = 0;
+const ordering = createOrdering(() => tell());
+const bagItems = () => Object.fromEntries(ITEMS.map(({ id }, i) => [id, inBag.filter((p) => p.i === i).length]).filter(([, n]) => n));
 const priceOf = (i) => ITEMS[i].price;
+// Under the list: back to the pile, or once the bag was ordered, the order's page.
+function tellMore(ordered) {
+  more.textContent = ordered ? `Lihat pesanan ${ordered.code}` : "+ Ambil gorengan lagi";
+  more.href = ordered?.href ?? "#pile";
+  more.target = ordered ? "_blank" : "";
+}
 function tell(message = "") {
   const total = inBag.reduce((sum, p) => sum + priceOf(p.i), 0);
   label.replaceChildren();
@@ -677,8 +689,11 @@ function tell(message = "") {
   if (kinds.length) make("b", "", sum).textContent = rupiah(total);
   more.hidden = !kinds.length;
   order.textContent = kinds.length ? "Pesan lewat WhatsApp" : "Ambil gorengan dulu";
+  const page = kinds.length ? ordering.pageOf(bagItems()) : null;
+  tellMore(page?.sent ? page : null);
   if (kinds.length) {
     const words = ["Halo, saya mau pesan gorengan:", ...kinds.map((k) => `${k.n} ${k.it.label.toLowerCase()}`), `Total ${rupiah(total)}`];
+    if (page) words.push(`Lihat pesanan: ${page.href}`);
     order.href = `https://wa.me/${SHOP.phone ?? ""}?text=${encodeURIComponent(words.join("\n"))}`;
     order.target = "_blank";
     order.rel = "noopener";

@@ -404,7 +404,7 @@ seller. Short sentences, everyday words.
   different papers: paper, yellow or lime.
 - **Order list.** One row per kind: small picture, name and count, price, X. The row shows the piece; the X takes out one.
   An ink line stands above each row and above the total.
-- **Under the list**, in this order: "+ Ambil gorengan lagi" (outlined pill), the total, "Pesan lewat WhatsApp" (ink pill). The
+- **Under the list**, in this order: "+ Ambil gorengan lagi" (outlined pill; "Lihat pesanan K7P4" once the bag was ordered), the total, "Pesan lewat WhatsApp" (ink pill). The
   ink pill is the one main action. With an empty bag the outlined pill is gone and the ink one says "Ambil gorengan dulu".
 - **X button.** An ink circle with a lime X, red on hover. 44 units to close the panel (80 on a phone); 28 in the list (44 on
   a phone), where what a finger can hit is larger than what is seen.
@@ -436,6 +436,32 @@ Without JavaScript the visitor gets the same shop as one ordinary, still page: `
 - Nothing moves. Its sizes are in real pixels and in shares of the window's width, not in stage units.
 
 A change to a scene's color, word or copy must show on both.
+
+## The order page and the dashboard
+
+Two screens beside the story: the customer's order (`/p/...`, `web/order/`) and the seller's orders (`/contoh` and `/dapur`, `web/desk/`).
+Same colors, type, voice and shapes, with these differences:
+
+- They are tools, so they scroll like ordinary pages, and sizes are in real pixels, not stage units (`web/shared/base.css`).
+- One ground and one huge word for each status. Food lies in what it is in: the customer's own gorengan, in the wok or the bag.
+
+| Status | Word | Ground | Word's color | Small text |
+|---|---|---|---|---|
+| Waiting for the seller | TUNGGU YA | blue | yellow | paper |
+| Being fried | DIGORENG | lime | red | ink |
+| Ready | SIAP! | pink | blue | ink |
+| Finished | SELESAI | lime | blue | ink |
+| Cancelled | BATAL | navy | pink | paper |
+| No such order | LHO? | navy | pink | paper |
+| Dashboard | PESANAN | pink | blue | ink |
+
+- When the status changes, the new ground rises from below with its round edge, the letters jump one after another, and the gorengan drop in.
+  A new order drops onto the dashboard and makes PESANAN jump.
+- On the dashboard an order is a paper card, square and straight, with a colored tag: yellow "Belum pasti", red "Digoreng",
+  lime "Siap diambil". Orders that have ended are lines, not cards.
+- One ink pill for the next step, an outlined pill for "Sudah dibayar". "Batal" is only underlined text and asks "Yakin batal?" first.
+- On blue and navy the ink pill turns to paper.
+- Whatever is pretend says so: "Contoh" at the top, "(contoh)" on the button.
 
 ## Do's and Don'ts
 
