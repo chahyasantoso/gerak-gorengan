@@ -2,7 +2,9 @@
 // Distances are stage units. The composition is 1440 units wide and at least STAGE.low tall. In a
 // window wider than that shape it keeps its height and gains `s` units on each side: the words, the
 // heaps and the page's edges spread into them (at most STAGE.spread), the rest stays in the middle.
-// Copy and prices are DRAFT.
+// What the shop itself decides (names, stories, prices, reviews, address, hours) is in menu.json. After a change there, run
+// `node web/make/build.mjs`: it writes menu.js and the plain page in index.html.
+import { MENU } from "./menu.js";
 
 export const STAGE = { w: 1440, low: 900, spread: 260, left: 40, right: 1400 }; // the words run from `left` to `right`
 export const WORD = { size: 398, top: 118, mid: 260 }; // font size, box top, middle of the capitals
@@ -21,16 +23,13 @@ export const REVIEW = 32; // from one review to the next,
 export const BUNGKUS = 2170; // the cart rolling off,
 export const TOTAL = 2390; // and the page's last rest
 
-// One stop per gorengan, in menu order. `r` is the rolling radius, `x` where it rests, `turn` its
+// One stop per gorengan, in menu order: the look of each, by its `id` in menu.json. `r` is the rolling radius, `x` where it rests, `turn` its
 // angle at rest, `w`/`h` its cut-out's box, `text` the small
 // type's colour when it is not the page's off-white.
-export const ITEMS = [
+const DISHES = [
   {
     id: "pisang",
     word: "PISANG",
-    label: "Pisang goreng",
-    story: "Pisang kepok matang, tepung tipis. Manis di dalam, renyah di luar.",
-    price: "2.000",
     field: "#1f2bff",
     ink: "#ffd000",
     w: 540,
@@ -42,9 +41,6 @@ export const ITEMS = [
   {
     id: "bakwan",
     word: "BAKWAN",
-    label: "Bakwan",
-    story: "Kol, wortel, daun bawang. Pinggirnya kriuk, tengahnya lembut.",
-    price: "1.500",
     field: "#e5200f",
     ink: "#c9f20a",
     w: 500,
@@ -56,9 +52,6 @@ export const ITEMS = [
   {
     id: "cireng",
     word: "CIRENG",
-    label: "Cireng",
-    story: "Aci digoreng sampai mengembang. Kenyal di dalam, enak dicocol sambal rujak.",
-    price: "1.500",
     field: "#007d6d",
     ink: "#ffb3d4",
     w: 500,
@@ -70,9 +63,6 @@ export const ITEMS = [
   {
     id: "tahu",
     word: "TAHU ISI",
-    label: "Tahu isi",
-    story: "Tahu diisi tumisan sayur, lalu dibalut tepung. Paling enak dengan cabai rawit.",
-    price: "2.000",
     field: "#6a1bd6",
     ink: "#ffd000",
     w: 620,
@@ -84,9 +74,6 @@ export const ITEMS = [
   {
     id: "risoles",
     word: "RISOLES",
-    label: "Risoles",
-    story: "Dadar tipis isi ragout sayur dan ayam, dibalut tepung roti, digoreng keemasan.",
-    price: "2.500",
     field: "#c9f20a",
     ink: "#1f2bff",
     text: "#17120c",
@@ -99,9 +86,6 @@ export const ITEMS = [
   {
     id: "mendoan",
     word: "MENDOAN",
-    label: "Mendoan",
-    story: "Tempe tipis dalam adonan berbumbu dan daun bawang. Setengah matang, lembut.",
-    price: "1.500",
     field: "#12106b",
     ink: "#ff5fa8",
     w: 400,
@@ -111,6 +95,9 @@ export const ITEMS = [
     turn: 14,
   },
 ];
+export const ITEMS = DISHES.map((dish) => ({ ...dish, ...MENU.items.find((it) => it.id === dish.id) }));
+// 2000 as it is written on the site: 2.000.
+export const rupiah = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
 
 // The chilli section. `mid` is the middle of a line's capitals, from the line's top. The second line and the
 // chilli after it leave room for the bag at the bottom right.
@@ -163,20 +150,19 @@ export const FLOAT = { gap: 36, up: 118, r: 250, wide: 0.3, narrow: 0.344 };
 export const CART = { w: 1920, h: 1536, middle: 961, counter: 731, foot: 1452, inside: [447, 163, 1479, 773] };
 // Behind the cart: the big word.
 export const PRAISE = { word: "BIKIN NAGIH", ink: "#1f2bff" };
-// FILLERS, like the prices above and SHOP below: made-up reviews, to be replaced by real customers'
-// words before the site goes live. They scroll up in this order, left and right in turn.
-export const REVIEWS = [
-  { quote: "Beli lima, sampai rumah tinggal dua. Bakwannya bikin nagih.", paper: "#fffdf4" },
-  { quote: "Digigit sejam kemudian masih bunyi. Kriuknya awet.", paper: "#ffd000" },
-  { quote: "Risolesnya selalu habis duluan. Anak-anak rebutan.", paper: "#c9f20a" },
-  { quote: "Pedasnya betulan. Saya kapok, besok ke sini lagi.", paper: "#fffdf4" },
-  { quote: "Cirengnya kenyal di dalam, garing di luar. Pas.", paper: "#ffd000" },
-  { quote: "Tahu isinya penuh sayur. Dua potong sudah kenyang.", paper: "#c9f20a" },
-].map((r) => ({ name: "Nama Pelanggan", ...r }));
+// The reviews scroll up in this order, left and right in turn, on these papers in turn.
+const PAPERS = ["#fffdf4", "#ffd000", "#c9f20a"];
+export const REVIEWS = MENU.reviews.map((r, k) => ({ ...r, paper: PAPERS[k % PAPERS.length] }));
 
 // The end: the word, and where the bag stands (`up` above the bottom edge).
 export const CLOSE = { text: "BUNGKUS!", size: 262, field: "#c9f20a", ink: "#e5200f", bag: { x: 655, up: 34, scale: 1.3 } };
-// FILLERS: the shop's own details, to be decided. While `phone` is null the order button opens WhatsApp
-// with the order written out and lets the visitor choose who gets it. `phone` is digits only, with the
-// country code: "62812...".
-export const SHOP = { phone: null, address: "Jl. Nama Jalan No. 1", hours: "Setiap hari, 15.00\u2060–\u206021.00" };
+
+const DAYS = { Monday: "Senin", Tuesday: "Selasa", Wednesday: "Rabu", Thursday: "Kamis", Friday: "Jumat", Saturday: "Sabtu", Sunday: "Minggu" };
+// "Setiap hari, 15.00-21.00", with a dash that never starts a line.
+export function hoursOf({ days, open, close }) {
+  const when = days.length === 7 ? "Setiap hari" : days.map((day) => DAYS[day]).join(", ");
+  return `${when}, ${open}\u2060\u2013\u2060${close}`;
+}
+// While `phone` is null the order button opens WhatsApp with the order written out and lets the visitor choose who
+// gets it. `phone` is digits only, with the country code: "62812...".
+export const SHOP = { phone: MENU.shop.phone, address: MENU.shop.address, hours: hoursOf(MENU.shop.hours) };

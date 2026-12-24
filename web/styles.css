@@ -1,18 +1,4 @@
-@font-face {
-  font-family: "Anybody";
-  font-weight: 900;
-  font-stretch: 50% 150%;
-  font-display: block;
-  src: url("font/anybody.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Schibsted Grotesk";
-  font-weight: 400 900;
-  font-display: block;
-  src: url("font/schibsted-grotesk.woff2") format("woff2");
-}
-
+/* The fonts are named in index.html, with the look of the plain page and of the loading screen. */
 :root {
   --paper: #fffdf4;
   --ink: #17120c;
