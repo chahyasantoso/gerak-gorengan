@@ -4,13 +4,187 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Gorengan. Digoreng sedikit-sedikit</title>
-    <link rel="icon" href="img/bakwan.webp" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,900&family=Schibsted+Grotesk:wght@400..900&display=block"
-    />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="img/bakwan-mula.webp" />
+    <link rel="preload" as="image" href="img/bakwan-mula.webp" fetchpriority="high" />
+    <!-- The loading screen: its look, markup and script are in this file, so that it is there before anything else has
+         come in. A pale bakwan fries on the rising oil; loading.js then tosses it into the wok of the opening. -->
+    <style>
+      /* Anybody Black, only the letters and digits used here. */
+      @font-face {
+        font-family: "Mula";
+        font-stretch: 50% 150%;
+        src: url(data:font/woff2;base64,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) format("woff2");
+      }
+      .mula {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        height: 100vh;
+        height: 100lvh;
+        overflow: hidden;
+        color: #17120c;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .mula div,
+      .mula img {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .mula .air,
+      .mula .oil,
+      .mula .words,
+      .mula .fry img {
+        width: 100%;
+        height: 100%;
+      }
+      .mula .air {
+        background: #ff5fa8;
+        color: #1f2bff;
+      }
+      .mula .oil {
+        top: 100%;
+        overflow: hidden;
+        background: #ffd000;
+        color: #e5200f;
+        will-change: transform;
+      }
+      .mula .oil .words {
+        top: -100%;
+        will-change: transform;
+      }
+      .mula b {
+        position: absolute;
+        left: 0;
+        font: 900 100px/1 "Mula", "Arial Black", sans-serif;
+        white-space: pre;
+      }
+      .mula .wave {
+        top: calc(100% - 25px);
+        width: 200%;
+        height: 26px;
+        will-change: transform;
+      }
+      .mula .wave svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        fill: #ffd000;
+        animation: mula-wave 2.6s linear infinite;
+      }
+      @keyframes mula-wave {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .mula .fry {
+        z-index: 3;
+        will-change: transform;
+      }
+      .mula .raw {
+        filter: grayscale(0.6) brightness(1.7) contrast(0.62);
+      }
+      .mula .done {
+        opacity: 0;
+        will-change: opacity;
+      }
+      /* Bubbles around it, at the oil's surface. */
+      .mula .pan {
+        width: 0;
+        height: 0;
+        will-change: transform;
+      }
+      .mula .pan i {
+        position: absolute;
+        border: 2px solid #fffdf4;
+        border-radius: 50%;
+        background: rgba(255, 253, 244, 0.35);
+        opacity: 0;
+        animation: mula-bubble 1s linear infinite;
+      }
+      @keyframes mula-bubble {
+        0% {
+          transform: translateY(16px) scale(0.2);
+          opacity: 0;
+        }
+        25% {
+          opacity: 1;
+        }
+        85% {
+          transform: translateY(-8px) scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-9px) scale(1.35);
+          opacity: 0;
+        }
+      }
+      .mula .tag {
+        left: 20px;
+        top: auto;
+        bottom: calc(24px + 100lvh - 100svh);
+        padding: 9px 14px 8px;
+        background: #fffdf4;
+        rotate: -4deg;
+        box-shadow: 0 5px 0 rgba(23, 18, 12, 0.28);
+      }
+      .mula .tag b {
+        position: static;
+        display: block;
+        font-size: 14px;
+      }
+      .mula .tag b + b {
+        font-size: 38px;
+        font-variation-settings: "wdth" 80;
+      }
+      .mula .slow {
+        left: auto;
+        right: 20px;
+        top: auto;
+        bottom: calc(24px + 100lvh - 100svh);
+        z-index: 4;
+        max-width: 210px;
+        padding: 14px 16px 16px;
+        background: #fffdf4;
+        box-shadow: 0 5px 0 rgba(23, 18, 12, 0.28);
+        font: 500 16px/1.35 system-ui, sans-serif;
+      }
+      .mula .slow[hidden] {
+        display: none;
+      }
+      .mula .slow p {
+        margin: 0 0 10px;
+      }
+      .mula button {
+        padding: 0 22px;
+        border: 0;
+        border-radius: 24px;
+        background: #17120c;
+        color: #c9f20a;
+        font: 700 16px/48px system-ui, sans-serif;
+        cursor: pointer;
+      }
+      /* The red drop that carries MATANG! past: it covers all this, and what it leaves behind is the site. */
+      .mula .drop {
+        left: -30%;
+        width: 160%;
+        height: calc(100% + 60vh);
+        border-radius: 50% / 30vh;
+        background: #e5200f;
+        color: #c9f20a;
+        visibility: hidden;
+        z-index: 2;
+        will-change: transform;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mula :is(.wave svg, .pan i) {
+          animation: none;
+        }
+      }
+    </style>
+    <!-- The import map has to come before the first module. -->
     <script type="importmap">
       {
         "imports": {
@@ -20,14 +194,188 @@
         }
       }
     </script>
+    <link rel="modulepreload" href="vendor/gerak.browser.js" />
+    <link rel="modulepreload" href="bungkus.js" />
+    <link rel="modulepreload" href="cabe.js" />
+    <link rel="modulepreload" href="content.js" />
+    <link rel="modulepreload" href="gerobak.js" />
+    <link rel="modulepreload" href="hand.js" />
+    <link rel="modulepreload" href="layout.js" />
+    <link rel="modulepreload" href="loading.js" />
+    <link rel="modulepreload" href="metrics.js" />
+    <link rel="modulepreload" href="motion.js" />
+    <link rel="modulepreload" href="opening.js" />
+    <link rel="modulepreload" href="panel.js" />
+    <link rel="modulepreload" href="pile.js" />
+    <link rel="modulepreload" href="reviews.js" />
+    <link rel="modulepreload" href="touch.js" />
+    <link rel="modulepreload" href="travel.js" />
+    <link rel="modulepreload" href="type.js" />
+    <link rel="preload" as="font" type="font/woff2" href="font/anybody.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="font/schibsted-grotesk.woff2" crossorigin />
   </head>
-  <body>
-    <!-- The new site so far: the wok opening and the menu. Copy and prices are DRAFT. -->
+  <body style="margin: 0">
+    <div class="mula" id="mula" role="progressbar" aria-label="Memuat" aria-valuemin="0" aria-valuemax="100">
+      <div class="air"><div class="words" aria-hidden="true"></div></div>
+      <div class="wave">
+        <svg viewBox="0 0 800 26" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 13Q50-9 100 13T200 13T300 13T400 13T500 13T600 13T700 13T800 13V26H0Z" />
+        </svg>
+      </div>
+      <div class="oil"><div class="words" aria-hidden="true"></div></div>
+      <div class="tag" aria-hidden="true"><b>Matang</b><b class="share">0%</b></div>
+      <div class="slow" hidden><p></p><button type="button"></button></div>
+      <div class="drop" aria-hidden="true"></div>
+      <div class="pan"></div>
+      <div class="fry"><img class="raw" src="img/bakwan-mula.webp" alt="" /><img class="done" src="img/bakwan-mula.webp" alt="" /></div>
+    </div>
+    <script>
+      // Shows how far the page's files are. page.js says how far (`to`), and loading.js takes it from there.
+      (() => {
+        const box = document.getElementById("mula");
+        const $ = (name) => box.querySelector(name);
+        const [air, sea] = box.querySelectorAll(".words");
+        const [oil, wave, fry, pan, drop, done, share, slow] = [".oil", ".wave", ".fry", ".pan", ".drop", ".done", ".share", ".slow"].map($);
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const CAPS = 0.68; // how tall the font's capitals are, and where their middle is in a line 1 high
+        const MIDDLE = 0.5;
+        let [w, h, size] = [0, 0, 0];
+
+        // Sets `text` from edge to edge, at most `tall` high, by the font's own width. Returns its element.
+        function row(parent, text, wide, tall) {
+          const el = document.createElement("b");
+          el.textContent = text;
+          parent.append(el);
+          const at = (wdth, px) => {
+            el.style.fontSize = px + "px";
+            el.style.fontVariationSettings = `"wdth" ${wdth}`;
+            return el.offsetWidth;
+          };
+          const px = Math.min(tall / CAPS, (100 * wide) / at(54, 100));
+          let [lo, hi] = [50, 150];
+          for (let k = 0; k < 9; k++) at((lo + hi) / 2, px) < wide ? (lo = (lo + hi) / 2) : (hi = (lo + hi) / 2);
+          at(lo, px);
+          el.caps = px * CAPS;
+          el.set = (x, mid) => (el.style.cssText += `;left:${x}px;top:${mid - px * MIDDLE}px`);
+          return el;
+        }
+        function layout() {
+          [w, h] = [innerWidth, innerHeight];
+          const phone = w / h < 0.9;
+          const edge = phone ? 20 : 28;
+          size = Math.min(w * 0.56, h * 0.46);
+          for (const el of [fry, pan]) el.style.left = el.style.top = "0";
+          Object.assign(fry.style, { width: `${size}px`, height: `${size * 0.973}px`, margin: `${size * -0.487}px ${size * -0.5}px` });
+          const lines = phone ? ["SABAR,", "LAGI", "DIGORENG"] : ["SABAR, LAGI", "DIGORENG"];
+          const [from, to] = [edge + 4, h - (phone ? 124 : edge + 4)];
+          const gap = phone ? 22 : 24;
+          for (const parent of [air, sea]) {
+            parent.replaceChildren();
+            const rows = lines.map((text) => row(parent, text, w - 2 * edge, (to - from - gap * (lines.length - 1)) / lines.length));
+            const left = (to - from - rows.reduce((sum, el) => sum + el.caps, 0)) / (rows.length - 1);
+            let y = from;
+            for (const el of rows) {
+              el.set(edge, y + el.caps / 2);
+              y += el.caps + left;
+            }
+          }
+          drop.replaceChildren();
+          const word = row(drop, "MATANG!", w - 2 * edge, h * 0.5);
+          word.set(w * 0.3 + edge, drop.offsetHeight / 2);
+        }
+
+        // Around the bakwan, along the lower half of its edge and beside it.
+        for (let k = 0; k < 14; k++) {
+          const el = document.createElement("i");
+          const a = (k / 13) * Math.PI * 1.2 - 0.3;
+          const d = 9 + ((k * 7) % 13);
+          el.style.cssText = `width:${d}px;height:${d}px;animation-delay:${-((k * 37) % 100) / 100}s;animation-duration:${0.8 + ((k * 29) % 60) / 100}s`;
+          el.at = [Math.cos(a) * 0.56, Math.sin(a) * 0.5, d / 2];
+          pan.append(el);
+        }
+
+        // #lambat in the address plays it as on a slow connection.
+        const least = location.hash === "#lambat" ? 7000 : calm ? 1 : 900; // ms from empty to done, however fast the files come
+        const began = performance.now();
+        let last = began;
+        let shown = 0;
+        let goal = 0;
+        let full;
+        const cooked = new Promise((resolve) => (full = resolve));
+        const pose = { x: 0, y: 0, rotate: 0 };
+        let running = true;
+        function draw(now) {
+          if (!running) return;
+          const dt = Math.min(50, now - last);
+          last = now;
+          // It follows the files softly, and creeps on a little while it waits for the next.
+          const to = goal < 1 ? Math.min(0.97, goal + 0.06) : 1;
+          const step = Math.max(0, (to - shown) * (1 - Math.exp(-dt / (goal < 1 ? 420 : 160))));
+          shown = Math.min(to, shown + Math.min(dt / least, step + (goal < 1 ? 0 : dt / 2500)));
+          const t = (now - began) / 1000;
+          const y = h * (0.9 - 0.56 * shown);
+          oil.style.transform = `translateY(${y - box.clientHeight}px)`;
+          sea.style.transform = `translateY(${box.clientHeight - y}px)`;
+          wave.style.transform = `translateY(${y - box.clientHeight}px)`;
+          pose.x = w * (0.5 + (calm ? 0 : 0.02 * Math.sin(t * 1.1)));
+          pose.y = y + size * 0.06 + (calm ? 0 : 5 * Math.sin(t * 2.7));
+          pose.rotate = -30 + 60 * shown + (calm ? 0 : 5 * Math.sin(t * 1.7));
+          fry.style.transform = `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rotate}deg)`;
+          pan.style.transform = `translate(${pose.x}px, ${pose.y}px)`;
+          done.style.opacity = shown;
+          share.textContent = `${Math.round(shown * 100)}%`;
+          box.setAttribute("aria-valuenow", Math.round(shown * 100));
+          if (shown >= 1) full();
+          requestAnimationFrame(draw);
+        }
+        function start() {
+          layout();
+          for (const el of pan.children) Object.assign(el.style, { left: `${el.at[0] * size - el.at[2]}px`, top: `${el.at[1] * size - el.at[2]}px` });
+        }
+        start();
+        document.fonts.load('900 100px "Mula"', "SABAR").then(() => running && start());
+        addEventListener("resize", () => running && start());
+        requestAnimationFrame(draw);
+
+        // Nothing scrolls under it.
+        const keys = [" ", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "End", "Home"];
+        const still = (e) => (e.type !== "keydown" || (keys.includes(e.key) && e.target.tagName !== "BUTTON")) && e.preventDefault();
+        for (const type of ["wheel", "touchmove", "keydown"]) addEventListener(type, still, { passive: false });
+
+        // Nobody is kept here: after a while there is a way on.
+        function offer(text, label, act) {
+          slow.hidden = false;
+          slow.firstChild.textContent = text;
+          slow.lastChild.textContent = label;
+          slow.lastChild.onclick = act;
+        }
+        const dead = () => alive || offer("Kompornya tidak mau menyala.", "Coba lagi", () => location.reload());
+        let alive = false;
+        addEventListener("error", dead); // a mistake in a script
+        setTimeout(dead, 25000);
+
+        window.mula = {
+          box, fry, pan, drop, pose, calm, cooked, offer, dead,
+          size: () => size,
+          to(part) {
+            alive = true;
+            goal = Math.max(goal, part);
+          },
+          hush: () => (slow.hidden = true),
+          stop: () => (running = false),
+          free() {
+            for (const type of ["wheel", "touchmove", "keydown"]) removeEventListener(type, still);
+          },
+        };
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Copy and prices are DRAFT. -->
     <main class="track" id="track">
       <div class="view">
         <div class="stage" id="stage"></div>
       </div>
     </main>
-    <script type="module" src="page.js"></script>
+    <script type="module" src="page.js" onerror="mula.dead()"></script>
   </body>
 </html>
