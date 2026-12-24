@@ -261,6 +261,18 @@ own build again. The other items are open. New findings are added here while the
 - **Suggestion:** a `warm` option in the DOM writer that does this for elements about to appear, and a note in the docs
   that waiting outside the screen does not help.
 
+### 29. No move for a window that slides over still content
+
+- **What happened:** on the loading screen a wave of oil rises over big words, and the letters turn from blue to red
+  exactly where the wave is. The oil is a sheet with its wave edge cut once (`clip-path`). The sheet moves, and the red
+  words on it move back by the same amount, so they stand still and only the cut travels. It uses transforms only.
+- **Watch out:** both moves have to be written in the same frame. In the first version the wave ran as a CSS animation
+  with its own clock and the words had a straight cut, and the user saw the two lines apart.
+- **Suggestion:** a helper that takes a sheet and its content and writes the content's opposite pose with the sheet's
+  (`x` and `y` at first; scale and turn need the full inverse).
+- **Also:** the loading screen has to move before gerak has come in, so its first part is written by hand. A very small
+  build with only the clock and the DOM writer would let gerak do that too.
+
 ### Worked well in this round
 
 - `derive` with live composed poses: grabs, pokes and reversals reach the letters with no extra code.

@@ -14,6 +14,7 @@ import { CRUMBS } from "./cabe.js";
 import { BAG, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE } from "./content.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
+import { allIn, leave, pictureReady } from "./loading.js";
 import { motion } from "./motion.js";
 import { createPanel } from "./panel.js";
 import { QUICK_REST, REST, isPull } from "./touch.js";
@@ -64,7 +65,7 @@ function drawn(src, parent, className, w, h, x, y) {
     canvas.getContext("2d").drawImage(img, 0, 0);
   };
   canvas.addEventListener("contextrestored", draw); // the phone may take a canvas back while the page is away
-  drawings.push(img.decode().then(draw, () => {}));
+  drawings.push(pictureReady(img).then(() => img.naturalWidth && draw()));
   return canvas;
 }
 
@@ -776,6 +777,7 @@ function readShapes() {
     c.width = 110;
     c.height = 64;
     const pen = c.getContext("2d");
+    if (!el.firstChild.naturalWidth) return; // it never came
     pen.drawImage(el.firstChild, 0, 0, 110, 64);
     shapes[i] = pen.getImageData(0, 0, 110, 64).data;
   });
@@ -854,13 +856,36 @@ tags.forEach((button, i) =>
 );
 
 const everyLetter = TITLE.word + ITEMS.map((it) => it.word).join("") + LINES.map((l) => l.text).join("") + PICK_WORD.text + CLOSE.text;
-const pictures = [...stage.querySelectorAll("img")].map((img) => img.decode().catch(() => {}));
+const pictures = [...stage.querySelectorAll("img")];
+// What is only seen later: the pieces that are picked from the heaps, which the list shows too.
+for (const { id } of HEAPS) for (const n of [1, 2, 3]) pictures.push(Object.assign(new Image(), { src: `img/${id}-${n}.webp` }));
+const fonts = [document.fonts.load('900 100px "Anybody"', everyLetter), document.fonts.load('500 20px "Schibsted Grotesk"')];
+const files = [...fonts.map((font) => font.catch(() => {})), ...pictures.map(pictureReady), ...drawings];
+Promise.all(files).then(readShapes);
+
+// The bakwan of the loading screen becomes the one in the wok, which is not shown until then.
+const fried = foods[ITEMS.findIndex((it) => it.id === "bakwan")];
+function wokSpot() {
+  if (now > 20) return undefined;
+  fried.firstChild.style.visibility = "hidden";
+  const box = fried.getBoundingClientRect(); // a point: its centre
+  const { a } = new DOMMatrix(getComputedStyle(fried).transform);
+  const { w } = ITEMS.find((it) => it.id === "bakwan");
+  return { x: box.left, y: box.top, rotate: parseFloat(fried.style.getPropertyValue("--turn")) || 0, width: w * a * unit };
+}
 ready(
-  Promise.all([document.fonts.load('900 100px "Anybody"', everyLetter), ...pictures, ...drawings]).then(() => {
-    readShapes();
-    input.light();
-    input.enter();
-  }),
+  allIn(files).then(() =>
+    leave({
+      engine,
+      wokSpot,
+      onOpen: () => input.enter(),
+      onLand: () => {
+        fried.firstChild.style.visibility = "";
+        input.light();
+        if (now < 20) input.shake();
+      },
+    }),
+  ),
 );
 
 const rekam = new URLSearchParams(location.search).get("rekam");

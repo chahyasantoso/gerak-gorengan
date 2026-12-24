@@ -12,6 +12,15 @@ the order (`bungkus.js`). The shop's WhatsApp number, address and hours are `SHO
 
 **The floating bag** (the user chose this version on 2026-12-23). Until the end the bag is an icon at the bottom right (about 70 px wide on a laptop, 65 on a phone) with only the number of pieces on it, 0 when empty, on a white disc that its top pokes out of (`FLOAT` in `content.js`, `bagFloat` in `layout.js`, `disc` in `pile.js`). At Bungkus it grows and the disc closes. On a short phone Bungkus has a tighter list and a lower word, so that the bag fits between them (`tight` in `layout.js`, `--tight` in `styles.css`), and the bag may cover much of the word, which the user finds fine (2026-12-24). The gorengan, the chillies and the bitten bakwan drift softly after the cursor, as the circle in motion5's `yuzu` piece does (same spring), after a swiping finger, and as a phone is tilted or shaken (`lookAt` in `page.js` and `motion.js`, on the `.drift` layers); a tilt only works on https or localhost, and Brave may block it. The menu's price stands above its story at the left, and SATU CABE. ends earlier on a computer, to keep clear of it. A tap on it slides Bungkus in from the right over the whole screen, from anywhere before the end, with an X at its top right (`only` in `bungkus.js`). "Ambil gorengan lagi" goes to the pile without a cut: the page jumps there under the lime, which then slides away (`toPile` in `page.js`; at the end of the page the panel first takes that section's place unseen). The page does not scroll while the panel is open (`panel.js`, `.has-panel` in `styles.css`).
 
+**The loading screen** (2026-12-24, asked for by the user: the site shows only once everything is there). It is written into `web/index.html` itself, with a
+small cut of the Anybody font inside, so that it shows before any other file has come in: SABAR, LAGI DIGORENG, and a pale bakwan that turns
+golden on the oil as the files arrive. `web/loading.js` counts the files (pictures, fonts), then a red drop with MATANG! wipes the screen away
+while the bakwan flies to its place in the wok, where it becomes the opening's own (`wokSpot` in `page.js`). Nobody gets stuck: a picture that
+fails is asked for once more and then left out; after 9 seconds a button "Masuk duluan" lets the visitor in; after 15 seconds with no new file the
+page opens by itself; when a script fails there is "Coba lagi". `#lambat` at the end of the address plays it slowly (7 seconds). The fonts now
+come with the site (`web/font/`), not from Google. In `index.html` the import map must stay before the module preloads, and a new module needs a
+line there.
+
 ## Run it
 
 - `python -m http.server 8777` in the repo root (launch config "site"), then http://localhost:8777/web/. Another server on port
@@ -39,7 +48,6 @@ the cart's wheel and the small green cabe rawit (`rawit.py`, which runs with `pi
 ## Still open
 
 - Real reviews, prices, address, hours and WhatsApp number (now fillers), and the site's name.
-- Fonts hosted with the site instead of loaded from Google.
 
 ## How the user works
 
