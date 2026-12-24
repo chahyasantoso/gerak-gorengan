@@ -3000,6 +3000,50 @@ function unproject3d(point, lens, stage, depth) {
   };
 }
 
+// src/dom/drawing.ts
+var UNSEEN_OPACITY = 1e-3;
+var NEAR_MARGIN = "50%";
+function isDomNode(node) {
+  return typeof Element !== "undefined" && node instanceof Element && "style" in node;
+}
+function hide(node, hidden) {
+  if (hidden) node.style.visibility = "hidden";
+  else node.style.removeProperty("visibility");
+}
+function createDrawings() {
+  const drawings = /* @__PURE__ */ new Map();
+  let observer;
+  const observe = (node) => {
+    if (observer === void 0) {
+      const options = { root: document, rootMargin: NEAR_MARGIN, scrollMargin: NEAR_MARGIN };
+      observer = new IntersectionObserver((entries) => {
+        for (const { target, isIntersecting, boundingClientRect: box } of entries) {
+          if (!isDomNode(target) || drawings.get(target) !== "near") continue;
+          hide(target, !isIntersecting && box.width > 0 && box.height > 0);
+        }
+      }, options);
+    }
+    observer.observe(node);
+  };
+  return {
+    set: (node, drawing) => {
+      const before = drawings.get(node) ?? "auto";
+      if (before === drawing) return;
+      if (before === "near") observer?.unobserve(node);
+      if (drawing === "auto") drawings.delete(node);
+      else drawings.set(node, drawing);
+      hide(node, drawing === "none");
+      if (drawing === "near") observe(node);
+    },
+    opacity: (node, opacity) => drawings.get(node) === "ahead" ? Math.max(opacity, UNSEEN_OPACITY) : opacity,
+    dispose: () => {
+      observer?.disconnect();
+      for (const node of drawings.keys()) hide(node, false);
+      drawings.clear();
+    }
+  };
+}
+
 // src/dom/clock.ts
 var FOLLOWS_WITHIN = 100;
 function createFrameClock() {
@@ -3714,9 +3758,6 @@ function readDom(node, record, cutCount) {
   };
   return reasons.length === 0 ? entry : { ...entry, differs: reasons.join("; ") };
 }
-function isDomNode(node) {
-  return typeof Element !== "undefined" && node instanceof Element && "style" in node;
-}
 function createDomWriter(options) {
   const custom = options?.custom;
   let written = /* @__PURE__ */ new WeakMap();
@@ -3725,6 +3766,7 @@ function createDomWriter(options) {
   let cuts = /* @__PURE__ */ new WeakMap();
   const refs = /* @__PURE__ */ new Set();
   const places = /* @__PURE__ */ new Map();
+  const drawings = createDrawings();
   let count = 0;
   let disposed = false;
   const unregister = registerReader(
@@ -3774,7 +3816,8 @@ function createDomWriter(options) {
       }
       for (const [name, value] of Object.entries(stylePose)) {
         if (isTransform(name)) continue;
-        const [property, cssValue] = cssEntry(name, value);
+        const shown = name === "opacity" ? drawings.opacity(node, value) : value;
+        const [property, cssValue] = cssEntry(name, shown);
         node.style.setProperty(property, cssValue);
         now.add(property);
       }
@@ -3819,12 +3862,20 @@ function createDomWriter(options) {
         places.delete(node);
       }
       records.delete(node);
+      drawings.set(node, "auto");
       node.remove();
+    },
+    drawing: (node, drawing) => {
+      if (disposed) throw new Error("gerak: drawing after dispose");
+      drawings.set(node, drawing);
+      const opacity = records.get(node)?.styled.opacity;
+      if (opacity !== void 0) node.style.opacity = String(drawings.opacity(node, opacity));
     },
     dispose: () => {
       if (disposed) return;
       for (const placeholder of places.values()) placeholder.remove();
       places.clear();
+      drawings.dispose();
       unregister();
       refs.clear();
       records = /* @__PURE__ */ new WeakMap();

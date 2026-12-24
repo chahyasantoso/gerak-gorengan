@@ -166,9 +166,9 @@ const chillies = CHILLIES.map((c, k) => {
 // The pile: pink, the strip of pasar malam, AMBIL, BIKIN NAGIH, the cart's inside, the back heaps, the front heaps.
 const pile = make("section", "item over", stage, "pile");
 make("div", "field is-rising", pile, "field-pile").style.background = PINK;
-const market = make("img", "", make("div", "market", make("div", "strip", pile, "strip"), "market"));
-load(market, "market");
-market.alt = "";
+const pasar = make("img", "", make("div", "market", make("div", "strip", pile, "strip"), "market"));
+load(pasar, "market");
+pasar.alt = "";
 const pick = make("h2", "word", pile);
 pick.style.color = PICK_WORD.ink;
 make("span", "sr", pick).textContent = "Ambil sendiri dari tumpukan";
@@ -421,26 +421,37 @@ const onOil = {
 // Every new letter width makes the browser set and draw that letter again, which phones feel most. So the
 // width moves in steps, and a sideways stretch of a few percent makes up the difference.
 const WDTH_STEP = 8;
-const waiting = new Map([["cart"], ["cart-back"], ["strip"]]); // with the pose each was last given
-let warm = 0; // 0 not drawn yet, 1 being drawn, 2 drawn
 const dom = createDomWriter();
+// The cart and the market would all have to be read and drawn in the frame they appear. So once the page rests at the
+// pile they are drawn ahead for a moment, too faint to see. At opacity 0 they then cost nothing in a frame, and their
+// `will-change: opacity` makes the browser keep the drawings, until `none` lets them go.
+const market = new Map(["cart", "cart-back", "strip"].map((id) => [nodes.get(id), false])); // with whether each is seen
+let unseen = "none"; // how those that are not seen are drawn
+let rest = 0;
+function drawUnseen(how) {
+  unseen = how;
+  for (const [node, seen] of market) if (!seen) dom.drawing(node, how);
+}
+function tendMarket(wait = 200) {
+  if (now < PILE || now > BUNGKUS || panel.isOpen()) {
+    clearTimeout(rest);
+    drawUnseen("none");
+  } else if (now < GEROBAK && unseen === "none") {
+    clearTimeout(rest);
+    rest = setTimeout(() => {
+      drawUnseen("ahead");
+      rest = setTimeout(drawUnseen, 250, "auto");
+    }, wait);
+  }
+}
 const onPage = {
   ...dom,
   write: (node, pose) => {
-    // What cannot be seen is not drawn, nor kept ready to be.
-    if (pose.opacity !== undefined) node.style.visibility = pose.opacity === 0 ? "hidden" : "";
-    // The cart and the market would all have to be read and drawn in the frame they appear. The browser draws
-    // nothing ahead that is outside the screen. So once the page rests at the pile they stand in their places for
-    // a moment, too faint to see, which sets the size they are drawn at. Then they wait as a speck on the screen,
-    // just as faint: outside it the browser would soon let the drawings go.
-    if (waiting.has(node.id)) {
-      waiting.set(node.id, pose);
-      if (warm && pose.opacity === 0 && now < BUNGKUS && !panel.isOpen()) {
-        node.style.visibility = "";
-        const speck = { x: 700, y: height - 80 - (node.id === "strip" ? layout(height, spread).strip.top : 0), scale: 0.03 };
-        return dom.write(node, { ...pose, opacity: 0.01, shut: 0, ...(warm === 2 && speck) });
-      }
-    }
+    // What cannot be seen takes no taps, and is not kept drawn.
+    if (market.has(node)) {
+      market.set(node, pose.opacity > 0);
+      dom.drawing(node, pose.opacity > 0 ? "auto" : unseen);
+    } else if (pose.opacity !== undefined) node.classList.toggle("is-unseen", pose.opacity === 0);
     // The end's lime and its word wait beside the screen.
     if (node === lime) ground.style.visibility = pose.x < 1500 + side - 1 ? "" : "hidden";
     if (pose.bite !== undefined) node.classList.toggle("is-bitten", pose.bite > 0);
@@ -451,15 +462,6 @@ const onPage = {
     dom.write(node, { ...pose, wdth, x: pose.x + (should - is) / 2, scaleX: should / is });
   },
 };
-let rest = 0;
-function warmUp(to) {
-  clearTimeout(rest);
-  if (warm !== to) {
-    warm = to;
-    for (const [id, pose] of waiting) if (pose) onPage.write(nodes.get(id), pose);
-  }
-  if (to === 1) rest = setTimeout(warmUp, 250, 2);
-}
 const engine = createEngine({
   clock: createFrameClock(),
   writer: routeWriters((node) => node instanceof Element, onPage, onOil),
@@ -483,11 +485,7 @@ scroll.onChange(() => {
   const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
   input.scroll(v);
   now = v;
-  if (v < PILE) warmUp(0);
-  else if (warm < 2 && v < GEROBAK) {
-    clearTimeout(rest);
-    rest = setTimeout(warmUp, 200, 1);
-  }
+  tendMarket();
   // The page stands still behind the panel, but its scrollbar can still be dragged: at the end this is no panel.
   if (panel.isOpen() && v > BUNGKUS) openBag(false);
   const there = v > PILE + 40;
@@ -796,21 +794,20 @@ function openBag(to) {
   panel.set(to);
 }
 let covering = 0;
-const cover = (on) => stage.classList.toggle("is-covered", on);
+// All that lies under the lime when the panel is open.
+const under = [...stage.children].filter((part) => !part.matches(".ground-floor, .bags, .end, .shut, .home, .sr"));
+const cover = (on) => under.forEach((part) => dom.drawing(part, on ? "none" : "auto"));
 // The panel opens or closes, by whatever way: what is under it is out of reach.
 function slide(open, ms) {
   input.openPanel(open, ms);
   // An app's own browser has little memory for what it has drawn, and leaves out what does not fit. So the cart and
   // the market give theirs back while the panel is open, and so does the page once the lime covers it.
   clearTimeout(covering);
-  clearTimeout(rest);
-  warm = 0;
-  for (const [id, pose] of waiting) if (pose) onPage.write(nodes.get(id), pose);
   if (open) covering = setTimeout(cover, (ms ?? OPEN) * 0.44, true);
   else {
     cover(false);
-    if (now >= PILE && now < GEROBAK) rest = setTimeout(warmUp, (ms ?? SHUT) + 1500, 1);
   }
+  tendMarket(1500 + (ms ?? SHUT));
   end.inert = !open && now < BUNGKUS + 150;
   pile.inert = prices.inert = open || now < PILE + 40;
   hit.inert = open || now > BUNGKUS;

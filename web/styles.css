@@ -476,8 +476,8 @@ body {
   pointer-events: auto;
 }
 
-/* All that lies under it when it is open (cover in page.js). */
-.is-covered > :not(.ground-floor, .bags, .end, .shut, .home, .sr) {
+/* A class, because the inline `visibility` is gerak's (`drawing` in page.js). */
+.is-unseen {
   visibility: hidden;
 }
 
@@ -573,6 +573,12 @@ body {
   height: calc((var(--strip-bottom) - var(--strip-top)) * 1px);
   overflow: hidden;
   clip-path: inset(calc(var(--shut, 1) * 50%) 0);
+}
+
+/* Their drawings are kept while they wait at opacity 0 (`tendMarket` in page.js). */
+.cart,
+.strip {
+  will-change: transform, opacity;
 }
 
 /* A little wider than the strip, since it drifts. */

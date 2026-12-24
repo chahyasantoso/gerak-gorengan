@@ -260,6 +260,7 @@ own build again. The other items are open. New findings are added here while the
   layer of its own. With `will-change: opacity` on what fades there, 766 drawing tasks became 91.
 - **Suggestion:** a `warm` option in the DOM writer that does this for elements about to appear, and a note in the docs
   that waiting outside the screen does not help.
+- **Built** in gerak PR 54 as `writer.drawing(node, "ahead")`; see note 31.
 
 ### 29. No move for a window that slides over still content
 
@@ -283,6 +284,15 @@ own build again. The other items are open. New findings are added here while the
 - **Suggestion:** the `warm` option of note 28 needs its other half, a way to let go: the writer hides (`visibility`) what
   has opacity 0 or lies wholly outside the stage, and a group can be marked as covered. The page still says what covers
   what, since gerak cannot know that a layer is opaque. The docs' phones page should name the flag as a test.
+- **Built** in gerak PR 54 as `writer.drawing(node, "none")`. The site uses it.
+
+### 31. What is drawn ahead costs time in every frame
+
+- **What happened:** with `drawing(node, "ahead")` the cart and the market lie over the whole screen at opacity 0.001. On a
+  laptop size in the test (no graphics card), 14 to 24 frames of a 2.5 s scroll at the pile came late, against none before.
+- **What the site does now:** `"ahead"` for 250 ms, then `"auto"`, with `will-change: opacity` on those nodes. Chromium keeps
+  the drawings at opacity 0 then, and they cost nothing in a frame: no late frames at the pile again. `"none"` lets them go.
+- **Suggestion:** let `"ahead"` do this itself, so that a page only says ahead or none. Until then, say it in the docs.
 
 ### Worked well in this round
 
