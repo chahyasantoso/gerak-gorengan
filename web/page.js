@@ -10,6 +10,7 @@ import {
   routeWriters,
   scrollValue,
 } from "gerak/dom";
+import { OPEN, SHUT } from "./bungkus.js";
 import { CRUMBS } from "./cabe.js";
 import { BAG, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, rupiah } from "./content.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
@@ -284,7 +285,14 @@ top.setAttribute("aria-label", "Gorengan, kembali ke atas");
 const panel = createPanel({
   shut,
   parts: [lime, receipt, shop],
-  on: { slide, place, push: (share) => input.pushPanel(share) },
+  on: {
+    slide,
+    place,
+    push: (share) => {
+      if (share) cover(false);
+      input.pushPanel(share);
+    },
+  },
 });
 const news = make("p", "sr", stage);
 news.setAttribute("aria-live", "polite");
@@ -415,21 +423,10 @@ const onOil = {
 const WDTH_STEP = 8;
 const waiting = new Map([["cart"], ["cart-back"], ["strip"]]); // with the pose each was last given
 let warm = 0; // 0 not drawn yet, 1 being drawn, 2 drawn
-// The list and the shop's details slide in over the screen's edge, and a phone that first draws them on the way leaves
-// them cut off there. So they are drawn ahead in the same way, soon after the site opens, and kept.
-const kept = new Map([["receipt"], ["shop"]]);
-let ahead = false; // they are drawn
 const dom = createDomWriter();
 const onPage = {
   ...dom,
   write: (node, pose) => {
-    if (kept.has(node.id)) {
-      kept.set(node.id, pose);
-      if (pose.opacity > 0) return dom.write(node, { ...pose, scale: 1 });
-      // In its place while it is drawn and when it is about to come, else a speck: both too faint to see.
-      const near = !ahead || panel.isOpen() || now >= BUNGKUS;
-      return dom.write(node, { ...pose, x: 0, opacity: 0.01, scale: near ? 1 : 0.03 });
-    }
     // What cannot be seen is not drawn, nor kept ready to be.
     if (pose.opacity !== undefined) node.style.visibility = pose.opacity === 0 ? "hidden" : "";
     // The cart and the market would all have to be read and drawn in the frame they appear. The browser draws
@@ -438,12 +435,14 @@ const onPage = {
     // just as faint: outside it the browser would soon let the drawings go.
     if (waiting.has(node.id)) {
       waiting.set(node.id, pose);
-      if (warm && pose.opacity === 0 && now < BUNGKUS) {
+      if (warm && pose.opacity === 0 && now < BUNGKUS && !panel.isOpen()) {
         node.style.visibility = "";
         const speck = { x: 700, y: height - 80 - (node.id === "strip" ? layout(height, spread).strip.top : 0), scale: 0.03 };
         return dom.write(node, { ...pose, opacity: 0.01, shut: 0, ...(warm === 2 && speck) });
       }
     }
+    // The end's lime and its word wait beside the screen.
+    if (node === lime) ground.style.visibility = pose.x < 1500 + side - 1 ? "" : "hidden";
     if (pose.bite !== undefined) node.classList.toggle("is-bitten", pose.bite > 0);
     if (pose.wdth === undefined) return dom.write(node, pose);
     const wdth = Math.round(pose.wdth / WDTH_STEP) * WDTH_STEP;
@@ -452,7 +451,6 @@ const onPage = {
     dom.write(node, { ...pose, wdth, x: pose.x + (should - is) / 2, scaleX: should / is });
   },
 };
-const placeKept = () => kept.forEach((pose, id) => pose && onPage.write(nodes.get(id), pose));
 let rest = 0;
 function warmUp(to) {
   clearTimeout(rest);
@@ -797,10 +795,22 @@ function openBag(to) {
   if (to) scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
   panel.set(to);
 }
+let covering = 0;
+const cover = (on) => stage.classList.toggle("is-covered", on);
 // The panel opens or closes, by whatever way: what is under it is out of reach.
 function slide(open, ms) {
   input.openPanel(open, ms);
-  placeKept();
+  // An app's own browser has little memory for what it has drawn, and leaves out what does not fit. So the cart and
+  // the market give theirs back while the panel is open, and so does the page once the lime covers it.
+  clearTimeout(covering);
+  clearTimeout(rest);
+  warm = 0;
+  for (const [id, pose] of waiting) if (pose) onPage.write(nodes.get(id), pose);
+  if (open) covering = setTimeout(cover, (ms ?? OPEN) * 0.44, true);
+  else {
+    cover(false);
+    if (now >= PILE && now < GEROBAK) rest = setTimeout(warmUp, (ms ?? SHUT) + 1500, 1);
+  }
   end.inert = !open && now < BUNGKUS + 150;
   pile.inert = prices.inert = open || now < PILE + 40;
   hit.inert = open || now > BUNGKUS;
@@ -930,10 +940,6 @@ ready(
         fried.firstChild.style.visibility = "";
         input.light();
         if (now < 20) input.shake();
-        setTimeout(() => {
-          ahead = true;
-          placeKept();
-        }, 600);
       },
     }),
   ),
