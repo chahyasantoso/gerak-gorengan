@@ -41,9 +41,9 @@ for the opening's pictures and the bag (`OPENING` in `page.js`; the same list is
 the rest come after it in the order of the page. After a reload it waits for all, since the page may open anywhere.
 
 **The cut-off list** (2026-12-24). On the user's phone (the Claude app's preview) the first opening of the Bungkus panel showed the total and
-the order button cut off, and no shop details. It could not be reproduced here. The likely cause: `.receipt` and `.shop` had a browser
-layer of their own that was first drawn while partly off the screen. They have none now, and `slide` in `page.js` draws the list once
-more when it stands. If it comes back, look there first.
+the order button cut off, and no shop details. It did not happen in Brave on the same phone, nor here. The likely cause: `.receipt` and `.shop` were first drawn
+while partly off the screen. Taking their browser layers away made them flicker heavily on that phone, so they keep them, and are
+drawn ahead in their place soon after the site opens, too faint to see, then wait as a speck (`kept` in `page.js`), like the cart.
 
 **Measuring.** Lighthouse takes the loading screen for the page, so do not go by its LCP. The site marks when it opens itself:
 `performance.getEntriesByName("situs-terbuka")[0].duration`, also under "User Timing" in Lighthouse and DevTools. Run Lighthouse on

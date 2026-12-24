@@ -9,7 +9,7 @@ import { behind, closeLine, layout } from "./layout.js";
 import { smooth } from "./opening.js";
 
 const BACK = 720 + 330; // the back of the cart's roof as it stands
-export const OPEN = 950; // ms
+const OPEN = 950; // ms
 export const SHUT = 560;
 const STEP = 0.62; // the share of `play` at which the bag has arrived
 

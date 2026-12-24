@@ -850,13 +850,8 @@ body {
 
 /* These go along when the browser's bar comes or goes (followBar in page.js). */
 .is-narrow :is(.lead p, .copy, .beside, .receipt, .shop, .rest, .food, .strip, .item:not(.over) > .word) {
-  transition: translate 0.22s ease-in-out;
-}
-
-/* Not the list and the shop's details: they slide in over the screen's edge, and a phone seems to keep what it drew of
-   their sheets on the way, cut off at that edge. Without a sheet they are drawn again wherever they are. */
-.is-narrow :is(.lead p, .copy, .beside, .rest, .food, .strip, .item:not(.over) > .word) {
   will-change: transform, translate;
+  transition: translate 0.22s ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

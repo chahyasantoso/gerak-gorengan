@@ -10,7 +10,6 @@ import {
   routeWriters,
   scrollValue,
 } from "gerak/dom";
-import { OPEN } from "./bungkus.js";
 import { CRUMBS } from "./cabe.js";
 import { BAG, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, rupiah } from "./content.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
@@ -416,10 +415,21 @@ const onOil = {
 const WDTH_STEP = 8;
 const waiting = new Map([["cart"], ["cart-back"], ["strip"]]); // with the pose each was last given
 let warm = 0; // 0 not drawn yet, 1 being drawn, 2 drawn
+// The list and the shop's details slide in over the screen's edge, and a phone that first draws them on the way leaves
+// them cut off there. So they are drawn ahead in the same way, soon after the site opens, and kept.
+const kept = new Map([["receipt"], ["shop"]]);
+let ahead = false; // they are drawn
 const dom = createDomWriter();
 const onPage = {
   ...dom,
   write: (node, pose) => {
+    if (kept.has(node.id)) {
+      kept.set(node.id, pose);
+      if (pose.opacity > 0) return dom.write(node, { ...pose, scale: 1 });
+      // In its place while it is drawn and when it is about to come, else a speck: both too faint to see.
+      const near = !ahead || panel.isOpen() || now >= BUNGKUS;
+      return dom.write(node, { ...pose, x: 0, opacity: 0.01, scale: near ? 1 : 0.03 });
+    }
     // What cannot be seen is not drawn, nor kept ready to be.
     if (pose.opacity !== undefined) node.style.visibility = pose.opacity === 0 ? "hidden" : "";
     // The cart and the market would all have to be read and drawn in the frame they appear. The browser draws
@@ -442,6 +452,7 @@ const onPage = {
     dom.write(node, { ...pose, wdth, x: pose.x + (should - is) / 2, scaleX: should / is });
   },
 };
+const placeKept = () => kept.forEach((pose, id) => pose && onPage.write(nodes.get(id), pose));
 let rest = 0;
 function warmUp(to) {
   clearTimeout(rest);
@@ -771,14 +782,10 @@ function openBag(to) {
   if (to) scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
   panel.set(to);
 }
-let redraw;
 // The panel opens or closes, by whatever way: what is under it is out of reach.
 function slide(open, ms) {
   input.openPanel(open, ms);
-  // Once it stands, all of the list is drawn once more, in case a phone missed a part of it on the way.
-  clearTimeout(redraw);
-  end.style.outline = "";
-  if (open) redraw = setTimeout(() => (end.style.outline = "1px solid transparent"), (ms ?? OPEN) + 100);
+  placeKept();
   end.inert = !open && now < BUNGKUS + 150;
   pile.inert = prices.inert = open || now < PILE + 40;
   hit.inert = open || now > BUNGKUS;
@@ -908,6 +915,10 @@ ready(
         fried.firstChild.style.visibility = "";
         input.light();
         if (now < 20) input.shake();
+        setTimeout(() => {
+          ahead = true;
+          placeKept();
+        }, 600);
       },
     }),
   ),
