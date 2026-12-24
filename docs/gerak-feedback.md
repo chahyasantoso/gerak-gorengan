@@ -273,6 +273,17 @@ own build again. The other items are open. New findings are added here while the
 - **Also:** the loading screen has to move before gerak has come in, so its first part is written by hand. A very small
   build with only the clock and the DOM writer would let gerak do that too.
 
+### 30. Drawing ahead has a price in memory
+
+- **What happened:** the cart and market of note 28, drawn ahead and kept, left too little drawing memory in an app's own
+  browser (the Claude app's preview; Brave on the same phone was fine). The first opening of the Bungkus panel showed
+  its list cut off. `--force-gpu-mem-available-mb=56` in Chromium shows the same. Drawing the list ahead too did not
+  help. What did: letting go of what was drawn ahead, and hiding the page once the panel covers it. The user found
+  the panel's move lighter as well.
+- **Suggestion:** the `warm` option of note 28 needs its other half, a way to let go: the writer hides (`visibility`) what
+  has opacity 0 or lies wholly outside the stage, and a group can be marked as covered. The page still says what covers
+  what, since gerak cannot know that a layer is opaque. The docs' phones page should name the flag as a test.
+
 ### Worked well in this round
 
 - `derive` with live composed poses: grabs, pokes and reversals reach the letters with no extra code.
