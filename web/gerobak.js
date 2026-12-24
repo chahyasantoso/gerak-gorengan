@@ -35,9 +35,10 @@ export const seen = (cam, h, x, y) => ({ x: 720 + (x - 720) * cam.k + cam.ox, y:
 
 export function gerobak({ engine, node, page, view, cam }) {
   // The pasar malam: a strip across the page that opens behind the cart. The market is far away, so it
-  // shrinks less as the camera backs away, and drifts more slowly when the cart rolls off.
+  // shrinks less as the camera backs away, and drifts more slowly when the cart rolls off. Until it is seen it is
+  // open, so that it can be drawn ahead (page.js).
   engine.derive(node("strip"), [page], ({ v }) => ({
-    shut: 1 - smooth(GEROBAK + 14, GEROBAK + 120, v),
+    shut: v > GEROBAK + 14 ? 1 - smooth(GEROBAK + 14, GEROBAK + 120, v) : 0,
     opacity: v > GEROBAK + 14 && v < BUNGKUS + 172 ? 1 : 0,
   }));
   engine.derive(node("market"), [cam], (c) => ({ x: -0.09 * c.roll, scale: 1.3 - 0.3 * c.out }));
