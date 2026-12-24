@@ -87,8 +87,8 @@ The site names its covered stills `coveredStill` with an opacity limit and runs 
 ## Round 2, from 2026-12-22: the new site in `web/`
 
 **Status 2026-12-24:** the page runs on gerak's own build, with items 8, 16, 17, 19, 20, 28, 30 and most of 23 fixed (its
-PRs 40, 45 and 54). [gerak PR 55](https://github.com/chahyasantoso/gerak/pull/55) answers most of the rest. It is not merged
-yet, and the site does not use it yet:
+PRs 40, 45 and 54). [gerak PR 55](https://github.com/chahyasantoso/gerak/pull/55) answers most of the rest. It is on
+gerak's main since 24 December, and the site does not use it yet:
 
 | Item | In gerak PR 55 | What the site could drop |
 | --- | --- | --- |
