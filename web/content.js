@@ -59,7 +59,7 @@ export const ITEMS = [
     label: "Cireng",
     story: "Aci digoreng sampai mengembang. Kenyal di dalam, enak dicocol sambal rujak.",
     price: "1.500",
-    field: "#00917f",
+    field: "#007d6d",
     ink: "#ffb3d4",
     w: 500,
     h: 498,
