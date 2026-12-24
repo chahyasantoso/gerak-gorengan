@@ -1,0 +1,440 @@
+---
+version: alpha
+name: gorengan.
+description: Street-spanduk colors, huge type that the food knocks around, and one scroll from wok to paper bag.
+colors:
+  primary: "#17120c"
+  on-primary: "#c9f20a"
+  paper: "#fffdf4"
+  disc: "#ffffff"
+  lime: "#c9f20a"
+  red: "#e5200f"
+  blue: "#1f2bff"
+  yellow: "#ffd000"
+  pink: "#ff5fa8"
+  purple: "#6a1bd6"
+  teal: "#00917f"
+  navy: "#12106b"
+  pale-pink: "#ffb3d4"
+typography:
+  display-xl:
+    fontFamily: Anybody
+    fontSize: 398px
+    fontWeight: 900
+    lineHeight: 0.82
+  display-lg:
+    fontFamily: Anybody
+    fontSize: 296px
+    fontWeight: 900
+    lineHeight: 0.82
+  display-md:
+    fontFamily: Anybody
+    fontSize: 262px
+    fontWeight: 900
+    lineHeight: 0.82
+  price:
+    fontFamily: Anybody
+    fontSize: 92px
+    fontWeight: 900
+    lineHeight: 0.82
+    fontVariation: '"wdth" 74'
+  total:
+    fontFamily: Anybody
+    fontSize: 58px
+    fontWeight: 900
+    lineHeight: 0.82
+    fontVariation: '"wdth" 84'
+  tag-price:
+    fontFamily: Anybody
+    fontSize: 40px
+    fontWeight: 900
+    lineHeight: 0.95
+    fontVariation: '"wdth" 80'
+  mark:
+    fontFamily: Anybody
+    fontSize: 22px
+    fontWeight: 900
+    lineHeight: 44px
+    fontVariation: '"wdth" 120'
+  quote:
+    fontFamily: Schibsted Grotesk
+    fontSize: 28px
+    fontWeight: 600
+    lineHeight: 1.22
+  lead:
+    fontFamily: Schibsted Grotesk
+    fontSize: 23px
+    fontWeight: 500
+    lineHeight: 1.32
+  body:
+    fontFamily: Schibsted Grotesk
+    fontSize: 22px
+    fontWeight: 500
+    lineHeight: 1.35
+  list:
+    fontFamily: Schibsted Grotesk
+    fontSize: 21px
+    fontWeight: 500
+  button:
+    fontFamily: Schibsted Grotesk
+    fontSize: 22px
+    fontWeight: 700
+    lineHeight: 68px
+  button-quiet:
+    fontFamily: Schibsted Grotesk
+    fontSize: 19px
+    fontWeight: 700
+    lineHeight: 46px
+  label:
+    fontFamily: Schibsted Grotesk
+    fontSize: 15px
+    fontWeight: 700
+    lineHeight: 1.1
+  sm:
+    price:
+      fontFamily: Anybody
+      fontSize: 118px
+      fontWeight: 900
+      lineHeight: 0.82
+      fontVariation: '"wdth" 74'
+    mark:
+      fontFamily: Anybody
+      fontSize: 38px
+      fontWeight: 900
+      lineHeight: 80px
+      fontVariation: '"wdth" 120'
+    quote:
+      fontFamily: Schibsted Grotesk
+      fontSize: 40px
+      fontWeight: 600
+      lineHeight: 1.22
+    lead:
+      fontFamily: Schibsted Grotesk
+      fontSize: 38px
+      fontWeight: 500
+      lineHeight: 1.32
+    body:
+      fontFamily: Schibsted Grotesk
+      fontSize: 32px
+      fontWeight: 500
+      lineHeight: 1.3
+    list:
+      fontFamily: Schibsted Grotesk
+      fontSize: 32px
+      fontWeight: 500
+    button:
+      fontFamily: Schibsted Grotesk
+      fontSize: 36px
+      fontWeight: 700
+      lineHeight: 104px
+    button-quiet:
+      fontFamily: Schibsted Grotesk
+      fontSize: 32px
+      fontWeight: 700
+      lineHeight: 78px
+rounded:
+  none: 0px
+  button-quiet: 27px
+  button: 34px
+  full: 9999px
+spacing:
+  edge: 40px
+  mark-top: 32px
+  copy-gap: 24px
+  float-gap: 36px
+  stage-width: 1440px
+  stage-min-height: 900px
+  max-spread: 260px
+  sm:
+    stage-width: 780px
+    stage-min-height: 1250px
+    bottom: 48px
+motion:
+  panel-enter:
+    duration: 950ms
+    delay: 0ms
+    timingFunction: linear
+  panel-exit:
+    duration: 560ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.5, 1, 0.89, 1)
+  heap-to-bag:
+    duration: 640ms
+    delay: 0ms
+    timingFunction: linear
+  row-hover:
+    duration: 180ms
+    delay: 0ms
+    timingFunction: ease
+components:
+  button-order:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.button}"
+    height: 68px
+  button-order-hover:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.paper}"
+  button-more:
+    textColor: "{colors.primary}"
+    typography: "{typography.button-quiet}"
+    rounded: "{rounded.button-quiet}"
+  button-more-hover:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.lime}"
+  button-round:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.lime}"
+    rounded: "{rounded.full}"
+    size: 44px
+  button-round-hover:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.lime}"
+  price-tag-paper:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.none}"
+    padding: 11px 16px 10px
+  price-tag-yellow:
+    backgroundColor: "{colors.yellow}"
+    textColor: "{colors.primary}"
+  price-tag-lime:
+    backgroundColor: "{colors.lime}"
+    textColor: "{colors.primary}"
+  review-card:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.primary}"
+    typography: "{typography.quote}"
+    rounded: "{rounded.none}"
+    padding: 26px 26px 24px
+  bag-label:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.none}"
+    width: 216px
+  bag-disc:
+    backgroundColor: "{colors.disc}"
+    rounded: "{rounded.full}"
+    size: 500px
+---
+
+# DESIGN.md: gorengan.
+
+How the site in `web/` looks, moves and speaks, as built on 2026-12-24. Read it before you design or change anything a
+visitor sees. For why the site exists, read `PRODUCT.md`; for how the code works, `docs/handover.md`.
+
+The code is the source of the values. The colors, words and prices are in `web/content.js`, the small type and the
+controls in `web/styles.css`, the places for each window shape in `web/layout.js`. The loading screen has its own copy of
+the colors in `web/index.html`. When a value changes there, change it here in the same commit.
+
+**`px` in this file means a stage unit, not a screen pixel** (see Layout). The groups named `sm` are the phone.
+
+## Overview
+
+A gorengan cart with the ambition of a flagship brand. The look comes from the **spanduk**, the painted cloth banner of an
+Indonesian street stall: flat loud colors, fat letters, nothing shy.
+
+Three ideas carry every screen:
+
+1. **One flat color, one huge word, one piece of food.** The word runs from edge to edge. The food is a photo-real
+   cut-out lying over it.
+2. **The food is heavy and alive.** It rolls, falls, gets picked up and thrown, and the letters give way to it.
+3. **One continuous scroll tells the story.** Nothing fades to a new page; each scene pushes the last one out.
+
+It should feel cheerful, cheeky and hungry. It should never feel like a delivery app, a newspaper or a generic "Asian
+food" template.
+
+| Scene | Word | Ground | What happens |
+|---|---|---|---|
+| Loading | SABAR, LAGI DIGORENG, then MATANG! | pink, with yellow oil rising; red drop | A pale bakwan turns golden as the files arrive, then jumps into the wok |
+| Buka and Angkat | GORENGAN | lime | A full wok; the strainer lifts the six pieces and tosses them |
+| Menu | the name of each gorengan | one color each | Pieces roll in from the right and shove the old word out |
+| Cabe | SATU GIGIT, SATU CABE. | red | Small green cabe rawit fly in; a bakwan falls and gets bitten |
+| Tumpukan | AMBIL | pink | Six heaps with price tags; pick a piece and it goes in the bag |
+| Gerobak | BIKIN NAGIH | pink, with a strip of pasar malam | The camera backs away until the heaps lie inside a cart; reviews scroll past |
+| Bungkus | BUNGKUS! | lime | The cart rolls off; the bag, the list and the order button |
+
+## Colors
+
+Colors are flat and full strength. A scene has one ground and one color for its word. All small text is ink or paper.
+
+- **Ink (`primary`, #17120c):** small text on light grounds, buttons, lines. A warm near-black, never pure black.
+- **Paper (#fffdf4):** small text on dark grounds, tags, cards. The bag's disc is the only pure white.
+- **Lime (#c9f20a):** the opening and the end. It is also the text and icons on ink buttons.
+- **Red (#e5200f):** the chillies, the word on lime, and the hover color of ink buttons.
+- **Blue (#1f2bff):** the word on pink, and the first menu page.
+- **Yellow (#ffd000):** the oil, the word on blue and purple, tags and cards.
+- **Pink (#ff5fa8):** the pile and the cart, so that brown food stands out.
+- **Purple, teal, navy, pale pink:** the menu only.
+
+Use these pairs; do not invent new ones without looking at them as a still first. Contrast is of the ground against the
+word and against the small text.
+
+| Where | Ground | Word | Small text | Word contrast | Text contrast |
+|---|---|---|---|---|---|
+| Opening, Bungkus | lime | red | ink | 3.6 | 14.4 |
+| Pisang | blue | yellow | paper | 5.0 | 7.2 |
+| Bakwan | red | lime | paper | 3.6 | 4.5 |
+| Cireng | teal | pale pink | paper | 2.4 | 3.9 |
+| Tahu isi | purple | yellow | paper | 5.2 | 7.5 |
+| Risoles | lime | blue | ink | 5.7 | 14.4 |
+| Mendoan | navy | pink | paper | 5.7 | 15.7 |
+| Cabe | red | paper, then lime | paper | 4.5, 3.6 | 4.5 |
+| Tumpukan, Gerobak | pink | blue | ink | 2.6 | 6.6 |
+
+Small text needs 4.5. The huge words may go lower: they are repeated as text for screen readers.
+
+## Typography
+
+Two typefaces, both shipped with the site in `web/font/`.
+
+- **Anybody, weight 900**, for words, prices, numbers and the shop's name. Its width axis (`wdth`, 50 to 150) is the heart
+  of the look: letters squeeze and stretch when something pushes them.
+- **Schibsted Grotesk**, 500 for reading, 600 for quotes, 700 for labels and buttons.
+
+Rules for the huge word:
+
+- It is always in capitals and always fills the line from the left edge to the right edge. Pick the size, then let the
+  width axis fill the line (`setLine` in `web/type.js`). Never letter-space it or scale it sideways to fit.
+- On a wide window it is wide: `display-xl` for the menu and AMBIL, `display-lg` for the Cabe lines, `display-md` for
+  GORENGAN and BUNGKUS!, up to 330 for BIKIN NAGIH.
+- On a phone it is tall and condensed: width about 62, as big as the line allows, at most 400. SATU GIGIT, SATU CABE. gets
+  one row per word, BIKIN NAGIH gets two.
+- One huge word or phrase per scene. Everything else is small. There is no middle size of heading.
+
+## Layout
+
+The page is a **stage** that is scaled to the window, so sizes are in stage units.
+
+- **Wide:** the stage is 1440 units wide and at least 900 tall. On wider windows it gains room at the sides, and the words
+  and edges spread into it, by at most 260 units per side.
+- **Phone:** any window narrower than 0.9 (width / height). The stage shows about 780 units and is at least 1250 tall. One
+  unit is about half a pixel, so small type is set about twice as large.
+
+Where things stand:
+
+- The shop's name, `gorengan.`, is at the top left on every scene after loading.
+- The huge word is at the top on a wide window. In the phone's menu it stands just above the food.
+- The food is in the middle, over the lower part of the word.
+- Copy is at the bottom left, on the `edge` margin: the price first, the story under it.
+- The bottom right belongs to the floating bag. Keep words and copy clear of it.
+- Bungkus on a wide window: shop details left, bag in the middle, list right. On a phone: word, bag, list, details.
+
+Check every scene at **1280 x 592** (chahya's laptop: short and wide) and **406 x 807** (chahya's phone). The short laptop
+is where things get clipped.
+
+## Elevation & Depth
+
+The grounds and the type are flat. Only real things cast shadows.
+
+- **Food, bag, chillies and cart** have soft shadows made with the pictures: baked in (`*-lit.webp`) or a picture of their
+  own (`*-shadow.webp`). Do not add CSS filter shadows; they are slow on phones.
+- **Price tags** have a hard shadow straight down, like stiff card: `0 6px 0 rgba(23, 18, 12, 0.28)`.
+- **The bag's disc** has one soft shadow: `0 14px 50px rgba(38, 16, 4, 0.22)`.
+- **Review cards and buttons** have none.
+
+Depth comes from what lies over what: ground, word, food, then tags and cards, then the bag. The heaps stand inside
+the cart, between its back and its front.
+
+The pasar malam photo is the only photo with a background. It is a full-width **strip** behind the cart, never the whole
+screen: pink stays above and below it, and the roof and wheel stand out of it.
+
+## Shapes
+
+- **Paper is square.** Tags, cards and the bag's label have sharp corners. Tags and the label are tilted 3 to 5 degrees, as
+  if stuck on by hand; review cards are straight.
+- **What you press to act is round.** The order button and "+ Ambil gorengan lagi" are pills; the X buttons are circles.
+- **New colors arrive with a round edge**, a very large circle rolling in from the side or rising from below. The oil has a
+  wave. Colors never come in as a straight wipe or a fade.
+- Lines are 2 units thick, in ink.
+
+## Motion & Micro-interaction
+
+The scroll drives the story and springs give it weight. Every frame must also look good as a still.
+
+- **Cause and effect.** A letter moves because something pushed it. The next gorengan shoves the old word out; a landing bag
+  makes the word jump. No movement without a reason you can see.
+- **Weight.** Things overshoot a little and settle, squash when they land, and turn as far as they roll.
+- **Letters go one after another**, about 25 to 45 ms apart, never as one block.
+- **Alive at rest.** Menu pieces, the bitten bakwan and the chillies drift softly after the cursor, a finger or a tilted
+  phone. The heaps lie still.
+- **Everything can be touched.** Gorengan can be dragged and poked, chillies spin, the strainer shakes.
+- **Into the bag:** a piece flies in an arc and the bag squashes. **Out of the bag:** it jumps up and is gone; it does not fly
+  anywhere. A tap on its row makes it jump out, come close and drop back in.
+- **Bungkus as a panel** slides in from the right and leaves the same way, by the X, Esc or a push of the finger.
+- **On a phone**, one swipe moves one gorengan in the menu. A swipe always scrolls; a finger that rests picks up. Reviews
+  scroll like an ordinary page.
+- **Reduced motion:** `calm` in the code turns off the kicks, drifting and boiling and makes timed moves instant. What the
+  scroll drives still moves. New motion must respect it.
+- **No sound.**
+
+The tokens are the timed moves. Most motion is springs, which have no fixed length; their values are in the code (`gerak`,
+chahya's own motion library). Move `transform` and `opacity` where you can, so that
+phones keep up; the letters' width is the main exception.
+
+## Voice & Content Strategy
+
+All copy that visitors see is in **Bahasa Indonesia**, in the warm, plain and slightly teasing voice of a neighbourhood
+seller. Short sentences, everyday words.
+
+- **Sounds like us:** "Cabe rawitnya gratis. Ambil secukupnya, jangan sok kuat." "Digoreng sedikit-sedikit, dari sore sampai
+  habis."
+- **Not like us:** marketing words, English, formal "Anda".
+- **Terms:** *ambil* (pick), *kantong* (the bag), *bungkus* (the order), *potong* (a piece), *cabe rawit*.
+- **BIKIN NAGIH is the only tagline.**
+- **Capitals** only for the huge words and the shop's name. Everything else is in sentence case.
+- **Buttons say what happens:** "Pesan lewat WhatsApp", "+ Ambil gorengan lagi", "Masuk duluan".
+- **Empty and error states stay in character and offer a way on:** "Kantongnya masih kosong." with "Ambil gorengan dulu";
+  "Sinyalnya pelan, ya?" with "Masuk duluan"; "Kompornya tidak mau menyala." with "Coba lagi".
+- **Prices** use a dot and no "Rp": 2.000. Times use a dot: 15.00–21.00.
+- **Fillers:** the prices, reviews, address, hours and WhatsApp number are made up until chahya decides them. Never present
+  them as real.
+
+## Components
+
+- **Floating bag.** At the bottom right until Bungkus: a paper bag whose top pokes out of a white disc, with only the number of
+  pieces on its label, 0 when empty. About 70 px wide on the laptop, 65 on the phone. A tap opens Bungkus. At Bungkus it grows,
+  the disc closes, and the label shows pieces and total.
+- **Price tag.** Name small, price in `tag-price`. The whole tag is a button that puts one piece in the bag. Neighbours get
+  different papers: paper, yellow or lime.
+- **Order list.** One row per kind: small picture, name and count, price, X. The row shows the piece; the X takes out one.
+  An ink line stands above each row and above the total.
+- **Under the list**, in this order: "+ Ambil gorengan lagi" (outlined pill), the total, "Pesan lewat WhatsApp" (ink pill). The
+  ink pill is the one main action. With an empty bag the outlined pill is gone and the ink one says "Ambil gorengan dulu".
+- **X button.** An ink circle with a lime X, red on hover. 44 units to close the panel (80 on a phone); 28 in the list (44 on
+  a phone), where what a finger can hit is larger than what is seen.
+- **Review card.** Five ink stars, the quote, the name. Cards come up left and right of the cart in turn, on paper, yellow and
+  lime.
+- **Doneness tag.** On the loading screen: "Matang" and a percentage, in the shape of a price tag.
+- **Focus:** a 4-unit ink outline, 3 units away.
+
+### Pictures
+
+- Food is a photo-real cut-out, crisp and golden, lit softly, with every crumb sharp. No illustration, icons or emoji for
+  food.
+- The six are pisang, bakwan, cireng, tahu isi, risoles and mendoan, in this order in the menu and
+  the list.
+- Chillies are **small green cabe rawit with blunt tips**, not large, red or needle-pointed.
+- The cart is green, lit warmly from inside, with one large wheel. The bag is brown paper with oil stains.
+- Pictures are `.webp` in `web/img/`.
+
+## Do's and Don'ts
+
+- Do keep the pile you pick from. It is the showpiece.
+- Do fill the wok: big gorengan, no empty oil.
+- Do let food cover part of a word, as long as the word can still be read.
+- Do look at a new scene as a still, at both check sizes, before you make it move.
+- Don't use gradients, tints, glass or outlines on the grounds and words.
+- Don't bring in a third typeface or a middle heading size.
+- Don't put the food or small copy in boxes. Only tags, reviews and the bag's label are paper.
+- Don't add a header, a menu bar or a footer. The shop's name and the bag are the only fixed things.
+- Don't let the pasar malam photo fill the screen.
+
+### Known gaps
+
+These are how the site is today, not rules to copy.
+
+- The small text on Cireng (paper on teal) has a contrast of 3.9, under the 4.5 that small text needs.
+- On the short laptop one unit is about 0.66 px, so the smallest text ("per potong", the names on the tags) is about 10 px.
+- `#fff`, `#c9f20a` and `#e5200f` are written out in `web/styles.css` instead of being named there like ink and paper.
