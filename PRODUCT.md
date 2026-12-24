@@ -6,7 +6,7 @@ web
 
 ## Stack
 
-delegated: static HTML/CSS/JS, no framework or build step. The site in `web/` is plain HTML and modules served from a static server; it can be hosted anywhere.
+delegated: static HTML/CSS/JS, no framework. One small script (`node web/make/build.mjs`) writes the plain page from `web/menu.json`; its result is committed. The site in `web/` is plain HTML and modules served from a static server; it can be hosted anywhere.
 
 ## Users
 

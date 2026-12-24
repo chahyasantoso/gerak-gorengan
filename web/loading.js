@@ -8,6 +8,11 @@ const AGAIN = 1200; // before a file that failed is asked for once more
 
 const { mula } = window;
 
+// The pictures are AVIF. The same ones as WebP are there for the plain page in an old browser, and for a browser that
+// says it cannot show AVIF after all: from its first failure on, WebP is asked for.
+let kind = "avif";
+export const pictureUrl = (name) => `img/${name}.${kind}`;
+
 // A picture that is ready to be drawn. One that cannot be had is not waited for.
 export async function pictureReady(img) {
   const whole = () => img.complete && img.naturalWidth > 0;
@@ -16,9 +21,19 @@ export async function pictureReady(img) {
   } catch {
     if (whole()) return;
     await new Promise((resolve) => setTimeout(resolve, AGAIN));
-    img.src = `${img.src.split("?")[0]}?lagi`;
+    kind = "webp";
+    img.src = img.src.replace(".avif", ".webp");
     await img.decode().catch(() => {});
   }
+}
+
+// Runs `jobs` (functions that return a promise) in order, six at a time.
+export async function inTurn(jobs) {
+  const left = [...jobs];
+  const lane = async () => {
+    while (left.length) await left.shift()();
+  };
+  await Promise.all(Array.from({ length: 6 }, lane));
 }
 
 // Resolves once all `files` (promises that never fail) are in, or the wait is over.

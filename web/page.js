@@ -10,11 +10,12 @@ import {
   routeWriters,
   scrollValue,
 } from "gerak/dom";
+import { OPEN, SHUT } from "./bungkus.js";
 import { CRUMBS } from "./cabe.js";
-import { BAG, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE } from "./content.js";
+import { BAG, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, rupiah } from "./content.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
-import { allIn, leave, pictureReady } from "./loading.js";
+import { allIn, inTurn, leave, pictureReady, pictureUrl } from "./loading.js";
 import { motion } from "./motion.js";
 import { createPanel } from "./panel.js";
 import { QUICK_REST, REST, isPull } from "./touch.js";
@@ -42,9 +43,22 @@ function letters(word, text, name) {
     letter.textContent = c;
   });
 }
+// What the opening shows, and the bag, which can be opened from the start. The site opens once these are in, and the
+// other pictures come after them, in the order of the page.
+const OPENING = ["wok", "wok-front", "strainer", "strainer-front", "bag-back-lit", "bag-front-lit", ...ITEMS.flatMap(({ id }) => [id, `${id}-shadow`])];
+const first = []; // promises
+const later = []; // functions that start one
+function load(img, name, then = () => {}) {
+  const start = () => {
+    img.src = pictureUrl(name);
+    return pictureReady(img).then(() => img.naturalWidth && then());
+  };
+  if (OPENING.includes(name)) first.push(start());
+  else later.push(start);
+}
 function picture(src, parent, className, name, w, h, x = 0, y = 0) {
   const img = make("img", className, parent, name);
-  img.src = `img/${src}.webp`;
+  load(img, src);
   img.alt = "";
   img.draggable = false;
   Object.assign(img.style, { width: `${w}px`, height: `${h}px`, left: `${x}px`, top: `${y}px` });
@@ -53,19 +67,17 @@ function picture(src, parent, className, name, w, h, x = 0, y = 0) {
 
 // The same, drawn once into a canvas. A phone draws an <img> again in pieces whenever it comes into view, and on
 // a fast swipe the small shadow was ready before the food. A canvas is kept whole, so they appear together.
-const drawings = [];
 function drawn(src, parent, className, w, h, x, y) {
   const canvas = make("canvas", className, parent);
   Object.assign(canvas.style, { width: `${w}px`, height: `${h}px`, left: `${x}px`, top: `${y}px` });
   const img = new Image();
-  img.src = `img/${src}.webp`;
   const draw = () => {
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
     canvas.getContext("2d").drawImage(img, 0, 0);
   };
   canvas.addEventListener("contextrestored", draw); // the phone may take a canvas back while the page is away
-  drawings.push(pictureReady(img).then(() => img.naturalWidth && draw()));
+  load(img, src, draw);
   return canvas;
 }
 
@@ -96,7 +108,7 @@ ITEMS.forEach((it, i) => {
   const copy = make("div", "copy", box, `copy-${it.id}`);
   make("p", "story", copy).textContent = it.story;
   const price = make("p", "price", copy);
-  price.textContent = it.price;
+  price.textContent = rupiah(it.price);
   make("small", "", price).textContent = "per potong";
 });
 
@@ -154,7 +166,7 @@ const chillies = CHILLIES.map((c, k) => {
 const pile = make("section", "item over", stage, "pile");
 make("div", "field is-rising", pile, "field-pile").style.background = PINK;
 const market = make("img", "", make("div", "market", make("div", "strip", pile, "strip"), "market"));
-market.src = "img/market.webp";
+load(market, "market");
 market.alt = "";
 const pick = make("h2", "word", pile);
 pick.style.color = PICK_WORD.ink;
@@ -203,9 +215,9 @@ const tags = HEAPS.map((heap, i) => {
   const button = make("button", "", el);
   button.type = "button";
   button.style.background = heap.paper;
-  button.setAttribute("aria-label", `Ambil satu ${ITEMS[i].label.toLowerCase()}, ${ITEMS[i].price} rupiah`);
+  button.setAttribute("aria-label", `Ambil satu ${ITEMS[i].label.toLowerCase()}, ${rupiah(ITEMS[i].price)} rupiah`);
   make("span", "", button).textContent = ITEMS[i].label;
-  make("b", "", button).textContent = ITEMS[i].price;
+  make("b", "", button).textContent = rupiah(ITEMS[i].price);
   return button;
 });
 
@@ -273,7 +285,14 @@ top.setAttribute("aria-label", "Gorengan, kembali ke atas");
 const panel = createPanel({
   shut,
   parts: [lime, receipt, shop],
-  on: { slide, place, push: (share) => input.pushPanel(share) },
+  on: {
+    slide,
+    place,
+    push: (share) => {
+      if (share) cover(false);
+      input.pushPanel(share);
+    },
+  },
 });
 const news = make("p", "sr", stage);
 news.setAttribute("aria-live", "polite");
@@ -416,12 +435,14 @@ const onPage = {
     // just as faint: outside it the browser would soon let the drawings go.
     if (waiting.has(node.id)) {
       waiting.set(node.id, pose);
-      if (warm && pose.opacity === 0 && now < BUNGKUS) {
+      if (warm && pose.opacity === 0 && now < BUNGKUS && !panel.isOpen()) {
         node.style.visibility = "";
         const speck = { x: 700, y: height - 80 - (node.id === "strip" ? layout(height, spread).strip.top : 0), scale: 0.03 };
         return dom.write(node, { ...pose, opacity: 0.01, shut: 0, ...(warm === 2 && speck) });
       }
     }
+    // The end's lime and its word wait beside the screen.
+    if (node === lime) ground.style.visibility = pose.x < 1500 + side - 1 ? "" : "hidden";
     if (pose.bite !== undefined) node.classList.toggle("is-bitten", pose.bite > 0);
     if (pose.wdth === undefined) return dom.write(node, pose);
     const wdth = Math.round(pose.wdth / WDTH_STEP) * WDTH_STEP;
@@ -622,8 +643,7 @@ chillies.forEach((el, k) =>
 // Picking. What is in the bag, oldest first: { name, i }.
 const inBag = [];
 let made = 0;
-const rupiah = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
-const priceOf = (i) => Number(ITEMS[i].price.replace(".", ""));
+const priceOf = (i) => ITEMS[i].price;
 function tell(message = "") {
   const total = inBag.reduce((sum, p) => sum + priceOf(p.i), 0);
   label.replaceChildren();
@@ -641,7 +661,7 @@ function tell(message = "") {
     row.type = "button";
     row.setAttribute("aria-label", `${n} ${it.label.toLowerCase()}, ${rupiah(n * priceOf(i))} rupiah. Lihat`);
     const icon = make("img", "", row);
-    icon.src = `img/${it.id}-1.webp`;
+    icon.src = pictureUrl(`${it.id}-1`);
     icon.alt = "";
     make("span", "", row).textContent = `${it.label} ×${n}`;
     make("span", "", row).textContent = rupiah(n * priceOf(i));
@@ -679,7 +699,10 @@ function heapSeen(i) {
 function piece(i, look, parent) {
   const name = `ambil-${made++}`;
   const el = make("div", "point ambil", parent, name);
-  const img = picture(look, el, "", null, 0, 0);
+  const img = make("img", "", el);
+  img.src = pictureUrl(look);
+  img.alt = "";
+  img.draggable = false;
   img.style.cssText = "transform: translate(-50%, -50%) rotate(calc(var(--turn, 0) * 1deg)); width: auto; height: auto; zoom: 0.66";
   return name;
 }
@@ -757,9 +780,22 @@ function openBag(to) {
   if (to) scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
   panel.set(to);
 }
+let covering = 0;
+const cover = (on) => stage.classList.toggle("is-covered", on);
 // The panel opens or closes, by whatever way: what is under it is out of reach.
 function slide(open, ms) {
   input.openPanel(open, ms);
+  // An app's own browser has little memory for what it has drawn, and leaves out what does not fit. So the cart and
+  // the market give theirs back while the panel is open, and so does the page once the lime covers it.
+  clearTimeout(covering);
+  clearTimeout(rest);
+  warm = 0;
+  for (const [id, pose] of waiting) if (pose) onPage.write(nodes.get(id), pose);
+  if (open) covering = setTimeout(cover, (ms ?? OPEN) * 0.44, true);
+  else {
+    cover(false);
+    if (now >= PILE && now < GEROBAK) rest = setTimeout(warmUp, (ms ?? SHUT) + 1500, 1);
+  }
   end.inert = !open && now < BUNGKUS + 150;
   pile.inert = prices.inert = open || now < PILE + 40;
   hit.inert = open || now > BUNGKUS;
@@ -856,12 +892,14 @@ tags.forEach((button, i) =>
 );
 
 const everyLetter = TITLE.word + ITEMS.map((it) => it.word).join("") + LINES.map((l) => l.text).join("") + PICK_WORD.text + CLOSE.text;
-const pictures = [...stage.querySelectorAll("img")];
 // What is only seen later: the pieces that are picked from the heaps, which the list shows too.
-for (const { id } of HEAPS) for (const n of [1, 2, 3]) pictures.push(Object.assign(new Image(), { src: `img/${id}-${n}.webp` }));
+for (const { id } of HEAPS) for (const n of [1, 2, 3]) load(new Image(), `${id}-${n}`);
 const fonts = [document.fonts.load('900 100px "Anybody"', everyLetter), document.fonts.load('500 20px "Schibsted Grotesk"')];
-const files = [...fonts.map((font) => font.catch(() => {})), ...pictures.map(pictureReady), ...drawings];
-Promise.all(files).then(readShapes);
+first.push(...fonts.map((font) => font.catch(() => {})));
+// A page that is loaded again, or come back to, may open anywhere, and the browser has most files already: it waits for all.
+const anew = performance.getEntriesByType("navigation")[0]?.type === "navigate";
+const opened = allIn(anew ? first : [...first, ...later.map((start) => start())]);
+opened.then(() => (anew ? inTurn(later) : Promise.all(first))).then(readShapes);
 
 // The bakwan of the loading screen becomes the one in the wok, which is not shown until then.
 const fried = foods[ITEMS.findIndex((it) => it.id === "bakwan")];
@@ -874,11 +912,15 @@ function wokSpot() {
   return { x: box.left, y: box.top, rotate: parseFloat(fried.style.getPropertyValue("--turn")) || 0, width: w * a * unit };
 }
 ready(
-  allIn(files).then(() =>
+  opened.then(() =>
     leave({
       engine,
       wokSpot,
-      onOpen: () => input.enter(),
+      onOpen: () => {
+        performance.measure("situs-terbuka", { start: 0 }); // how long the visitor waited for the site itself
+        document.getElementById("polos").remove();
+        input.enter();
+      },
       onLand: () => {
         fried.firstChild.style.visibility = "";
         input.light();

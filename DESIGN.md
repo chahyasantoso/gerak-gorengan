@@ -224,7 +224,8 @@ components:
 How the site in `web/` looks, moves and speaks, as built on 2026-12-24. Read it before you design or change anything a
 visitor sees. For why the site exists, read `PRODUCT.md`; for how the code works, `docs/handover.md`.
 
-The code is the source of the values. The colors, words and prices are in `web/content.js`, the small type and the
+The code is the source of the values. The colors and huge words are in `web/content.js`, the
+names, stories, prices, reviews and shop details in `web/menu.json`, the small type and the
 controls in `web/styles.css`, the places for each window shape in `web/layout.js`. The loading screen has its own copy of
 the colors in `web/index.html`. When a value changes there, change it here in the same commit.
 
@@ -420,7 +421,21 @@ seller. Short sentences, everyday words.
   the list.
 - Chillies are **small green cabe rawit with blunt tips**, not large, red or needle-pointed.
 - The cart is green, lit warmly from inside, with one large wheel. The bag is brown paper with oil stains.
-- Pictures are `.webp` in `web/img/`.
+- Pictures are in `web/img/`, each as `.avif` (shown) and `.webp` (for old browsers). `web/make/avif.py` makes the first
+  from the second.
+
+## The plain page
+
+Without JavaScript the visitor gets the same shop as one ordinary, still page: `.polos` in `web/index.html`, seen with
+`?polos` after the address. The same rules hold, with these differences:
+
+- One section per scene, in the story's order. The pile and the cart are one section, BIKIN NAGIH.
+- Each section has its ground, the shop's name, the huge word from edge to edge and the food over the word's foot.
+- The buttons are real links from the start: "Pesan lewat WhatsApp" and "Lihat menunya".
+- You order by writing the numbers into a ready-made message, in a square paper field with an ink line.
+- Nothing moves. Its sizes are in real pixels and in shares of the window's width, not in stage units.
+
+A change to a scene's color, word or copy must show on both.
 
 ## Do's and Don'ts
 
