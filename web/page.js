@@ -149,7 +149,7 @@ const chillies = CHILLIES.map((c, k) => {
   return el;
 });
 
-// The pile: pink, the strip of pasar malam, AMBIL, BIKIN NAGIH, the cart's inside, the back heaps, the front heaps, their price tags.
+// The pile: pink, the strip of pasar malam, AMBIL, BIKIN NAGIH, the cart's inside, the back heaps, the front heaps.
 const pile = make("section", "item over", stage, "pile");
 make("div", "field is-rising", pile, "field-pile").style.background = PINK;
 const market = make("img", "", make("div", "market", make("div", "strip", pile, "strip"), "market"));
@@ -177,16 +177,6 @@ const heaps = HEAPS.map((heap) => {
   picture(`heap-${heap.id}`, el, "", null, heap.w, heap.w * heap.tall, -heap.w / 2, -heap.w * heap.tall);
   return el;
 });
-const tags = HEAPS.map((heap, i) => {
-  const el = make("div", "point tag", pile, `tag-${heap.id}`);
-  const button = make("button", "", el);
-  button.type = "button";
-  button.style.background = heap.paper;
-  button.setAttribute("aria-label", `Ambil satu ${ITEMS[i].label.toLowerCase()}, ${ITEMS[i].price} rupiah`);
-  make("span", "", button).textContent = ITEMS[i].label;
-  make("b", "", button).textContent = ITEMS[i].price;
-  return button;
-});
 
 // The end's lime and its word lie behind the cart. As a panel over the page they come to the front
 // (see .has-panel in styles.css).
@@ -203,6 +193,20 @@ const biteIn = make("div", "drift", bite, "drift-bite");
 drawn("bakwan-shadow", biteIn, "shadow", 400 + 150, 390 + 150, -275, -270);
 drawn("bakwan", biteIn, "picture", 400, 390, -200, -195);
 for (let k = 0; k < CRUMBS; k++) make("i", "point crumb", bite.parentElement, `crumb-${k}`);
+
+// The price tags stand in front of the heaps, and of that bakwan.
+const prices = make("section", "item over", stage);
+prices.setAttribute("aria-label", "Harga");
+const tags = HEAPS.map((heap, i) => {
+  const el = make("div", "point tag", prices, `tag-${heap.id}`);
+  const button = make("button", "", el);
+  button.type = "button";
+  button.style.background = heap.paper;
+  button.setAttribute("aria-label", `Ambil satu ${ITEMS[i].label.toLowerCase()}, ${ITEMS[i].price} rupiah`);
+  make("span", "", button).textContent = ITEMS[i].label;
+  make("b", "", button).textContent = ITEMS[i].price;
+  return button;
+});
 
 // The cart stands in front of the pile, and of the bakwan on it.
 const cart = make("div", "point cart", make("section", "item over", stage, "gerobak"), "cart");
@@ -466,7 +470,7 @@ scroll.onChange(() => {
   if (panel.isOpen() && v > BUNGKUS) openBag(false);
   const there = v > PILE + 40;
   stage.classList.toggle("at-pile", there);
-  pile.inert = !there || panel.isOpen(); // out of the tab order until it is on screen
+  pile.inert = prices.inert = !there || panel.isOpen(); // out of the tab order until it is on screen
   // At the end the bag is on its own page already: there is nothing to open.
   stage.classList.toggle("at-bungkus", v > BUNGKUS);
 
@@ -756,7 +760,7 @@ function openBag(to) {
 function slide(open, ms) {
   input.openPanel(open, ms);
   end.inert = !open && now < BUNGKUS + 150;
-  pile.inert = open || now < PILE + 40;
+  pile.inert = prices.inert = open || now < PILE + 40;
   hit.inert = open || now > BUNGKUS;
   top.inert = open;
   shut.inert = !open;
@@ -788,7 +792,8 @@ function heapUnder(e) {
 }
 let picking = null;
 let droppedAt = -Infinity;
-pile.addEventListener("pointerdown", (e) => {
+const onPile = (type, fn) => [pile, prices].forEach((el) => el.addEventListener(type, fn));
+onPile("pointerdown", (e) => {
   if (e.button !== 0 || picking) return;
   if (e.pointerType === "touch" && gliding()) return;
   const tag = tags.findIndex((button) => button.contains(e.target)); // a tap on a price is a click, below
@@ -804,7 +809,7 @@ function pickUp(e) {
   Object.assign(picking, take(picking.i, e.clientX / unit - side, e.clientY / unit));
   pile.setPointerCapture(e.pointerId);
 }
-pile.addEventListener("pointermove", (e) => {
+onPile("pointermove", (e) => {
   if (picking && e.pointerId === picking.id) {
     const [dx, dy] = [e.clientX - picking.x0, e.clientY - picking.y0];
     if (!picking.name && !picking.scrolls && Math.hypot(dx, dy) > 9) {
@@ -833,8 +838,8 @@ const letGo = (e) => {
     forget({ name }, 1100);
   }
 };
-pile.addEventListener("pointerup", letGo);
-pile.addEventListener("pointercancel", letGo);
+onPile("pointerup", letGo);
+onPile("pointercancel", letGo);
 // While a piece is held the page stays where it is, and a long press opens no menu.
 for (const el of [...heaps, ...tags]) {
   el.addEventListener("touchmove", (e) => picking?.name && e.cancelable && e.preventDefault(), { passive: false });
