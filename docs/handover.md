@@ -54,7 +54,7 @@ After closing, the pile still has holes below about 56 MB. Do not take the list'
 
 ## The server (orders, order page, dashboard)
 
-Built on 2026-12-24 at the user's wish; not online yet. The plan with its reasons is the PRD
+Built on 2026-12-24 at the user's wish. Online at https://gorengan.chahya-santoso.workers.dev, as a demo. The plan with its reasons is the PRD
 (https://claude.ai/artifact/XPNwmvEvaPLe5xeYHGj3U6). `server/` is one Cloudflare Worker that serves `web/` and an API, with a D1
 database and one Durable Object class for live updates. The user's standing rules for it: security first, readable code, KISS,
 SOLID, DRY, clean architecture.
@@ -74,10 +74,15 @@ SOLID, DRY, clean architecture.
   Limits are per visitor and minute. Pages may only load our own files, so no inline script or style there.
 - **Run it:** in `server/`: `npm install`, copy `.dev.vars.example` to `.dev.vars` and fill it in, `npm run dev`, then http://localhost:8787/ and
   http://localhost:8787/contoh. `npm test` runs the tests in Cloudflare's own runtime.
-- **To put it online** (needs the user's Cloudflare account and yes): make the D1 database and write its id in `wrangler.jsonc`, apply the
-  migrations, set the secrets, protect `/dapur` and `/api/dapur` with Access and fill in `ACCESS_TEAM` and `ACCESS_AUDIENCE`, deploy. To
-  check then: that the login covers both addresses and leaves the rest open, and that the order link opens from WhatsApp in the browser
-  where the seller is logged in. The site's main page still has inline scripts, so its policy is looser than that of the other two.
+- **It goes online by itself:** Cloudflare builds and publishes every merge into `main` (Workers Builds on the Worker "gorengan": root
+  directory `server`, `npx wrangler deploy`). So merging means publishing. A new file in `migrations/` is not applied by that: run
+  `npx wrangler d1 migrations apply gorengan --remote` first. Secrets are set with `npx wrangler secret put <name>`. From a
+  cloud session these work, but `wrangler deploy` does not: it cannot upload the site's files there.
+- **To open the real dashboard** (needs the user's yes): turn on Cloudflare Zero Trust, protect `/dapur` and `/api/dapur` with a self-hosted Access application by
+  hostname and path (the Worker's own Access switch breaks WebSockets), fill in `ACCESS_TEAM` and `ACCESS_AUDIENCE`, set the secret `SELLERS`, and change
+  `DESK` to `dapur` and `PAYMENT` to `""` or a real company. Then check that the login covers both addresses and leaves the rest
+  open, and that the order link opens from WhatsApp in the browser where the seller is logged in. The site's main page still has inline scripts, so its policy is looser
+  than that of the other two.
 
 ## Run it
 
