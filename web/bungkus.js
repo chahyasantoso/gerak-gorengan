@@ -1,8 +1,7 @@
 // The end. The cart rolls off to the left and pulls the last review away with it; lime follows. The bag
 // comes to the middle, next to the list of what is in it and the button that sends the order.
 // There is one such page, and two ways to it: the scroll brings it at the end, and a tap on the bag, anywhere
-// before that, slides it in from the right over the whole screen, with an X that closes it and AMBIL that goes to
-// the pile. Then time drives it, not the scroll: `play` goes from 0 (closed) to 1, and a finger pushes it back
+// before that, slides it in from the right over the whole screen, with an X that closes it. Then time drives it, not the scroll: `play` goes from 0 (closed) to 1, and a finger pushes it back
 // out by `pull`. Open, it looks just like the page at the end, so that one can stand in for the other.
 import { clamp, easeTo, kick, mix, springTo } from "gerak/moves";
 import { BUNGKUS, CLOSE } from "./content.js";
@@ -58,13 +57,12 @@ export function bungkus({ engine, node, page, view, raw, bag, hand }) {
   come("receipt", 90, BUNGKUS + 140, 0.5);
   come("shop", -90, BUNGKUS + 150, 0.55);
 
-  // The panel's own buttons: AMBIL slides in, and the X rolls in after it.
+  // The panel's own button, the X, rolls in.
   const only = (name, from, turn, start) =>
     engine.derive(node(name), [view, hand], ({ h, s, b }, { play, pull }) => {
       const u = smooth(start, start + 0.28, play);
       return { x: from * (1 - u) + pull * wide(h + b, s), rotate: turn * (1 - u), shown: u };
     });
-  only("pill", 150, 0, 0.44);
   only("shut", 150, 270, 0.5);
 
   // The bag is set down: it squashes, and the word jumps.

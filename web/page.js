@@ -145,7 +145,7 @@ const chillies = CHILLIES.map((c, k) => {
   // Its shadow is in the picture, which has 100 px of room for it all round.
   const z = c.w / 480;
   const high = (c.w * 0.19) / z;
-  picture(`chili-${c.img}-lit`, make("div", "drift", el, `drift-chili-${k}`), "", null, 680 * z, (high + 200) * z, -340 * z, -(high / 2 + 100) * z);
+  picture(`rawit-${c.img}-lit`, make("div", "drift", el, `drift-chili-${k}`), "", null, 680 * z, (high + 200) * z, -340 * z, -(high / 2 + 100) * z);
   return el;
 });
 
@@ -241,14 +241,11 @@ const hit = make("button", "hit", bagFront); // the bag itself, to tap or to dro
 hit.type = "button";
 const label = make("div", "label", bagFront);
 label.setAttribute("aria-hidden", "true"); // the button says it
-// The panel's X, and AMBIL that goes to the pile.
+// The panel's X.
 const shut = make("button", "shut", stage, "shut");
 shut.type = "button";
 shut.setAttribute("aria-label", "Tutup");
-const pill = make("a", "pill", stage, "pill");
-pill.href = "#pile";
-pill.textContent = "Ambil";
-shut.inert = pill.inert = true;
+shut.inert = true;
 // The end: the shop's details, the list, the button.
 const end = make("section", "item over end", stage, "bungkus");
 make("h2", "sr", end).textContent = "Bungkus";
@@ -260,14 +257,11 @@ make("dt", "", shop).textContent = "Buka";
 make("dd", "", shop).textContent = SHOP.hours;
 const receipt = make("div", "receipt", end, "receipt");
 const rows = make("ul", "", receipt);
+const more = make("a", "more", receipt); // under the list, back to the pile
+more.href = "#pile";
+more.textContent = "+ Ambil gorengan lagi";
 const sum = make("p", "sum", receipt);
 const order = make("a", "order", receipt);
-const foot = make("p", "foot", receipt);
-const more = make("a", "more", foot);
-more.href = "#pile";
-more.textContent = "Tambah lagi";
-const hint = make("span", "", foot);
-hint.textContent = "Ketuk untuk keluarkan satu.";
 const top = make("a", "home", stage); // over the shop's name, which every section has in its own colour
 top.href = "#buka";
 top.setAttribute("aria-label", "Gorengan, kembali ke atas");
@@ -276,7 +270,6 @@ const panel = createPanel({
   parts: [lime, receipt, shop],
   on: { slide, place, push: (share) => input.pushPanel(share) },
 });
-const flights = make("div", "plate flights", stage); // pieces on their way from the bag back to the pile
 const news = make("p", "sr", stage);
 news.setAttribute("aria-live", "polite");
 
@@ -494,7 +487,7 @@ const toPile = (e) => {
   }
   // Bungkus covers the screen, as a panel or at the end of the page, where the panel takes its place unseen. The page
   // goes to the pile under it, and then it slides away.
-  stage.classList.toggle("is-stand-in", !panel.isOpen()); // without the panel's buttons, which the end does not have
+  stage.classList.toggle("is-stand-in", !panel.isOpen()); // without the panel's X, which the end does not have
   panel.set(true, 0);
   requestAnimationFrame(() => {
     scrollTo({ top: topOf(PILED), behavior: "instant" });
@@ -505,7 +498,6 @@ top.addEventListener("click", (e) => {
   e.preventDefault();
   go(0);
 });
-pill.addEventListener("click", toPile);
 more.addEventListener("click", toPile);
 order.addEventListener("click", (e) => inBag.length || toPile(e));
 
@@ -637,23 +629,28 @@ function tell(message = "") {
   // The list, one line for each kind, in menu order.
   const kinds = ITEMS.map((it, i) => ({ it, n: inBag.filter((p) => p.i === i).length, i })).filter((k) => k.n);
   rows.replaceChildren();
-  // A tap on a line takes one of its kind out again.
+  // A tap on a line shows its gorengan; its X takes one out.
   for (const { it, n, i } of kinds) {
-    const row = make("button", "row", make("li", "", rows));
+    const line = make("li", "", rows);
+    const row = make("button", "row", line);
     row.type = "button";
-    row.dataset.kind = i;
-    row.setAttribute("aria-label", `${n} ${it.label.toLowerCase()}, ${rupiah(n * priceOf(i))} rupiah. Keluarkan satu`);
+    row.setAttribute("aria-label", `${n} ${it.label.toLowerCase()}, ${rupiah(n * priceOf(i))} rupiah. Lihat`);
     const icon = make("img", "", row);
     icon.src = `img/${it.id}-1.webp`;
     icon.alt = "";
-    make("span", "", row).textContent = `${n} ${it.label.toLowerCase()}`;
+    make("span", "", row).textContent = `${it.label} ×${n}`;
     make("span", "", row).textContent = rupiah(n * priceOf(i));
-    row.addEventListener("click", () => putBack(i));
+    row.addEventListener("click", () => show(i));
+    const out = make("button", "out", line);
+    out.type = "button";
+    out.dataset.kind = i;
+    out.setAttribute("aria-label", `Keluarkan satu ${it.label.toLowerCase()}`);
+    out.addEventListener("click", () => takeOut(i));
   }
   sum.replaceChildren();
   make("span", "", sum).textContent = kinds.length ? "Total" : "Kantongnya masih kosong.";
   if (kinds.length) make("b", "", sum).textContent = rupiah(total);
-  foot.hidden = !kinds.length;
+  more.hidden = !kinds.length;
   order.textContent = kinds.length ? "Pesan lewat WhatsApp" : "Ambil gorengan dulu";
   if (kinds.length) {
     const words = ["Halo, saya mau pesan gorengan:", ...kinds.map((k) => `${k.n} ${k.it.label.toLowerCase()}`), `Total ${rupiah(total)}`];
@@ -704,29 +701,51 @@ function toBag(p) {
   }
   tell(`${ITEMS[p.i].label} masuk kantong.`);
 }
-// The last piece of kind `i` that went in jumps out of the bag and back to its heap.
-function putBack(i) {
-  const p = inBag.findLast((q) => q.i === i);
+// Pieces that lie too deep are not drawn. This draws one again, at its own place among the others.
+function dig(p) {
+  if (!p.buried) return;
+  const at = inBag.indexOf(p);
+  p.buried = false;
+  p.name = piece(p.i, p.look, room);
+  const above = inBag.slice(at + 1).find((q) => !q.buried);
+  if (above) room.insertBefore(nodes.get(p.name), nodes.get(above.name));
+  input.nest(p.name, p.i, inBag.length - 1 - at);
+}
+const lastOf = (i) => inBag.findLast((p) => p.i === i);
+// A tap on a line of the list: the last piece of that kind jumps out of the bag, comes close, and drops back in.
+const SHOWN = 1250; // ms
+let shown = null;
+let showing = 0;
+function hide() {
+  clearTimeout(showing);
+  if (shown) input.show(shown.name, false);
+  shown = null;
+}
+function show(i) {
+  const p = lastOf(i);
+  if (p === shown) return;
+  hide();
+  dig(p);
+  shown = p;
+  input.show(p.name, true);
+  showing = setTimeout(hide, SHOWN);
+}
+// The last piece of kind `i` that went in jumps out of the bag and is gone.
+function takeOut(i) {
+  const p = lastOf(i);
+  if (p === shown) {
+    clearTimeout(showing);
+    shown = null;
+  }
+  dig(p);
   inBag.splice(inBag.indexOf(p), 1);
-  input.leave(p.buried ? null : p.name);
-  if (!p.buried) forget(p, 300);
-  const name = piece(i, p.look, flights);
-  const bag = hit.getBoundingClientRect();
-  input.hopBack(name, i, (bag.left + bag.width / 2) / unit - side, bag.top / unit, bag.width / unit / 362, ...heapSeen(i));
-  forget({ name }, 1100);
+  input.leave(p.name);
+  forget(p, 1100);
   // With less on them, pieces from deeper down come into sight again.
-  inBag.forEach((q, at) => {
-    const deep = inBag.length - 1 - at;
-    if (!q.buried || deep > 8) return;
-    q.buried = false;
-    q.name = piece(q.i, q.look, room);
-    const above = inBag.slice(at + 1).find((r) => !r.buried);
-    if (above) room.insertBefore(nodes.get(q.name), nodes.get(above.name));
-    input.nest(q.name, q.i, deep);
-  });
+  inBag.slice(-9).forEach(dig);
   tell(`${ITEMS[i].label} dikeluarkan.`);
   // The list is written anew: the keyboard stays on the same line, or on what is left.
-  (rows.querySelector(`[data-kind="${i}"]`) ?? rows.querySelector("button") ?? order).focus({ preventScroll: true });
+  (rows.querySelector(`[data-kind="${i}"]`) ?? rows.querySelector(".out") ?? order).focus({ preventScroll: true });
 }
 function openBag(to) {
   if (to === panel.isOpen() || (to && now > BUNGKUS)) return;
@@ -740,7 +759,7 @@ function slide(open, ms) {
   pile.inert = open || now < PILE + 40;
   hit.inert = open || now > BUNGKUS;
   top.inert = open;
-  shut.inert = pill.inert = !open;
+  shut.inert = !open;
   (open ? shut : hit).focus({ preventScroll: true });
 }
 hit.addEventListener("click", () => openBag(true));

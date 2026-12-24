@@ -10,6 +10,8 @@ import { smooth } from "./opening.js";
 import { WMIN, giveWay, spreadLine } from "./type.js";
 
 const FLIGHT = 640; // ms from a heap to the bag
+const CLOSE_UP = 2.2; // how big a piece is when it is shown, against the bag (a small bag counts as 1)
+const POP = 250; // how high a piece jumps that is taken out
 const SPOTS = [-62, 58, -4, 104, -108, 30]; // where pieces come to lie across the bag's mouth
 
 // Comes up past its place and settles back, as one curve of the scroll.
@@ -83,7 +85,7 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
 
   // A piece of its own: `pose` is its hand's, with `in` 0 where the hand is and 1 in the bag.
   const add = (name, i, pose) => {
-    const hand = engine.element(node(`hand-${name}`), pose);
+    const hand = engine.element(node(`hand-${name}`), { ...pose, show: 0, pop: 0 });
     const pick = { hand, place: 0, spot: 0, i };
     const { x } = pose;
     const turn = ((x * 7) % 50) - 25;
@@ -95,13 +97,26 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
       const top = Math.min(p.y, mouth.y) - 170;
       const up = clamp(u / 0.55, 0, 1);
       const down = clamp((u - 0.55) / 0.45, 0, 1);
-      return {
+      const own = {
         x: mix(p.x, mouth.x, smooth(0, 0.72, u)),
         y: u < 0.55 ? mix(p.y, top, 1 - (1 - up) * (1 - up)) : mix(top, mouth.y, down * down),
         turn: turn + 300 * smooth(0, 1, u),
         scale: p.size * mix(1, 0.86 * b.scaleX, u),
+      };
+      // Shown: up out of the bag, then close to the eye. It passes behind the bag's front until it is clear of it.
+      const s = p.show;
+      const rise = Math.sin(Math.PI * clamp(s, 0, 1)) * 190 * b.scaleY;
+      // Taken out: a jump out of the mouth, and gone at the top of it.
+      const q = p.pop;
+      const jump = (1 - ((q - 0.6) / 0.6) ** 2) * POP * b.scaleY;
+      const side = pick.spot < 0 ? -1 : 1;
+      return {
+        x: mix(own.x, b.x, s) + side * 130 * b.scaleX * q,
+        y: mix(own.y, b.y - (BAG.mouth + 10) * b.scaleY, s) - rise - jump,
+        turn: mix(own.turn, 360, s) + side * 240 * q,
+        scale: mix(own.scale, CLOSE_UP * Math.max(1, b.scaleX), s * Math.abs(s)) * (1 + 0.3 * smooth(0, 0.45, q)) * (1 - smooth(0.62, 1, q)),
         opacity: 1 - p.gone,
-        z: u < 0.6 ? 3 : 1,
+        z: u < 0.6 || s > 0.5 || q > 0.4 ? 3 : 1,
       };
     });
     picks.set(name, pick);
@@ -148,18 +163,20 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
       home(picks.get(name).hand, x, y, k);
       touch.run(springTo, { to: { near: 0 }, stiffness: 120, damping: 20 });
     },
-    // A piece jumps out of the bag's mouth at (x, y) and home to its heap at (tx, ty). `size` is the bag's.
-    hopBack: (name, i, x, y, size, tx, ty, k) => {
-      const { hand } = add(name, i, { x, y, in: 0, size: 0.82 * size, gone: 0 });
-      home(hand, tx, ty, k);
-      if (!calm) hand.run(kick, { speed: { y: -2100 }, stiffness: 130, damping: 21 }, { lane: "arc" });
+    // It jumps out of the bag and comes close, or drops back in.
+    show: (name, on) => {
+      const pick = picks.get(name);
+      if (!pick) return;
+      if (calm) pick.hand.run(easeTo, { to: { show: on ? 1 : 0 }, ms: 1 });
+      else pick.hand.run(springTo, { to: { show: on ? 1 : 0 }, stiffness: on ? 95 : 130, damping: on ? 14 : 23 });
+      hop(bag, { speed: { scaleY: on ? 1.2 : -1.2, scaleX: on ? -0.7 : 0.7 }, stiffness: 420, damping: 14 }, engine.time().current + (on ? 0 : 330));
     },
-    // One piece fewer in the bag; `name` is null when it lay too deep to be drawn.
+    // One piece fewer in the bag: it jumps out and is gone.
     leave: (name) => {
       const gone = picks.get(name);
       count -= 1;
-      for (const pick of picks.values()) if (pick.place > (gone?.place ?? 0)) pick.place -= 1;
-      gone?.hand.run(easeTo, { to: { gone: 1 }, ms: calm ? 1 : 140 });
+      for (const pick of picks.values()) if (pick !== gone && pick.place > gone.place) pick.place -= 1;
+      gone.hand.run(easeTo, { to: { pop: 1 }, ms: calm ? 1 : 760, ease: ease.linear });
       fill.run(springTo, { to: { n: count }, stiffness: 160, damping: 22 });
       hop(bag, { speed: { scaleY: 1.2, scaleX: -0.7 }, stiffness: 420, damping: 14 });
     },

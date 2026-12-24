@@ -467,7 +467,7 @@ body {
   z-index: 1;
 }
 
-.has-panel :is(.bags, .end, .pill, .shut, .flights) {
+.has-panel :is(.bags, .end, .shut) {
   z-index: 2;
 }
 
@@ -493,24 +493,23 @@ body {
   height: 44px;
 }
 
-/* The panel's buttons, on one line at its top right; seen only while it is open. Not `visibility`: the X
+/* The panel's X, at its top right; seen only while it is open. Not `visibility`: the X
    takes the keyboard before it is in sight. */
-.shut,
-.pill {
+.shut {
   opacity: var(--shown, 0);
   pointer-events: none;
 }
 
-/* They fade in and out: without a sheet of their own, all that is drawn along with them is drawn again. */
-.has-panel :is(.shut, .pill) {
+/* It fades in and out: without a sheet of its own, all that is drawn along with it is drawn again. */
+.has-panel .shut {
   will-change: opacity;
 }
 
-.has-panel :is(.shut, .pill) {
+.has-panel .shut {
   pointer-events: auto;
 }
 
-.is-stand-in :is(.shut, .pill) {
+.is-stand-in .shut {
   visibility: hidden;
 }
 
@@ -538,24 +537,6 @@ body {
 
 .shut:hover {
   background: #e5200f;
-}
-
-.pill:hover {
-  background: #e5200f;
-  color: var(--paper);
-}
-
-.pill {
-  position: absolute;
-  right: calc(var(--edge) + 56px);
-  top: 32px;
-  height: 44px;
-  padding: 0 22px;
-  border-radius: 22px;
-  background: var(--ink);
-  color: #c9f20a;
-  font: 700 16px / 44px var(--text);
-  text-decoration: none;
 }
 
 #pile .mark {
@@ -730,11 +711,54 @@ body {
   justify-content: space-between;
 }
 
+.receipt li {
+  display: flex;
+}
+
+/* Takes one out. Its circle is small, what a finger can hit is as tall as the line. */
+.out {
+  position: relative;
+  flex: none;
+  width: 48px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.out::before,
+.out::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ring, 28px);
+  height: var(--ring, 28px);
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+
+.out::before {
+  background: var(--ink);
+}
+
+.out::after {
+  --bar: linear-gradient(#c9f20a 0 0);
+  rotate: 45deg;
+  background: var(--bar) center / 50% 9% no-repeat, var(--bar) center / 9% 50% no-repeat;
+}
+
+.out:hover::before {
+  background: #e5200f;
+}
+
 .row {
+  flex: 1;
   display: grid;
   grid-template-columns: 62px 1fr auto;
   align-items: center;
-  width: 100%;
   height: 50px;
   padding: 0;
   border: 0;
@@ -756,16 +780,6 @@ body {
 .row:hover img {
   translate: 0 -5px;
   rotate: -8deg;
-}
-
-.foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 0;
-  white-space: nowrap;
-  font-size: 15px;
-  font-weight: 500;
 }
 
 .sum {
@@ -799,20 +813,24 @@ body {
   color: var(--paper);
 }
 
+/* Back to the pile for more: as wide as the order button, but only a line. */
 .more {
-  margin: 0 22px 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+  display: block;
+  margin: 8px 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 27px;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
-  line-height: 32px;
-  text-underline-offset: 4px;
+  line-height: 46px;
+  text-align: center;
+  text-decoration: none;
   pointer-events: auto;
+}
+
+.more:hover {
+  background: var(--ink);
+  color: #c9f20a;
 }
 
 .probe {
@@ -855,15 +873,6 @@ body {
 .is-narrow .shut {
   width: 80px;
   height: 80px;
-}
-
-.is-narrow .pill {
-  right: calc(var(--edge) + 98px);
-  height: 80px;
-  padding: 0 32px;
-  border-radius: 40px;
-  font-size: 29px;
-  line-height: 80px;
 }
 
 .is-narrow .lead p {
@@ -947,13 +956,15 @@ body {
   height: calc(66px - 11px * var(--tight));
 }
 
+.is-narrow .out {
+  --ring: 44px;
+  width: 88px;
+  margin-right: -20px;
+}
+
 .is-narrow .row img {
   width: 76px;
   height: calc(58px - 10px * var(--tight));
-}
-
-.is-narrow .foot {
-  font-size: 25px;
 }
 
 .is-narrow .sum {
@@ -971,10 +982,12 @@ body {
 }
 
 .is-narrow .more {
-  font-size: 30px;
-  line-height: 56px;
+  margin: calc(12px - 6px * var(--tight)) 0 calc(22px - 10px * var(--tight));
+  border-width: 3px;
+  border-radius: 42px;
+  font-size: 32px;
+  line-height: calc(78px - 8px * var(--tight));
 }
-
 
 .is-narrow .shop {
   right: var(--edge);

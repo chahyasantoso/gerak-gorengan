@@ -88,17 +88,20 @@ export function cabe({ engine, node, page, view, cam, scroll }) {
 
   // Each chilli flies in tip first with the red, then swings round to its own place. A tap spins it;
   // the falling bakwan knocks it aside.
-  const chillies = CHILLIES.map((c, k) =>
-    engine.derive(node(`chili-${k}`), [edge, page, view, bakwan], (red, { v }, { h, e }, b) => {
+  const chillies = CHILLIES.map((c, n) => {
+    const k = n % 6; // they come and go in two waves at once
+    return engine.derive(node(`chili-${n}`), [edge, page, view, bakwan], (red, { v }, { h, e }, b) => {
       const mid = (h - 900) / 2;
-      const cx = 720 + (((e < 0 ? c : (c.wide ?? c)).x) - 720) * (1 + e / 720);
-      // On a phone they lie along the edges of a taller page.
-      const cy = e < 0 ? (c.y < 100 ? 150 : c.y > 700 ? Math.min(h - 240, Math.max(h * 0.75, 260 + layout(h, e).row * 3.2)) + (c.y - 830) : (c.y / 900) * h) : mid + (c.wide ?? c).y;
+      const [px, py, turned = c.turn] = e < 0 ? c.tall : [c.x, c.y];
+      const cx = 720 + (px - 720) * (1 + e / 720);
+      // On a phone they lie along the edges of a taller page, most of them under the words.
+      const under = Math.min(h - 240, Math.max(h * 0.75, 260 + layout(h, e).row * 3.2));
+      const cy = e >= 0 ? mid + py : py < 100 ? py : py > 700 ? under + py - 830 : (py / 900) * h;
       const lane = e < 0 ? (c.lane / 900) * h : mid + c.lane;
       const turn = smooth(CABE + 40 + k * 3, CABE + 96 + k * 3, v);
       const sway = smooth(CABE, CABE + 24, v) * (1 - turn); // a little wobble, only while it flies
       const fly = { x: red.x + c.lead + FAR * (1 - smooth(...COME, v)), y: lane + 16 * sway * Math.sin(v / 5 + k * 2), rotate: 180 + 5 * sway * Math.sin(v / 6 + k) };
-      const home = { x: cx, y: cy, rotate: c.turn };
+      const home = { x: cx, y: cy, rotate: turned };
       const off = smooth(PILE + k * 4, PILE + 74 + k * 4, v);
       const g = giveWay(cx, cy, b.x, b.y, 330, b.loose * turn);
       return {
@@ -106,8 +109,8 @@ export function cabe({ engine, node, page, view, cam, scroll }) {
         y: mix(fly.y, home.y, turn) + g.y - (h + 60 * (k % 3)) * off,
         rotate: mix(fly.rotate, home.rotate, turn) + g.rotate * 2 - 80 * off,
       };
-    }),
-  );
+    });
+  });
 
   // Crumbs fly from the bite.
   for (let k = 0; k < CRUMBS; k++) {

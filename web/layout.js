@@ -50,7 +50,7 @@ function make(h, e) {
   // The bag stands between BUNGKUS! and the list, which has room for all six kinds. A short phone has a tighter
   // list (`tight`, 0 to 1; see styles.css) and a lower word.
   const tight = clamp((1500 - h) / 200, 0, 1);
-  const foot = h - mix(870, 744, tight);
+  const foot = h - mix(948, 800, tight);
   const close = sizeOf(CLOSE.text, e, 0, Math.min(400, (foot - 330) / CAPS));
   const size = clamp((foot - 110 - CAPS * close) / 440, 0.42, 1.2);
   return {

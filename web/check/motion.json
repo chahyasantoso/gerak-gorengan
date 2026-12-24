@@ -83,7 +83,9 @@
       {"call":"move","args":["ambil-1",700,260],"after":60},
       {"call":"bag","args":["ambil-1"],"after":300},
       {"call":"openPanel","args":[true],"after":900},
-      {"call":"hopBack","args":["ambil-9",1,1100,300,0.8,400,650,1],"after":20},
+      {"call":"show","args":["ambil-0",true],"after":1200},
+      {"call":"show","args":["ambil-0",false],"after":1200},
+      {"call":"leave","args":["ambil-1"],"after":900},
       {"call":"openPanel","args":[false],"after":900}
     ],
     [
