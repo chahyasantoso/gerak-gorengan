@@ -6,6 +6,24 @@ const PING = 30_000;
 const SILENT = 10_000; // a line that does not answer a ping by then is dead
 const WAITS = [1_000, 3_000, 10_000, 30_000]; // before each next try
 
+// One question at a time: whoever asks meanwhile gets the answer to one more question after it. So the news is never older than
+// the asking, and a burst of changes neither floods the server nor holds the page back.
+export function oneAtATime(ask) {
+  let running = null;
+  let again = false;
+  async function round() {
+    do {
+      again = false;
+      await ask();
+    } while (again);
+    running = null;
+  }
+  return () => {
+    again = true;
+    return (running ??= round());
+  };
+}
+
 export function keepFresh(path, refresh) {
   let line = null;
   let tries = 0;

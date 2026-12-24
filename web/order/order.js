@@ -1,6 +1,6 @@
 // One order's page, /p/<id>. Whoever has the link sees the order; a seller who is logged in also gets buttons.
 import { call, saidOf } from "/shared/api.js";
-import { keepFresh } from "/shared/live.js";
+import { keepFresh, oneAtATime } from "/shared/live.js";
 import { STATUS } from "/shared/words.js";
 import { createScene } from "./scene.js";
 import { writeTicket } from "./ticket.js";
@@ -47,16 +47,13 @@ async function load() {
   return call(`/api/orders/${id}`);
 }
 
-let round = 0;
-async function refresh() {
-  const mine = ++round;
+const refresh = oneAtATime(async () => {
   try {
-    const order = await load();
-    if (mine === round) show(order); // an older answer may come later
+    show(await load());
   } catch (error) {
     if (!shown) lost(error);
   }
-}
+});
 
 function lost(error) {
   if (document.body.dataset.status !== "lost") scene.show("lost", [], true);

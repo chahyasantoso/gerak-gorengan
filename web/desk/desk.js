@@ -3,7 +3,7 @@ import { createDomWriter, createEngine, createFrameClock, kick, reducedMotion } 
 import { rupiah } from "/content.js";
 import { call, saidOf } from "/shared/api.js";
 import { busy, make } from "/shared/dom.js";
-import { keepFresh } from "/shared/live.js";
+import { keepFresh, oneAtATime } from "/shared/live.js";
 import { fitWord, setWord } from "/shared/word.js";
 import { labelOf } from "/shared/words.js";
 import { cardOf, endedOf } from "./card.js";
@@ -78,17 +78,14 @@ function show({ summary, orders: all }) {
   fresh.forEach(({ id }) => land(cards.get(id).el));
 }
 
-let round = 0;
-async function refresh() {
-  const mine = ++round;
+const refresh = oneAtATime(async () => {
   try {
-    const answer = await call(`${home}/orders`);
-    if (mine === round) show(answer); // an older answer may come later
+    show(await call(`${home}/orders`));
   } catch (error) {
     // Logged out meanwhile: loading the page again leads to the login.
     news(error.reason === "forbidden" ? "Kamu sudah keluar. Muat ulang halaman ini untuk masuk lagi." : saidOf(error));
   }
-}
+});
 
 async function change(id, action) {
   try {
