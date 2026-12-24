@@ -9,10 +9,10 @@ out = sys.argv[sys.argv.index("--") + 1]
 W, H, LONG = 680, 292, 480
 # bend of the body, bend of the stem, body thickness, stem's share of the length, colour (linear)
 KINDS = [
-    dict(bend=0.035, stem=0.16, fat=0.074, share=0.29, color=(0.085, 0.30, 0.006)),
-    dict(bend=-0.045, stem=0.12, fat=0.069, share=0.32, color=(0.050, 0.225, 0.005)),
-    dict(bend=0.065, stem=-0.14, fat=0.077, share=0.27, color=(0.150, 0.37, 0.010)),
-    dict(bend=0.012, stem=0.20, fat=0.072, share=0.34, color=(0.065, 0.26, 0.005)),
+    dict(bend=0.035, stem=0.16, fat=0.081, share=0.31, color=(0.115, 0.33, 0.010)),
+    dict(bend=-0.045, stem=0.12, fat=0.076, share=0.34, color=(0.070, 0.255, 0.007)),
+    dict(bend=0.065, stem=-0.14, fat=0.085, share=0.29, color=(0.190, 0.41, 0.016)),
+    dict(bend=0.012, stem=0.20, fat=0.078, share=0.36, color=(0.090, 0.29, 0.008)),
 ]
 
 
@@ -103,10 +103,11 @@ def build(kind, seed):
     def body(t):
         return Vector((joint + long * t, kind["bend"] * (math.sin(math.pi * t) - 0.5 * t * t), 0))
 
-    # Rounded shoulders, widest near the stem, a long taper and a small sharp tip.
+    # Rounded shoulders, widest near the stem, a gentle taper and a blunt, round tip. Descriptions of Indonesian
+    # cabe rawit give the same: tip and base "tumpul" (blunt), about three times as long as it is thick.
     def girth(t, a):
-        base = fat * (smooth(-0.14, 0.13, t) ** 0.8) * (1 - 0.70 * smooth(0.18, 1.12, t) - 0.12 * t)
-        end = math.sqrt(max(0, 1 - max(0, (t - 0.80) / 0.20) ** 2.1))
+        base = fat * (smooth(-0.14, 0.13, t) ** 0.8) * (1 - 0.48 * smooth(0.15, 1.05, t) - 0.05 * t)
+        end = math.sqrt(max(0, 1 - max(0, (t - 0.89) / 0.11) ** 2))
         dent = noise.noise(Vector((t * 4.2 + shift, math.cos(a) * 0.8, math.sin(a) * 0.8)))
         return max(0.0006, base * end * (1 + 0.075 * dent))
 
@@ -114,7 +115,7 @@ def build(kind, seed):
         back = 1 - t
         return Vector((joint + 0.012 - (kind["share"] + 0.012) * back, kind["stem"] * back ** 2 * 0.62, 0.05 * back * back))
 
-    tube(body, girth, skin)
+    tube(body, girth, skin, 360)
     tube(stem, lambda t, a: 0.0135 + 0.007 * smooth(0.55, 1, t) + 0.006 * smooth(0.06, 0, t) + 0.0012 * math.sin(5 * a), stalk, 90, 40)
     # The cap: a small cup with five blunt teeth that sits on the shoulders, on the body's own line.
     lean = (body(0.01) - body(0)).normalized()

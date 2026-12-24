@@ -6,7 +6,7 @@ import { CABE, CHILLIES, LINES, PILE } from "./content.js";
 import { createHand } from "./hand.js";
 import { seen } from "./gerobak.js";
 import { smooth } from "./opening.js";
-import { behind, chilliLine, heapTop, layout } from "./layout.js";
+import { behind, chilliLine, heapSpot, layout } from "./layout.js";
 import { WMIN, giveWay } from "./type.js";
 
 const TURN = 8; // the bakwan between the lines; layout.js says where
@@ -24,7 +24,7 @@ function bakwanAt(v, h, e, b, out) {
   const REST = layout(h, e).bite;
   const fall = clamp((v - CABE - 84) / 42, 0, 1);
   const on = smooth(PILE + 14, PILE + 92, v);
-  const top = heapTop("bakwan", h, e, b, out);
+  const top = heapSpot("bakwan", h, e, b, out);
   const y = mix(-420, REST.y, fall * fall * (1.6 - 0.6 * fall));
   // On its way to the heap it first lifts a little.
   const hop = 150 * Math.sin(Math.PI * clamp(on * 1.25, 0, 1));
