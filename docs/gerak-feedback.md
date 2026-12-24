@@ -86,8 +86,29 @@ The site names its covered stills `coveredStill` with an opacity limit and runs 
 
 ## Round 2, from 2026-12-22: the new site in `web/`
 
-**Status 2026-12-23:** gerak fixed items 8, 16, 17, 19, 20 and most of 23 (its PRs 40 and 45), and the page runs on gerak's
-own build again. The other items are open. New findings are added here while the site is built.
+**Status 2026-12-24:** the page runs on gerak's own build, with items 8, 16, 17, 19, 20, 28, 30 and most of 23 fixed (its
+PRs 40, 45 and 54). [gerak PR 55](https://github.com/chahyasantoso/gerak/pull/55) answers most of the rest. It is not merged
+yet, and the site does not use it yet:
+
+| Item | In gerak PR 55 | What the site could drop |
+| --- | --- | --- |
+| 9, 25: dragging | `createHand` in the module, `drag` on the page: a finger rests to pick up, and a swipe scrolls | its own grip, hand and touch code |
+| 10: one calculation for a whole word | `engine.deriveAll` | a derive for each letter |
+| 11: jumps of the script itself | the check names them in `notes` and does not count them (410 findings became 22) | |
+| 12: a slow module check | its passes play at the same time: about 18 s instead of 62 for `check/motion.json` | |
+| 13: inputs that come and go | `engine.group()`, with `join` and `leave` | the `touch` element that stands in for a piece |
+| 15: a real session that crashes | the numbers up to then are kept, and the burst is named | |
+| 21, 26, 27: what a phone draws cheaply | engine.md, "On a phone" | |
+| 22: slow frames on a phone | `createFrameRecorder` and `showFrames` | `rekam.js` |
+| 29: a window over still content | a recipe with `derive` in engine.md | |
+| 31: what is drawn ahead costs time | `"ahead"` lets go by itself after 250 ms | the 250 ms timer in `page.js` |
+
+Also in it: `obeyReducedMotion(engine)`, one line in place of the page's `calm` branches, and the page check gets past the
+loading screen, where it had been stuck.
+
+Still open: a camera for a set of elements (14), telling a module what device it runs on (24), a check that counts drawing
+tasks (26) or hides a part of the view as an address bar does (27), a warning for what keeps moving unseen (18), and a very
+small build for a loading screen (29). New findings are added here while the site is built.
 
 ### 8. A page with a derived element never stops redrawing
 

@@ -96,7 +96,8 @@ SOLID, DRY, clean architecture.
 
 gerak is the user's own library at `C:\Data\dev\gerak`, linked by npm (`"gerak": "file:../gerak"`), so `npx gerak` runs here.
 From `web/`: `npx gerak check motion.js check/motion.json`. From the repo root:
-`npx gerak check . web/index.html web/check/page.json --sheet <picture>`. Read the sheet as well as the report. When the
+`npx gerak check . web/index.html web/check/page.json --sheet <picture>`. Read the sheet as well as the report. The page check
+needs gerak with [PR 55](https://github.com/chahyasantoso/gerak/pull/55): before it, the check stops at the loading screen. When the
 timeline changes, the scroll steps in both files change too. `web/make/` has the Blender scripts of the bag, the strainer,
 the cart's wheel and the small green cabe rawit (`rawit.py`, which runs with `pip install bpy pillow`, no Blender needed).
 
