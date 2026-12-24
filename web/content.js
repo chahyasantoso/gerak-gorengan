@@ -119,15 +119,23 @@ export const LINES = [
   { text: "SATU GIGIT,", left: 40, right: 1372, top: 128, mid: 105, size: 296, ink: "#fffdf4" },
   { text: "SATU CABE.", left: 52, right: 1138, top: 530, mid: 105, size: 296, ink: "#c9f20a" },
 ];
-// Each chilli: picture, length, where it comes to rest (its middle, on a 900-unit-tall stage), and
-// how it flies in: `lane` its height, `lead` how far ahead of the red's edge. `wide` is its place off a phone.
+// The chillies: a handful of small green cabe rawit. Each: picture, length with its stem, where it comes to rest (its
+// middle, on a 900-unit-tall stage), and how it flies in: `lane` its height, `lead` how far ahead of the red's edge.
+// `tall` is its place on a phone: above 100 from the top, below 700 around the space under the words (830 is its middle),
+// with its own turn where it needs one.
 export const CHILLIES = [
-  { img: 1, w: 380, x: 520, y: 62, turn: 14, lane: 130, lead: -60 },
-  { img: 2, w: 420, x: 1222, y: 412, turn: -24, lane: 455, lead: -300 },
-  { img: 3, w: 300, x: 1330, y: 822, wide: { x: 1318, y: 532 }, turn: 160, lane: 700, lead: -120 },
-  { img: 2, w: 400, x: 92, y: 410, turn: -38, lane: 330, lead: -230 },
-  { img: 1, w: 440, x: 860, y: 832, turn: 6, lane: 590, lead: -40 },
-  { img: 3, w: 380, x: 280, y: 838, turn: -12, lane: 820, lead: -210 },
+  { img: 1, w: 236, x: 478, y: 60, turn: 16, tall: [806, 84], lane: 130, lead: -60 },
+  { img: 2, w: 224, x: 1212, y: 408, turn: -26, tall: [1078, 352, -66], lane: 455, lead: -300 },
+  { img: 3, w: 232, x: 1322, y: 474, turn: 158, tall: [1052, 498], lane: 690, lead: -120 },
+  { img: 4, w: 230, x: 84, y: 380, turn: -40, tall: [362, 350, -112], lane: 330, lead: -230 },
+  { img: 3, w: 240, x: 846, y: 842, turn: 8, tall: [668, 800], lane: 590, lead: -40 },
+  { img: 2, w: 228, x: 262, y: 836, turn: -14, tall: [452, 786], lane: 820, lead: -210 },
+  { img: 4, w: 216, x: 652, y: 46, turn: -168, tall: [1016, 92], lane: 210, lead: -190 },
+  { img: 1, w: 220, x: 170, y: 446, turn: 24, tall: [410, 506], lane: 400, lead: -90 },
+  { img: 2, w: 214, x: 1010, y: 822, turn: -152, tall: [1024, 776], lane: 760, lead: -330 },
+  { img: 1, w: 226, x: 1270, y: 580, turn: -6, tall: [962, 838], lane: 530, lead: -170 },
+  { img: 3, w: 218, x: 420, y: 850, turn: 170, tall: [392, 846], lane: 870, lead: -80 },
+  { img: 4, w: 222, x: 1226, y: 664, turn: 12, tall: [812, 846], lane: 270, lead: -350 },
 ];
 
 // The pile. A heap's `x` is its middle, `drop` how far its foot stands below the screen's bottom edge
