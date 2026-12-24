@@ -1,6 +1,6 @@
 # Handover: gorengan website
 
-Read this first. The site is `web/`. On 2026-12-23 everything it does not use was removed, at the user's wish: the site
+Read this first. The site is `web/`. How it looks, moves and speaks is in [DESIGN.md](../DESIGN.md). On 2026-12-23 everything it does not use was removed, at the user's wish: the site
 before it (`site/`), the prototypes (`explore/`, `bold/`), their pictures and clips (`asset/`, `assets/`, `work/`), the old
 scene plan, and the unbaked bag, cart and chilli pictures. All of it is in git at `45d400f`
 (`git checkout 45d400f -- <path>` brings a file or folder back).
