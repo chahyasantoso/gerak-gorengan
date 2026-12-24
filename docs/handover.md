@@ -50,6 +50,33 @@ drawn ahead in their place soon after the site opens, too faint to see, then wai
 `?polos` for the plain page. On 2026-12-24, simulated phone with a 4x slower processor, until the loading screen was gone: slow 4G
 (1.6 Mbit/s) 16.0 s before and 6.4 s after, 4G (9 Mbit/s) 5.7 s and 3.8 s.
 
+## The server (orders, order page, dashboard)
+
+Built on 2026-12-24 at the user's wish; not online yet. The plan with its reasons is the PRD
+(https://claude.ai/artifact/XPNwmvEvaPLe5xeYHGj3U6). `server/` is one Cloudflare Worker that serves `web/` and an API, with a D1
+database and one Durable Object class for live updates. The user's standing rules for it: security first, readable code, KISS,
+SOLID, DRY, clean architecture.
+
+- **How an order goes:** the site (`web/ordering.js`) makes a random id, puts its link in the WhatsApp message, and saves the order on
+  the side. WhatsApp never waits for the server; without a server the site works as before, with no link. The order's page is `/p/<id>`
+  (`web/order/`). The dashboard is `/contoh`, the open demo with sample orders, and `/dapur`, the seller's own (`web/desk/`). What both
+  screens share is in `web/shared/`.
+- **Layers in `server/src/`,** each knows only those before it: `rules/` (what an order may do; no web, no database), `actions/` (what the
+  system does), `connections/` (database, payment, live updates, login), `web/` (addresses, guards, headers). `index.js` puts
+  them together.
+- **Payment is pretend** (`connections/contoh.js`): it signs and sends a notification as a real company does. For a real
+  one, write a file with the same `name`, `create` and `read`, choose it in `index.js`, and set `PAYMENT` and its key. Nothing else changes.
+  The pretend company is refused together with the real dashboard.
+- **Safety:** the server takes prices from the menu, never from the page. Changes only come from our own pages. `/dapur`
+  needs the Cloudflare Access login, which the server checks again itself, and is shut while that is not set up. An order holds no name, number or address.
+  Limits are per visitor and minute. Pages may only load our own files, so no inline script or style there.
+- **Run it:** in `server/`: `npm install`, copy `.dev.vars.example` to `.dev.vars` and fill it in, `npm run dev`, then http://localhost:8787/ and
+  http://localhost:8787/contoh. `npm test` runs the tests in Cloudflare's own runtime.
+- **To put it online** (needs the user's Cloudflare account and yes): make the D1 database and write its id in `wrangler.jsonc`, apply the
+  migrations, set the secrets, protect `/dapur` and `/api/dapur` with Access and fill in `ACCESS_TEAM` and `ACCESS_AUDIENCE`, deploy. To
+  check then: that the login covers both addresses and leaves the rest open, and that the order link opens from WhatsApp in the browser
+  where the seller is logged in. The site's main page still has inline scripts, so its policy is looser than that of the other two.
+
 ## Run it
 
 - `python -m http.server 8777` in the repo root (launch config "site"), then http://localhost:8777/web/. Another server on port

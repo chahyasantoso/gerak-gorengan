@@ -1,0 +1,4 @@
+# Not part of the site: Cloudflare does not put these online (see server/wrangler.jsonc).
+make
+check
+menu.json

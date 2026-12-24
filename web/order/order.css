@@ -1,0 +1,245 @@
+/* The customer's order page. Its ground, word and small text go by the order's status. */
+body {
+  overflow-x: hidden;
+  background: var(--lime);
+}
+
+body:is([data-status="waiting"], [data-status="cancelled"], [data-status="lost"]) {
+  color: var(--paper);
+}
+
+#grounds div {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  z-index: -1;
+}
+
+.word {
+  color: var(--red);
+  margin: 10px var(--edge) 0;
+}
+
+[data-status="waiting"] .word {
+  color: var(--yellow);
+}
+
+[data-status="ready"] .word,
+[data-status="done"] .word {
+  color: var(--blue);
+}
+
+:is([data-status="cancelled"], [data-status="lost"]) .word {
+  color: var(--pink);
+}
+
+/* The food lies over the word's foot. */
+.scene {
+  position: relative;
+  z-index: 1;
+  width: min(86vw, 380px);
+  margin: -5vw auto 0;
+}
+
+.scene img {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.pan {
+  aspect-ratio: 2000 / 970;
+}
+
+.bag {
+  width: min(56vw, 250px);
+  aspect-ratio: 1120 / 1220;
+}
+
+.scene .back,
+.scene .front {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+
+/* gerak moves the box, the picture in it is centred on it. */
+.food {
+  position: absolute;
+}
+
+.food img {
+  width: var(--w);
+  height: auto;
+  translate: -50% -50%;
+  rotate: var(--turn);
+}
+
+.ticket {
+  padding: 14px var(--edge) 0;
+}
+
+.code {
+  margin: 0;
+  font: 900 60px/0.95 var(--display);
+  font-variation-settings: "wdth" 84;
+}
+
+.says {
+  margin: 4px 0 16px;
+  max-width: 34em;
+}
+
+.steps {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  min-height: 46px;
+  border-top: 2px solid;
+  font-weight: 700;
+}
+
+.steps li::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 2px solid;
+  border-radius: 50%;
+}
+
+.steps .was::before {
+  background: currentColor;
+}
+
+.steps .later {
+  font-weight: 500;
+}
+
+.steps time {
+  font-weight: 500;
+}
+
+.items {
+  margin: 0;
+}
+
+.items div {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+}
+
+.items dd {
+  margin: 0;
+}
+
+.items .sum {
+  align-items: baseline;
+  margin-top: 5px;
+  padding-top: 10px;
+  border-top: 2px solid;
+  font-weight: 700;
+}
+
+.sum dd {
+  font: 900 36px/1 var(--display);
+  font-variation-settings: "wdth" 84;
+}
+
+.pay {
+  margin-top: 16px;
+}
+
+.pay p {
+  margin: 10px 0 0;
+}
+
+.owed {
+  font-weight: 700;
+}
+
+/* Paper: the code to pay, and the seller's part. */
+.paper {
+  margin-top: 16px;
+  padding: 18px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.paper p {
+  margin: 0 0 12px;
+}
+
+.qr {
+  display: block;
+  width: min(100%, 240px);
+  margin: 0 auto 12px;
+}
+
+.pay .pill,
+.paper > .pill {
+  width: 100%;
+}
+
+/* On a dark ground the ink button turns to paper. */
+:is([data-status="waiting"], [data-status="cancelled"]) .pay > .pill {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.seller h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.ticket > .plain {
+  margin-top: 14px;
+}
+
+.news {
+  min-height: 1.35em;
+  padding: 14px var(--edge) 32px;
+}
+
+/* A wide window: the food left, the ticket right, both under the word. */
+@media (min-width: 800px) {
+  main {
+    display: grid;
+    grid-template-columns: 1fr minmax(380px, 460px);
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  .word {
+    grid-column: 1 / -1;
+  }
+
+  .scene {
+    position: sticky;
+    top: 24px;
+    grid-row: 2 / span 2;
+    width: min(46vw, 640px);
+    margin-top: -34px;
+  }
+
+  .scene.bag {
+    width: min(34vw, 64vh, 420px);
+  }
+
+  .ticket {
+    padding: 22px var(--edge) 0 0;
+  }
+
+  .news {
+    grid-column: 2;
+    padding-left: 0;
+  }
+}
