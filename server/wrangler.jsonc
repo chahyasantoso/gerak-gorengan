@@ -10,7 +10,7 @@
   "assets": {
     "directory": "../web",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/p/*", "/dapur", "/contoh"]
+    "run_worker_first": ["/api/*", "/p/*", "/pesanan", "/dapur", "/contoh"]
   },
 
   // DESK is where orders from the site go: "contoh", the open demo, or "dapur", the seller's own dashboard.

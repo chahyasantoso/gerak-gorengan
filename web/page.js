@@ -19,6 +19,10 @@ import { allIn, inTurn, leave, pictureReady, pictureUrl } from "./loading.js";
 import { motion } from "./motion.js";
 import { createOrdering } from "./ordering.js";
 import { createPanel } from "./panel.js";
+import { BUNGKUS_PAGE, HOME, createRoute } from "./route.js";
+import { saidOf } from "./shared/api.js";
+import { busy } from "./shared/dom.js";
+import { bag as kept } from "./shared/phone.js";
 import { QUICK_REST, REST, isPull } from "./touch.js";
 import { advance } from "./type.js";
 
@@ -278,7 +282,8 @@ const rows = make("ul", "", receipt);
 const more = make("a", "more", receipt); // under the list, back to the pile
 more.href = "#pile";
 const sum = make("p", "sum", receipt);
-const order = make("a", "order", receipt);
+const order = make("button", "order", receipt);
+order.type = "button";
 const top = make("a", "home", stage); // over the shop's name, which every section has in its own colour
 top.href = "#buka";
 top.setAttribute("aria-label", "Gorengan, kembali ke atas");
@@ -365,6 +370,8 @@ function measure() {
   stage.style.setProperty("--b", String(below));
   stage.style.setProperty("--s", String(side));
   stage.style.setProperty("--e", String(spread));
+  // The menu is as large as on the other pages, so it is no part of the stage.
+  stage.parentElement.style.setProperty("--u", String(unit));
   return true;
 }
 measure();
@@ -480,12 +487,17 @@ const scroll = scrollValue(engine, { section: track, span: "pin" });
 let scrolledAt = -Infinity;
 addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true });
 const gliding = () => performance.now() - scrolledAt < 100; // a finger that lands now only stops the page
+// Bungkus is seen: over the page, or as its end.
+const atBungkus = () => panel.isOpen() || now >= BUNGKUS + 150;
+const route = createRoute({ isThere: atBungkus, open: () => panel.set(true, started ? undefined : 0), close: () => panel.set(false) });
+let started = false; // the visitor can see the site
 scroll.onChange(() => {
   // Its own share counts from the height seen now, so it would jump a little when a phone's bar comes or goes.
   const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
   input.scroll(v);
   now = v;
   tendMarket();
+  route.follow();
   // The page stands still behind the panel, but its scrollbar can still be dragged: at the end this is no panel.
   if (panel.isOpen() && v > BUNGKUS) openBag(false);
   const there = v > PILE + 40;
@@ -504,8 +516,7 @@ const UNCOVER = 1100; // ms
 const toPile = (e) => {
   e.preventDefault();
   if (Math.abs(now - PILED) <= 60) return openBag(false);
-  const covered = panel.isOpen() || now >= BUNGKUS + 150;
-  if (!covered || reducedMotion()) {
+  if (!atBungkus() || reducedMotion()) {
     openBag(false);
     return go(PILED);
   }
@@ -522,12 +533,20 @@ top.addEventListener("click", (e) => {
   e.preventDefault();
   go(0);
 });
-more.addEventListener("click", (e) => more.target || toPile(e));
-order.addEventListener("click", (e) => {
-  if (!inBag.length) return toPile(e);
-  ordering.place(bagItems());
-  setTimeout(tell); // once the link has been followed
-});
+more.addEventListener("click", toPile);
+order.addEventListener("click", (e) => (inBag.length ? busy(order, send) : toPile(e)));
+// The bag becomes an order, and the page of that order takes over.
+async function send() {
+  order.textContent = "Sebentar...";
+  try {
+    const page = await placeOrder(bagItems());
+    kept.empty();
+    location.assign(page);
+  } catch (error) {
+    order.textContent = "Belum terkirim. Coba lagi";
+    news.textContent = saidOf(error);
+  }
+}
 
 // Drag a piece, or tap it. The point it was picked up by stays under the pointer. `restY` is where
 // the motion module counts the piece's y from. On a phone a finger that rests on the piece picks it up; where
@@ -645,15 +664,10 @@ chillies.forEach((el, k) =>
 // Picking. What is in the bag, oldest first: { name, i }.
 const inBag = [];
 let made = 0;
-const ordering = createOrdering(() => tell());
+const placeOrder = createOrdering();
 const bagItems = () => Object.fromEntries(ITEMS.map(({ id }, i) => [id, inBag.filter((p) => p.i === i).length]).filter(([, n]) => n));
 const priceOf = (i) => ITEMS[i].price;
-// Under the list: back to the pile, or once the bag was ordered, the order's page.
-function tellMore(ordered) {
-  more.textContent = ordered ? `Lihat pesanan ${ordered.code}` : "+ Ambil gorengan lagi";
-  more.href = ordered?.href ?? "#pile";
-  more.target = ordered ? "_blank" : "";
-}
+more.textContent = "+ Ambil gorengan lagi";
 function tell(message = "") {
   const total = inBag.reduce((sum, p) => sum + priceOf(p.i), 0);
   label.replaceChildren();
@@ -686,22 +700,10 @@ function tell(message = "") {
   make("span", "", sum).textContent = kinds.length ? "Total" : "Kantongnya masih kosong.";
   if (kinds.length) make("b", "", sum).textContent = rupiah(total);
   more.hidden = !kinds.length;
-  order.textContent = kinds.length ? "Pesan lewat WhatsApp" : "Ambil gorengan dulu";
-  const page = kinds.length ? ordering.pageOf(bagItems()) : null;
-  tellMore(page?.sent ? page : null);
-  if (kinds.length) {
-    const words = ["Halo, saya mau pesan gorengan:", ...kinds.map((k) => `${k.n} ${k.it.label.toLowerCase()}`), `Total ${rupiah(total)}`];
-    if (page) words.push(`Lihat pesanan: ${page.href}`);
-    order.href = `https://wa.me/${SHOP.phone ?? ""}?text=${encodeURIComponent(words.join("\n"))}`;
-    order.target = "_blank";
-    order.rel = "noopener";
-  } else {
-    order.href = "#pile";
-    order.removeAttribute("target");
-  }
+  order.textContent = kinds.length ? "Pesan" : "Ambil gorengan dulu";
+  kept.keep(bagItems());
   if (message) news.textContent = `${message} ${inBag.length} potong, ${rupiah(total)} rupiah.`;
 }
-tell();
 
 // Where a heap is seen now: its middle, and its size (1 at the pile, small in the cart).
 function heapSeen(i) {
@@ -752,6 +754,20 @@ function dig(p) {
   if (above) room.insertBefore(nodes.get(p.name), nodes.get(above.name));
   input.nest(p.name, p.i, inBag.length - 1 - at);
 }
+// Puts in the bag what the phone remembers, without a show: when the page opens, or is come back to from an order.
+function refill() {
+  const items = kept.items();
+  if (made && JSON.stringify(items) === JSON.stringify(bagItems())) return;
+  for (const p of inBag.splice(0)) if (!p.buried) forget(p, 0);
+  ITEMS.forEach(({ id }, i) => {
+    for (let n = items[id] ?? 0; n > 0; n--) inBag.push({ i, look: `${id}-${1 + (n % 3)}`, buried: true });
+  });
+  input.filled(inBag.length);
+  inBag.slice(-9).forEach(dig);
+  tell();
+}
+refill();
+addEventListener("pageshow", ({ persisted }) => persisted && refill());
 const lastOf = (i) => inBag.findLast((p) => p.i === i);
 // A tap on a line of the list: the last piece of that kind jumps out of the bag, comes close, and drops back in.
 const SHOWN = 1250; // ms
@@ -790,7 +806,10 @@ function takeOut(i) {
 }
 function openBag(to) {
   if (to === panel.isOpen() || (to && now > BUNGKUS)) return;
-  if (to) scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
+  if (to) {
+    scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
+    route.push();
+  }
   panel.set(to);
 }
 let covering = 0;
@@ -806,6 +825,7 @@ function slide(open, ms) {
   if (open) covering = setTimeout(cover, (ms ?? OPEN) * 0.44, true);
   else {
     cover(false);
+    route.leave();
   }
   tendMarket(1500 + (ms ?? SHUT));
   end.inert = !open && now < BUNGKUS + 150;
@@ -916,21 +936,37 @@ opened.then(() => (anew ? inTurn(later) : Promise.all(first))).then(readShapes);
 // The bakwan of the loading screen becomes the one in the wok, which is not shown until then.
 const fried = foods[ITEMS.findIndex((it) => it.id === "bakwan")];
 function wokSpot() {
-  if (now > 20) return undefined;
+  if (now > 20 || panel.isOpen()) return undefined;
   fried.firstChild.style.visibility = "hidden";
   const box = fried.getBoundingClientRect(); // a point: its centre
   const { a } = new DOMMatrix(getComputedStyle(fried).transform);
   const { w } = ITEMS.find((it) => it.id === "bakwan");
   return { x: box.left, y: box.top, rotate: parseFloat(fried.style.getPropertyValue("--turn")) || 0, width: w * a * unit };
 }
+// The menu comes once the site is there.
+async function addNav() {
+  const { createNav } = await import("./shared/nav.js");
+  createNav(stage.parentElement).addEventListener("click", (e) => {
+    const { pathname } = e.target.closest("a") ?? {};
+    if (pathname !== HOME && pathname !== BUNGKUS_PAGE) return;
+    e.preventDefault(); // both are this page
+    if (pathname === HOME) {
+      openBag(false);
+      go(0);
+    } else if (!atBungkus()) openBag(true);
+  });
+}
 ready(
-  opened.then(() =>
-    leave({
+  opened.then(() => {
+    route.start();
+    return leave({
       engine,
       wokSpot,
       onOpen: () => {
         performance.measure("situs-terbuka", { start: 0 }); // how long the visitor waited for the site itself
         document.getElementById("polos").remove();
+        started = true;
+        addNav();
         input.enter();
       },
       onLand: () => {
@@ -938,8 +974,8 @@ ready(
         input.light();
         if (now < 20) input.shake();
       },
-    }),
-  ),
+    });
+  }),
 );
 
 const rekam = new URLSearchParams(location.search).get("rekam");

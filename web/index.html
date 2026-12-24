@@ -6,17 +6,17 @@
     <meta name="theme-color" content="#c9f20a" />
     <!-- isi:kepala -->
 <title>Gorengan. Digoreng sedikit-sedikit, dari sore sampai habis</title>
-<meta name="description" content="Pisang goreng, bakwan, cireng, tahu isi, risoles dan mendoan, digoreng sedikit-sedikit dari sore sampai habis. Cabe rawitnya gratis. Pesan lewat WhatsApp.">
+<meta name="description" content="Pisang goreng, bakwan, cireng, tahu isi, risoles dan mendoan, digoreng sedikit-sedikit dari sore sampai habis. Cabe rawitnya gratis. Pesan dari sini, ambil di gerobak.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="gorengan.">
 <meta property="og:locale" content="id_ID">
 <meta property="og:title" content="Gorengan. Digoreng sedikit-sedikit, dari sore sampai habis">
-<meta property="og:description" content="Pisang goreng, bakwan, cireng, tahu isi, risoles dan mendoan, digoreng sedikit-sedikit dari sore sampai habis. Cabe rawitnya gratis. Pesan lewat WhatsApp.">
+<meta property="og:description" content="Pisang goreng, bakwan, cireng, tahu isi, risoles dan mendoan, digoreng sedikit-sedikit dari sore sampai habis. Cabe rawitnya gratis. Pesan dari sini, ambil di gerobak.">
 <!-- /isi:kepala -->
     <link rel="icon" href="img/bakwan-mula.webp" />
     <!-- The page has two forms. In the HTML is the plain page (.polos), written by make/build.mjs from menu.json: all there
-         is to read, and an order form that needs no script. A browser that can run the site proper gets `js` on <html>
+         is to read. Ordering needs the script. A browser that can run the site proper gets `js` on <html>
          here: it hides the plain page and starts with the loading screen. ?polos in the address shows the plain page. -->
     <script>
       if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap") && !/[?&]polos/.test(location.search))
@@ -39,6 +39,10 @@
       .js .polos,
       html:not(.js) .track {
         display: none;
+      }
+      /* Coming back from an order: that page fades into this one. The other way round is in shared/nav.css. */
+      @view-transition {
+        navigation: auto;
       }
 
       /* The plain page. One color a section, one huge word from edge to edge, one picture over its foot. Sizes are in
@@ -230,26 +234,6 @@
         width: 50px;
         height: 42px;
         object-fit: contain;
-      }
-      .polos label {
-        display: block;
-        margin-bottom: 10px;
-        font-weight: 700;
-      }
-      .polos textarea {
-        display: block;
-        width: 100%;
-        margin-bottom: 16px;
-        padding: 14px 16px;
-        border: 2px solid #17120c;
-        border-radius: 0;
-        background: #fffdf4;
-        color: #17120c;
-        font: 500 18px/1.6 "Schibsted Grotesk", system-ui, sans-serif;
-        resize: vertical;
-      }
-      .polos form .tombol {
-        width: 100%;
       }
       .polos dt {
         font-size: 16px;
@@ -514,7 +498,7 @@
         for (const file of [
           "vendor/gerak.browser.js", "bungkus.js", "cabe.js", "content.js", "gerobak.js", "hand.js",
           "layout.js", "loading.js", "menu.js", "metrics.js", "motion.js", "opening.js", "ordering.js",
-          "panel.js", "pile.js", "reviews.js", "touch.js", "travel.js", "type.js",
+          "panel.js", "pile.js", "reviews.js", "route.js", "shared/api.js", "shared/dom.js", "shared/phone.js", "touch.js", "travel.js", "type.js",
         ])
           ask({ rel: "modulepreload" }, file);
         const foods = ["pisang", "bakwan", "cireng", "tahu", "risoles", "mendoan"];
@@ -697,7 +681,7 @@
 <p class="merek">gorengan.</p>
 <h1 class="kata" style="color:#e5200f"><span class="baca">Gorengan</span><span style="--p:23.50;--l:18.29;--w:84.8" aria-hidden="true">GORENGAN</span></h1>
 <p class="kabar">Digoreng sedikit-sedikit, dari sore sampai habis.</p>
-<p class="jalan"><a class="tombol" href="#pesan">Pesan lewat WhatsApp</a> <a class="tombol garis" href="#pisang">Lihat menunya</a></p>
+<p class="jalan"><a class="tombol" href="#pesan">Harga dan alamat</a> <a class="tombol garis" href="#pisang">Lihat menunya</a></p>
 <div class="wajan" role="img" aria-label="Enam macam gorengan di wajan penuh minyak panas">
 <picture style="left:0%;top:0%;width:100%;"><source type="image/avif" srcset="img/wok.avif"><img src="img/wok.webp" width="2000" height="970" alt="" fetchpriority="high"></picture>
 <picture style="left:30.62%;top:10.39%;width:29.95%;transform:rotate(-14deg) scaleY(.82)"><source type="image/avif" srcset="img/tahu.avif"><img src="img/tahu.webp" width="620" height="381" alt=""></picture>
@@ -775,29 +759,22 @@
 <p class="merek">gorengan.</p>
 <h2 class="kata" style="color:#e5200f"><span style="--p:24.94;--l:18.29;--w:92.1">BUNGKUS!</span></h2>
 <div class="dua">
-<form action="https://wa.me/" method="get">
+<div>
 <ul><li><picture><source type="image/avif" srcset="img/pisang-1.avif"><img src="img/pisang-1.webp" width="50" height="42" alt="" loading="lazy" decoding="async"></picture><span>Pisang goreng</span><span>2.000</span></li>
 <li><picture><source type="image/avif" srcset="img/bakwan-1.avif"><img src="img/bakwan-1.webp" width="50" height="42" alt="" loading="lazy" decoding="async"></picture><span>Bakwan</span><span>1.500</span></li>
 <li><picture><source type="image/avif" srcset="img/cireng-1.avif"><img src="img/cireng-1.webp" width="50" height="42" alt="" loading="lazy" decoding="async"></picture><span>Cireng</span><span>1.500</span></li>
 <li><picture><source type="image/avif" srcset="img/tahu-1.avif"><img src="img/tahu-1.webp" width="50" height="42" alt="" loading="lazy" decoding="async"></picture><span>Tahu isi</span><span>2.000</span></li>
 <li><picture><source type="image/avif" srcset="img/risoles-1.avif"><img src="img/risoles-1.webp" width="50" height="42" alt="" loading="lazy" decoding="async"></picture><span>Risoles</span><span>2.500</span></li>
 <li><picture><source type="image/avif" srcset="img/mendoan-1.avif"><img src="img/mendoan-1.webp" width="50" height="42" alt="" loading="lazy" decoding="async"></picture><span>Mendoan</span><span>1.500</span></li></ul>
-<label for="tulis">Mau berapa? Tulis jumlahnya, yang lain biarkan kosong.</label>
-<textarea id="tulis" name="text" rows="7">Halo, saya mau pesan gorengan:
-Pisang goreng: 
-Bakwan: 
-Cireng: 
-Tahu isi: 
-Risoles: 
-Mendoan: </textarea>
-<button class="tombol">Pesan lewat WhatsApp</button>
-</form>
+<p>Pesan dari sini butuh JavaScript. Tanpa itu, langsung saja ke gerobaknya.</p>
+</div>
 <dl><dt>Mangkal di</dt><dd>Jl. Nama Jalan No. 1</dd><dt>Buka</dt><dd>Setiap hari, 15.00⁠–⁠21.00</dd></dl>
 </div>
 </section>
 </main>
 <!-- /isi:polos -->
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="shared/nav.css" />
     <!-- The site proper. page.js builds it, and takes the plain page away. -->
     <main class="track" id="track">
       <div class="view">

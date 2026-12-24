@@ -499,6 +499,34 @@ body {
   height: 44px;
 }
 
+/* The menu (shared/nav.css) stands across from the shop's name, and makes room for the panel's X. */
+.nav {
+  --px: calc(var(--u) * 1px);
+  position: absolute;
+  right: calc(40 * var(--px));
+  top: calc(54 * var(--px));
+  translate: 0 -50%;
+  transition: right 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.is-narrow ~ .nav {
+  top: calc(72 * var(--px));
+}
+
+.has-panel:not(.is-stand-in) ~ .nav {
+  right: calc(96 * var(--px));
+}
+
+.is-narrow.has-panel:not(.is-stand-in) ~ .nav {
+  right: calc(136 * var(--px));
+}
+
+/* Next to the X a phone has no room for a word: only the three lines stay. */
+.is-narrow.has-panel:not(.is-stand-in) ~ .nav .nav-knob {
+  gap: 0;
+  font-size: 0;
+}
+
 /* The panel's X, at its top right; seen only while it is open. Not `visibility`: the X
    takes the keyboard before it is in sight. */
 .shut {
@@ -808,16 +836,16 @@ body {
 
 .order {
   display: block;
+  width: 100%;
   margin-bottom: 14px;
+  padding: 0;
+  border: 0;
   border-radius: 34px;
   background: var(--ink);
   color: #c9f20a;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 68px;
-  text-align: center;
-  text-decoration: none;
+  font: 700 22px/68px var(--text);
   pointer-events: auto;
+  cursor: pointer;
 }
 
 .order:hover {

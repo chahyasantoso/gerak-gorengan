@@ -388,11 +388,11 @@ seller. Short sentences, everyday words.
 - **Terms:** *ambil* (pick), *kantong* (the bag), *bungkus* (the order), *potong* (a piece), *cabe rawit*.
 - **BIKIN NAGIH is the only tagline.**
 - **Capitals** only for the huge words and the shop's name. Everything else is in sentence case.
-- **Buttons say what happens:** "Pesan lewat WhatsApp", "+ Ambil gorengan lagi", "Masuk duluan".
+- **Buttons say what happens:** "Pesan", "+ Ambil gorengan lagi", "Masuk duluan".
 - **Empty and error states stay in character and offer a way on:** "Kantongnya masih kosong." with "Ambil gorengan dulu";
   "Sinyalnya pelan, ya?" with "Masuk duluan"; "Kompornya tidak mau menyala." with "Coba lagi".
 - **Prices** use a dot and no "Rp": 2.000. Times use a dot: 15.00–21.00.
-- **Fillers:** the prices, reviews, address, hours and WhatsApp number are made up until chahya decides them. Never present
+- **Fillers:** the prices, reviews, address and hours are made up until chahya decides them. Never present
   them as real.
 
 ## Components
@@ -404,8 +404,10 @@ seller. Short sentences, everyday words.
   different papers: paper, yellow or lime.
 - **Order list.** One row per kind: small picture, name and count, price, X. The row shows the piece; the X takes out one.
   An ink line stands above each row and above the total.
-- **Under the list**, in this order: "+ Ambil gorengan lagi" (outlined pill; "Lihat pesanan K7P4" once the bag was ordered), the total, "Pesan lewat WhatsApp" (ink pill). The
+- **Under the list**, in this order: "+ Ambil gorengan lagi" (outlined pill), the total, "Pesan" (ink pill). The
   ink pill is the one main action. With an empty bag the outlined pill is gone and the ink one says "Ambil gorengan dulu".
+- **Menu button.** A square paper label at the top right of every page but the dashboard: three lines and "Menu", or how the newest order
+  stands ("Digoreng"). It opens a paper list of three pages in the huge typeface. Beside the panel's X on a phone only the lines stay.
 - **X button.** An ink circle with a lime X, red on hover. 44 units to close the panel (80 on a phone); 28 in the list (44 on
   a phone), where what a finger can hit is larger than what is seen.
 - **Review card.** Five ink stars, the quote, the name. Cards come up left and right of the cart in turn, on paper, yellow and
@@ -431,15 +433,15 @@ Without JavaScript the visitor gets the same shop as one ordinary, still page: `
 
 - One section per scene, in the story's order. The pile and the cart are one section, BIKIN NAGIH.
 - Each section has its ground, the shop's name, the huge word from edge to edge and the food over the word's foot.
-- The buttons are real links from the start: "Pesan lewat WhatsApp" and "Lihat menunya".
-- You order by writing the numbers into a ready-made message, in a square paper field with an ink line.
+- The buttons are real links from the start: "Harga dan alamat" and "Lihat menunya".
+- You cannot order there. Under the prices it says so, and sends you to the cart.
 - Nothing moves. Its sizes are in real pixels and in shares of the window's width, not in stage units.
 
 A change to a scene's color, word or copy must show on both.
 
-## The order page and the dashboard
+## The order page, Pesanan and the dashboard
 
-Two screens beside the story: the customer's order (`/p/...`, `web/order/`) and the seller's orders (`/contoh` and `/dapur`, `web/desk/`).
+Three screens beside the story: the customer's order (`/p/...`, `web/order/`), their list (`/pesanan`, `web/pesanan/`) and the seller's orders (`/contoh` and `/dapur`, `web/desk/`).
 Same colors, type, voice and shapes, with these differences:
 
 - They are tools, so they scroll like ordinary pages, and sizes are in real pixels, not stage units (`web/shared/base.css`).
@@ -447,18 +449,22 @@ Same colors, type, voice and shapes, with these differences:
 
 | Status | Word | Ground | Word's color | Small text |
 |---|---|---|---|---|
+| How to pay is not chosen | SATU LAGI | blue | yellow | paper |
 | Waiting for the seller | TUNGGU YA | blue | yellow | paper |
 | Being fried | DIGORENG | lime | red | ink |
 | Ready | SIAP! | pink | blue | ink |
 | Finished | SELESAI | lime | blue | ink |
 | Cancelled | BATAL | navy | pink | paper |
 | No such order | LHO? | navy | pink | paper |
+| Pesanan, the customer's list | PESANAN | lime | red | ink |
 | Dashboard | PESANAN | pink | blue | ink |
 
 - When the status changes, the new ground rises from below with its round edge, the letters jump one after another, and the gorengan drop in.
   A new order drops onto the dashboard and makes PESANAN jump.
-- On the dashboard an order is a paper card, square and straight, with a colored tag: yellow "Belum pasti", red "Digoreng",
+- In a list an order is a paper card, square and straight, with a colored tag: yellow "Belum dibayar" and "Menunggu", red "Digoreng",
   lime "Siap diambil". Orders that have ended are lines, not cards.
+- Whoever still has to choose how to pay finds that first, above the steps. A pill with two lines says what comes of it.
+- From page to page the new one rises from below with a round edge, like the grounds.
 - One ink pill for the next step, an outlined pill for "Sudah dibayar". "Batal" is only underlined text and asks "Yakin batal?" first.
 - On blue and navy the ink pill turns to paper.
 - Whatever is pretend says so: "Contoh" at the top, "(contoh)" on the button.
@@ -472,7 +478,7 @@ Same colors, type, voice and shapes, with these differences:
 - Don't use gradients, tints, glass or outlines on the grounds and words.
 - Don't bring in a third typeface or a middle heading size.
 - Don't put the food or small copy in boxes. Only tags, reviews and the bag's label are paper.
-- Don't add a header, a menu bar or a footer. The shop's name and the bag are the only fixed things.
+- Don't add a header, a menu bar or a footer. The shop's name, the menu button and the bag are the only fixed things.
 - Don't let the pasar malam photo fill the screen.
 
 ### Known gaps

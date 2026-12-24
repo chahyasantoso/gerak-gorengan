@@ -163,6 +163,4 @@ export function hoursOf({ days, open, close }) {
   const when = days.length === 7 ? "Setiap hari" : days.map((day) => DAYS[day]).join(", ");
   return `${when}, ${open}\u2060\u2013\u2060${close}`;
 }
-// While `phone` is null the order button opens WhatsApp with the order written out and lets the visitor choose who
-// gets it. `phone` is digits only, with the country code: "62812...".
-export const SHOP = { phone: MENU.shop.phone, address: MENU.shop.address, hours: hoursOf(MENU.shop.hours) };
+export const SHOP = { address: MENU.shop.address, hours: hoursOf(MENU.shop.hours) };

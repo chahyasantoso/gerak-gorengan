@@ -8,8 +8,10 @@
     <title>Pesanan. gorengan.</title>
     <link rel="preload" href="/font/anybody.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/shared/base.css" />
+    <link rel="stylesheet" href="/shared/nav.css" />
+    <link rel="stylesheet" href="/shared/card.css" />
     <link rel="stylesheet" href="/desk/desk.css" />
-    <script type="module" src="/desk/desk.js"></script>
+    <script type="module" blocking="render" src="/desk/desk.js"></script>
   </head>
   <body>
     <header class="top">
@@ -21,9 +23,13 @@
       <dl id="sums" class="sums"></dl>
       <div class="bar">
         <p id="news" class="news" role="status"></p>
-        <button id="arrive" class="pill quiet" type="button" hidden>Pesan WA masuk (contoh)</button>
+        <button id="bell" class="pill quiet" type="button">Nyalakan bunyi</button>
       </div>
       <section id="open" class="cards" aria-label="Yang sedang berjalan"></section>
+      <details id="unsure-box" class="unsure" hidden>
+        <summary>Belum pasti (<span id="unsure-count"></span>)</summary>
+        <div id="unsure" class="cards"></div>
+      </details>
       <section id="past" class="past" aria-labelledby="past-title" hidden>
         <h2 id="past-title">Sudah selesai</h2>
         <ul id="ended"></ul>
