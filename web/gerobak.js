@@ -5,12 +5,8 @@ import { CART, GEROBAK, HEAPS } from "./content.js";
 import { WIPED, wayAt } from "./mampir.js";
 import { CLOSER, across, growth, layout, standAt } from "./layout.js";
 import { smooth } from "./opening.js";
-import { CAPIT } from "./version.js";
 
-// The cart's counter, from the pile's bottom edge: below it at first, then up to where the heaps'
-// feet are on the shelf.
-const FOOT = -26;
-const foot = (out) => mix(20, FOOT, smooth(0, 0.3, out));
+const FOOT = -26; // the cart's counter, from the bottom edge of the pile that stands on its shelf
 const first = HEAPS[0];
 const end = HEAPS[HEAPS.length - 1];
 const WINDOW = (CART.inside[2] - CART.inside[0]) * 0.985;
@@ -41,23 +37,21 @@ export function cameraAt(v, room, open = 0) {
     oy: y + (open / 2) * out - h + k * (h + oy - cart.foot - (open / 2) * out),
   };
 }
-// The cart as the camera starts to back away: its size, and `x` its middle. It is nearer than the pile, so it comes in from
-// further outside the screen. In the claw machine it is the machine's deck that turns out to be the cart, so it starts
-// large enough for its posts and its roof to be out of sight.
+// The cart as the camera starts to back away: its size, and `x` its middle. The claw machine's deck
+// turns out to be the cart, so it starts right there, large enough for its posts and its roof to be out of sight.
 export function cartNear({ h, e, s }) {
   const { cart, machine } = layout(h, e);
   const { middle, size } = reach(e, cart.scale);
   const same = cart.scale / size; // as near as the pile
-  if (!CAPIT) return { x: middle, same, scale: 1.6 * same };
   const aside = 740 + s + Math.abs(middle - 720);
   return { x: middle, same, scale: Math.max(1.1 * same, aside / (WINDOW / 2), (h - machine.deck + 20) / (CART.counter - CART.inside[1])) };
 }
 export const RAIL = CART.inside[3] + 1 - CART.counter; // the top of its body, below the counter
-export const SHOWS = CAPIT ? 14 : 6; // over how much scrolling it appears
+export const SHOWS = 14; // over how much scrolling it appears
 
-// In the claw machine the heaps stand behind the deck, `lift` higher. While the camera backs away the cart keeps to them:
-// from where the deck is, its counter sinks to where their feet are.
-function footInMachine({ h, e }, open, near, out) {
+// The cart's counter, from the screen's bottom edge. At the pile the heaps stand behind the deck, `lift` higher. While the
+// camera backs away the cart keeps to them: from where the deck is, its counter sinks to where their feet are.
+function counterAt({ h, e }, open, near, out) {
   const { deck, lift } = layout(h, e).machine;
   const high = 1 - standAt(e, out);
   return (open - lift) * high + mix(lift - deck - RAIL * near, FOOT, smooth(0, 0.3, out));
@@ -76,16 +70,15 @@ export function gerobak({ engine, node, page, view, bar, cam }) {
   engine.derive(node("market"), [cam], (c) => ({ x: -0.036 * c.roll, scale: 1.3 - 0.3 * c.out }));
   const front = engine.derive(node("cart"), [page, cam, view, bar], ({ v }, c, room, { open }) => {
     const { x, same, scale } = cartNear(room);
-    const down = CAPIT ? footInMachine(room, open, scale, c.out) : foot(c.out);
     return {
-      ...seen(c, room.h, x, room.h + down),
+      ...seen(c, room.h, x, room.h + counterAt(room, open, scale, c.out)),
       scale: c.k * mix(scale, same, c.out),
       opacity: smooth(GEROBAK, GEROBAK + SHOWS, v),
     };
   });
-  // The claw machine's deck hides the shelf inside, and the posts at the back are out of sight, until the camera backs away.
+  // The deck hides the shelf inside, and the posts at the back are out of sight, until the camera backs away.
   engine.derive(node("cart-back"), [front, cam], (f, c) => {
-    const near = CAPIT ? 1 - smooth(0, 0.25, c.out) : 0;
+    const near = 1 - smooth(0, 0.25, c.out);
     return { ...f, y: f.y + RAIL * near * f.scale, scale: f.scale * (1 + 0.35 * near) };
   });
   // The wheel turns as far as the cart has rolled: 232 is its radius in the picture.

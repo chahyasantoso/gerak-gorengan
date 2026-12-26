@@ -1,4 +1,4 @@
-// The claw of the claw machine (version.js). It hangs on a cord from a trolley that is out of sight above the screen.
+// The claw of the claw machine at the pile. It hangs on a cord from a trolley that is out of sight above the screen.
 // It rides in from the left once the pile is nearly ready, and is gone at the right before the camera backs away.
 // Its places are stage units, as the heaps' are. What it does, and when, is up to mesin.js: every move here returns how long
 // it takes, in ms.

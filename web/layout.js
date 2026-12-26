@@ -4,7 +4,6 @@
 import { clamp, mix } from "gerak/moves";
 import { CART, CLOSE, FLOAT, FOOD_Y, HEAPS, ITEMS, LINES, PICK_WORD, PRAISE, STAGE, TITLE, VISIT, WORD } from "./content.js";
 import { lengthOf, setLine } from "./type.js";
-import { CAPIT } from "./version.js";
 
 export const NARROW = { w: 780, low: 1250, shape: 0.9 }; // narrower than `shape` (width / height) is a phone
 const MID = 0.356; // from a letter box's top to the middle of its capitals, as a share of the font size
@@ -66,7 +65,7 @@ function machineAt(h, e) {
 }
 
 function make(h, e) {
-  const machine = CAPIT ? machineAt(h, e) : undefined;
+  const machine = machineAt(h, e);
   if (e >= 0) {
     const word = { size: WORD.size, mid: WORD.mid, top: WORD.top };
     // MAMPIR! is short: on a very wide window it is a little higher, so that it still reaches both edges.
@@ -209,17 +208,17 @@ export const reviewX = (k, e) => (k % 2 ? STAGE.right + e - reviewWidth(e) : STA
 export const growth = (e) => 1 + (Math.max(0, e) / 720) * 0.5;
 export const across = (x, e) => 720 + (x - 720) * (1 + Math.max(0, e) / 720);
 const STACK = {
-  bakwan: { x: 520, up: 430, w: 780, row: 0, tag: [-40, 268] },
-  mendoan: { x: 950, up: 425, w: 680, row: 0, tag: [-10, 300] },
-  cireng: { x: 490, up: 205, w: 780, row: 1, tag: [-30, 262] },
-  tahu: { x: 930, up: 205, w: 780, row: 1, tag: [-100, 312] },
-  pisang: { x: 440, up: -75, w: 780, row: 2, tag: [0, 180] },
-  risoles: { x: 860, up: -75, w: 760, row: 2, tag: [-160, 180] },
+  bakwan: { x: 520, up: 325, w: 780, row: 0, tag: [-40, 268] },
+  mendoan: { x: 950, up: 330, w: 680, row: 0, tag: [-10, 300] },
+  cireng: { x: 490, up: 110, w: 780, row: 1, tag: [-30, 262] },
+  tahu: { x: 930, up: 90, w: 780, row: 1, tag: [-100, 312] },
+  pisang: { x: 440, up: -110, w: 780, row: 2, tag: [0, 180] },
+  risoles: { x: 860, up: -110, w: 760, row: 2, tag: [-160, 180] },
 };
 export const CLOSER = 0.72;
 const together = (x, out) => 720 + (x - 720) * mix(1, CLOSER, out);
 export const rowOf = (heap, e) => (e < 0 ? STACK[heap.id].row : Number(heap.front));
-// In the claw machine they stand closer, further to the left and over the deck, until the camera backs away.
+// Until the camera backs away they make room for the machine: closer together, further to the left and over the deck.
 const beside = (x, e, { share }) => (x + e) * share - e;
 // How far the heaps have come from where they stand at the pile to where they stand in the cart.
 export const standAt = (e, out) => (e < 0 ? clamp(out / 0.7, 0, 1) : out);
@@ -227,28 +226,25 @@ const inMachine = (p, h, e, out) => {
   const M = layout(h, e).machine;
   return { x: mix(beside(p.x, e, M), p.x, out), y: p.y - M.lift * (1 - out), k: p.k * mix(M.k, 1, out) };
 };
-const STACK_UP = { bakwan: 325, mendoan: 330, cireng: 110, tahu: 90, pisang: -110, risoles: -110 };
 export function heapAt(heap, h, e, b = 0, out = 0) {
   const wide = { x: together(across(heap.x, e), out), y: h + heap.drop * growth(e) * mix(1, 0.28, out), k: growth(e) };
-  if (e >= 0) return CAPIT ? inMachine(wide, h, e, out) : wide;
-  const s = CAPIT ? { ...STACK[heap.id], up: STACK_UP[heap.id] } : STACK[heap.id];
+  if (e >= 0) return inMachine(wide, h, e, out);
+  const s = STACK[heap.id];
   const share = (1440 + 2 * e) / NARROW.w;
   const m = standAt(e, out);
   const stacked = { x: 720 + (s.x - 720) * share, y: h + b * 0.8 - s.up * clamp((h - 560) / 1000, 0.6, 1.1), k: (s.w * share) / heap.w };
-  const p = CAPIT ? inMachine(stacked, h, e, 0) : stacked;
+  const p = inMachine(stacked, h, e, 0);
   return { x: mix(p.x, wide.x, m), y: mix(p.y, wide.y, m), k: mix(p.k, 1, m) };
 }
 export function tagAt(heap, h, e, b = 0) {
   if (e >= 0) {
-    const p = { x: across(heap.tag[0], e), y: h + heap.tag[1] * growth(e), k: 1 };
-    if (!CAPIT) return p;
     const M = layout(h, e).machine;
     const [dx, up] = heap.id === "pisang" ? [120, 84] : [0, 0]; // clear of the stick
-    return { x: beside(p.x, e, M) + dx, y: h - M.deck - 62 - up + (heap.tag[1] + 92) * growth(e) * 0.82, k: 1 };
+    return { x: beside(across(heap.tag[0], e), e, M) + dx, y: h - M.deck - 62 - up + (heap.tag[1] + 92) * growth(e) * 0.82, k: 1 };
   }
   const [dx, up] = STACK[heap.id].tag;
   const p = heapAt(heap, h, e, b); // `b` moves the heaps, so their prices go along, down to the screen's edge
-  const lowest = h - 95 - (CAPIT ? layout(h, e).machine.deck + (heap.id === "pisang" ? 60 : -20) : 0);
+  const lowest = h - 95 - layout(h, e).machine.deck - (heap.id === "pisang" ? 60 : -20);
   return { x: p.x + dx, y: Math.min(p.y - up, lowest), k: 1.55 };
 }
 // Where the bakwan of the chilli section lands: not on the peak but down the heap's right slope, in among the others

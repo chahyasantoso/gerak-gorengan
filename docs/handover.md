@@ -21,7 +21,7 @@ still pictures only. The user tried it on a preview page the same day and said "
   screen; the camera (`cameraAt` in `gerobak.js`) moves cart and heaps by it. In a first version the camera backed away from the cart instead; the user
   missed the slide ("i still like the gerobak being sliden by transition").
 - **Gorengan are picked only at the pile** (the user, 2026-12-26: "the gorengan pile tap must not be working other than pile section"). `tendPile` in `page.js`
-  switches the heaps and prices off (`inert`) outside `PILE + 40` to `GEROBAK`, so a touch on the parked cart only scrolls. A piece that is still held when the page leaves goes back to its heap.
+  switches the heaps and prices off (`inert`) outside `CLAW_WORKS`, so a touch on the parked cart only scrolls.
 - **The map** is one picture, `web/img/peta.svg`, drawn by `web/make/peta.py` (needs `fonttools`, `brotli` and `shapely`). The user wants it to look like a real
   map and not a sketch, of a place that is made up. Main streets, river and railway are drawn by hand in the script; it cuts the rest into blocks, plots and houses by itself, always the same way. The main street takes its name from
   the address in `menu.json`, so draw the map again when that changes. It has nothing to do with the shop's real address; "Rute" (`routeOf` in `content.js`) asks Google Maps for the way to the address in `menu.json`.
@@ -39,18 +39,17 @@ still pictures only. The user tried it on a preview page the same day and said "
 Pesanan when there are several. `shared/running.js` is the one place that asks the server how this phone's orders stand; the ticket, the ending's button
 and the menu listen to it. The time it cancels itself comes from the server (`cancelsAt` in `server/src/rules/order.js`), so page and server cannot disagree. No change to the database.
 
-**The claw machine** (2026-12-26, asked for by the user: "make another version of section ambil"). A second version of the pile, seen with `?capit` in
-the address; without it the pile is as it was. Not chosen yet. A tap on a heap or its price sends a claw down on a cord, which takes that piece and drops it in the bag.
+**The claw machine** is how gorengan are picked at AMBIL (2026-12-26, asked for by the user: "make another version of section ambil", and chosen the same day over the pile they were
+dragged from by hand, which is in git before pull request 15). A tap on a heap or its price sends a claw down on a cord, which takes that piece and drops it in the bag.
 The joystick and the red button do the same by hand, and with a mouse the idle claw hangs above the cursor.
 
-- `web/version.js` has the switch, `CAPIT`. Once the user has chosen, search for it and take the other version out. With the pile of today that is `capit.js`, `mesin.js`, `make/capit.py`, their
-  pictures (`capit-*`, `tuas*`, `tekan*`, `meja`), `make/meja.py` and styles; with the machine it is the dragging by hand in `page.js`. Then describe the choice in `DESIGN.md`.
+- The pictures (`capit-*`, `tuas*`, `tekan*`) are made with Blender by `make/capit.py`.
 - `capit.js` moves the claw, `mesin.js` makes the parts and says in which order the claw works, `machineAt` in `layout.js` has the places. However often a heap
   is tapped, the claw grabs once: more taps join in until it lets go (asked for by the user), and three pieces at most are seen in it. When the page
   leaves the pile or Bungkus opens, what was still asked for flies into the bag at once, so no tap is lost.
 - The deck is the gerobak's own body, cut from `cart-front` by `make/meja.py`. The user did not want the row of lights that was there first.
 - The deck turns out to be the cart, so the gorengan always stand on something (the user saw them float in between): the cart comes in with its rail and slats right on the
-  deck's (`cartNear`, `--plank`), its posts and roof still out of sight, and `footInMachine` in `gerobak.js` keeps its counter at the heaps' feet.
+  deck's (`cartNear`, `--plank`), its posts and roof still out of sight, and `counterAt` in `gerobak.js` keeps its counter at the heaps' feet.
 - The claw rides in from the left once the pile is nearly ready and out to the right before the zoom out; the cart itself has no claw (both asked for by the user). It picks in between only
   (`CLAW_WORKS`).
 - With reduced motion the claw stays still and a tapped piece is in the bag at once.
@@ -183,7 +182,6 @@ the cart's wheel and the small green cabe rawit (`rawit.py`, which runs with `pi
 ## Still open
 
 - Real reviews, prices, address, hours and social accounts (now fillers), and the site's name.
-- Which version of AMBIL stays: the pile, or the claw machine (`?capit`).
 - The user's verdict on the ticket of an unpaid order. MAMPIR! and the menu look right to them (2026-12-26, on a preview page), and they said yes to publishing it all with pull request 14.
 
 ## How the user works

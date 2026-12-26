@@ -363,7 +363,8 @@ body {
 
 .heap {
   transform-origin: 0 0;
-  touch-action: manipulation; /* page.js tells a drag from a swipe */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .heap img {
@@ -375,7 +376,7 @@ body {
 }
 
 .can-pick .heap img {
-  cursor: grab;
+  cursor: pointer;
 }
 
 .tag {
@@ -405,13 +406,8 @@ body {
   font-variation-settings: "wdth" 80;
 }
 
-/* The claw machine (version.js, mesin.js): the cord the claw hangs on, and the deck, the gerobak's own body, with its stick and
+/* The claw machine (capit.js, mesin.js): the cord the claw hangs on, and the deck, the gerobak's own body, with its stick and
    its button. */
-.capit .heap img {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
 .cord {
   width: 0;
   transform-origin: 0 0;

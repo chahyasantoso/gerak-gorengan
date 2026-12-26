@@ -1,5 +1,5 @@
 // The pile you pick from, and the paper bag. Pink comes up from below with six heaps on it. A tap on
-// a heap sends a piece to the bag; or drag one there yourself.
+// a heap has the claw (capit.js) bring a piece to the bag.
 // Positions are stage units from the top of the screen; the heaps stand on its bottom edge, `h`.
 import { clamp, ease, easeTo, kick, mix, springTo } from "gerak/moves";
 import { BAG, FLOAT, GEROBAK, HEAPS, PICK_WORD, PILE } from "./content.js";
@@ -8,7 +8,6 @@ import { seen } from "./gerobak.js";
 import { bagFloat, heapAt, layout, rowOf, sizeOf, tagAt } from "./layout.js";
 import { smooth } from "./opening.js";
 import { WMIN, giveWay, spreadLine } from "./type.js";
-import { CAPIT } from "./version.js";
 
 const FLIGHT = 640; // ms from a heap to the bag
 const GRAVITY = 6800; // units a second, each second: how a piece falls that the claw lets go
@@ -22,26 +21,23 @@ const settle = (a, b, v) => {
   return 1 + 2.3 * u * u * u + 1.3 * u * u;
 };
 
-// The bag's place while Bungkus is closed: the corner, but on the deck of the claw machine while that is there.
+// The bag's place while Bungkus is closed: on the machine's deck while that is there, else the corner.
 function bagRests(v, { h, s, e }, open) {
   const corner = bagFloat(h, e, s, open);
-  if (!CAPIT) return corner;
   const { bag } = layout(h, e).machine;
   const u = onDeck(v);
   return { x: mix(corner.x, bag.x, u), y: mix(corner.y, bag.y + open, u), scale: mix(corner.scale, bag.scale, u) };
 }
-const onDeck = (v) => (CAPIT ? smooth(PILE + 72, PILE + 124, v) * (1 - smooth(GEROBAK - 12, GEROBAK + 56, v)) : 0);
+const onDeck = (v) => smooth(PILE + 72, PILE + 124, v) * (1 - smooth(GEROBAK - 12, GEROBAK + 56, v));
 
-// `pusher` is the claw, if there is one: the word gives way to it.
+// `pusher` is the claw: the word gives way to it.
 export function pile({ engine, node, page, view, bar, cam, hand, pusher }) {
   engine.derive(node("pile"), [page], ({ v }) => ({ opacity: v > PILE ? 1 : 0 }));
   engine.derive(node("field-pile"), [page], ({ v }) => ({ rise: smooth(PILE + 6, PILE + 92, v) }));
 
-  // Where the pointer is while it drags a piece: the word gives way to it.
-  const touch = pusher ?? engine.element(node("touch"), { x: 0, y: 900, near: 0 });
   const line = spreadLine(PICK_WORD.text, 40, 1400, (e) => sizeOf(PICK_WORD.text, e, PICK_WORD.size));
   const word = [...PICK_WORD.text].map((c, j) =>
-    engine.derive(node(`pick-${j}`), [page, touch, view, cam], ({ v }, t, { h, e }, cm) => {
+    engine.derive(node(`pick-${j}`), [page, pusher, view, cam], ({ v }, t, { h, e }, cm) => {
       const L = line(e)[j];
       const { mid } = layout(h, e).pick;
       const below = (h + 200) * (1 - settle(PILE + 52 + j * 6, PILE + 118 + j * 6, v));
@@ -142,12 +138,6 @@ export function pile({ engine, node, page, view, bar, cam, hand, pusher }) {
     picks.set(name, pick);
     return pick;
   };
-  // It ends up on its heap, seen at (x, y) and size `k`, and is one of many there.
-  const home = (hand, x, y, k) => {
-    hand.run(easeTo, { to: { x, y, in: 0, size: 0.7 * k }, ms: calm ? 1 : FLIGHT });
-    hand.run(easeTo, { to: { gone: 1 }, ms: 140 }, { at: engine.time().current + (calm ? 0 : FLIGHT - 60) });
-  };
-
   return {
     bagEl: bag,
     calmPile: (on) => {
@@ -162,11 +152,7 @@ export function pile({ engine, node, page, view, bar, cam, hand, pusher }) {
     pluck,
     // The claw lets go of a piece at (x, y), `far` above the bag.
     letFall: (name, i, { x, y, size, far, turn }) => void add(name, i, { x, y, in: 0, size, gone: 0 }, { far, turn }),
-    move: (name, x, y) => {
-      picks.get(name).hand.run(springTo, { to: { x, y }, stiffness: 700, damping: 46 });
-      touch.run(springTo, { to: { x, y, near: 1 }, stiffness: 500, damping: 40 });
-    },
-    // Let go: it flies to the bag, wherever it was dropped.
+    // It flies to the bag, from wherever it is.
     bag: (name) => {
       const pick = picks.get(name);
       count += 1;
@@ -174,16 +160,10 @@ export function pile({ engine, node, page, view, bar, cam, hand, pusher }) {
       pick.spot = SPOTS[count % SPOTS.length];
       const now = engine.time().current;
       pick.hand.run(easeTo, { to: { in: 1, size: 0.95 }, ms: calm ? 1 : pick.flight, ease: ease.linear });
-      if (!pusher) touch.run(springTo, { to: { near: 0 }, stiffness: 120, damping: 20 });
       const land = now + pick.flight * 0.93;
       fill.run(springTo, { to: { n: count }, stiffness: 160, damping: 22 }, { at: calm ? now : land });
       hop(bag, { speed: { scaleY: -1.5, scaleX: 0.9 }, stiffness: 420, damping: 14 }, land);
       word.forEach((el, j) => hop(el, { speed: { y: -340, rotate: (j % 2 ? 1 : -1) * 50 }, stiffness: 260, damping: 12 }, land + j * 28));
-    },
-    // Let go over the pile: it goes back to its heap.
-    back: (name, x, y, k = 1) => {
-      home(picks.get(name).hand, x, y, k);
-      touch.run(springTo, { to: { near: 0 }, stiffness: 120, damping: 20 });
     },
     // It jumps out of the bag and comes close, or drops back in.
     show: (name, on) => {
@@ -213,7 +193,7 @@ export function pile({ engine, node, page, view, bar, cam, hand, pusher }) {
       pick.place = count - deep;
       pick.spot = SPOTS[pick.place % SPOTS.length];
     },
-    // The page is done with a piece: given back, or buried deep in the bag.
+    // The page is done with a piece: taken out, or buried deep in the bag.
     forget: (name) => {
       const pick = picks.get(name);
       if (!pick) return;

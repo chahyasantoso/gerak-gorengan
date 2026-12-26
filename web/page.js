@@ -31,7 +31,6 @@ import { onRunning } from "./shared/running.js";
 import { QUICK_REST, REST, isPull } from "./touch.js";
 import { advance } from "./type.js";
 import { makeTicket } from "./unpaid.js";
-import { CAPIT } from "./version.js";
 
 const track = document.getElementById("track");
 const stage = document.getElementById("stage");
@@ -226,8 +225,7 @@ const tags = HEAPS.map((heap, i) => {
   return button;
 });
 
-const machine = CAPIT ? makeMachine({ make, picture, stage }) : null;
-stage.classList.toggle("capit", CAPIT);
+const machine = makeMachine({ make, picture, stage });
 
 // The cart stands in front of the pile, and of the bakwan on it.
 const cart = make("div", "point cart", make("section", "item over", stage, "gerobak"), "cart");
@@ -383,7 +381,7 @@ function measure() {
   stage.style.setProperty("--street", String((L.town.cart.foot - L.town.top) / (L.town.bottom - L.town.top)));
   stage.style.setProperty("--tight", String(L.tight ?? 0));
   HEAPS.forEach((heap, i) => (heaps[i].style.zIndex = rowOf(heap, spread)));
-  machine?.fit(L.machine, cartNear({ h: height, e: spread, s: side }));
+  machine.fit(L.machine, cartNear({ h: height, e: spread, s: side }));
   stage.style.setProperty("--u", String(unit));
   stage.style.setProperty("--h", String(height));
   stage.style.setProperty("--b", String(below));
@@ -532,8 +530,7 @@ const gliding = () => performance.now() - scrolledAt < 100; // a finger that lan
 const route = createRoute({ isThere: () => panel.isOpen(), open: () => panel.set(true, started ? undefined : 0), close: () => panel.set(false) });
 let started = false; // the visitor can see the site
 let pickable = true; // the page is at the pile (tendPile)
-let picking = null; // what a pointer has there: { i, id, ..., name once it is off its heap }
-let crane = null; // the claw machine at work, if that is the version shown
+let crane = null; // the claw machine at work (useCrane)
 scroll.onChange(() => {
   // Its own share counts from the height seen now, so it would jump a little when a phone's bar comes or goes.
   const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
@@ -556,14 +553,13 @@ function tendReach() {
 // Gorengan are picked only where the pile is the scene. Later the same heaps lie in the cart, and there a touch on them is
 // like one beside them: it scrolls.
 function tendPile() {
-  const [from, to] = CAPIT ? CLAW_WORKS : [PILE + 40, GEROBAK];
-  const can = now >= from && now <= to && !(CAPIT && panel.isOpen());
+  const [from, to] = CLAW_WORKS;
+  const can = now >= from && now <= to && !panel.isOpen();
   if (can === pickable) return;
   pickable = can;
   for (const el of [...heaps, ...tags]) el.inert = !can;
   if (can) return;
   pile.classList.remove("can-pick");
-  if (picking) putBack(); // the page left with a piece still held
   crane?.finish();
 }
 const topOf = (v) => (range * farOf(v, slow)) / lengthOf(slow);
@@ -937,66 +933,6 @@ function heapUnder(e) {
     return x >= 0 && x < 110 && y >= 0 && y < 64 && shapes[i]?.[(y * 110 + x) * 4 + 3] > 90;
   });
 }
-let droppedAt = -Infinity;
-const onPile = (type, fn) => [pile, prices].forEach((el) => el.addEventListener(type, fn));
-onPile("pointerdown", (e) => {
-  if (CAPIT || e.button !== 0 || picking || !pickable) return;
-  if (e.pointerType === "touch" && gliding()) return;
-  const tag = tags.findIndex((button) => button.contains(e.target)); // a tap on a price is a click, below
-  if (tag < 0 && !e.target.closest(".heap")) return;
-  const i = tag < 0 ? heapUnder(e) : tag;
-  if (i === undefined) return;
-  picking = { i, tag: tag >= 0, id: e.pointerId, x0: e.clientX, y0: e.clientY };
-  // A finger may only be scrolling: wait for it to lift, to rest a moment, or to pull sideways.
-  if (e.pointerType === "touch") picking.wait = setTimeout(() => picking && pickUp(e), QUICK_REST);
-  else if (tag < 0) pickUp(e);
-});
-function pickUp(e) {
-  Object.assign(picking, take(picking.i, e.clientX / unit - side, e.clientY / unit));
-  pile.setPointerCapture(e.pointerId);
-}
-onPile("pointermove", (e) => {
-  if (picking && e.pointerId === picking.id) {
-    const [dx, dy] = [e.clientX - picking.x0, e.clientY - picking.y0];
-    if (!picking.name && !picking.scrolls && Math.hypot(dx, dy) > 9) {
-      clearTimeout(picking.wait);
-      if (e.pointerType !== "touch" || isPull(dx, dy)) pickUp(e);
-      else picking.scrolls = true;
-    }
-    if (picking.name) input.move(picking.name, e.clientX / unit - side, e.clientY / unit);
-  } else if (!picking && pickable) pile.classList.toggle("can-pick", e.target.closest(".heap") !== null && heapUnder(e) !== undefined);
-});
-// The piece goes back to its heap, and nothing into the bag.
-function putBack() {
-  clearTimeout(picking.wait);
-  const { name, i } = picking;
-  picking = null;
-  if (!name) return;
-  input.back(name, ...heapSeen(i));
-  forget({ name }, 1100);
-}
-const letGo = (e) => {
-  if (!picking || e.pointerId !== picking.id) return;
-  clearTimeout(picking.wait);
-  if (!picking.name && !picking.tag && !picking.scrolls && e.type === "pointerup") pickUp(e);
-  const { name, i, look, x0, y0 } = picking;
-  if (!name) return void (picking = null); // the finger was scrolling, or tapped a price
-  droppedAt = e.timeStamp;
-  // Carried off and put down on the pile again: it stays there.
-  const bag = hit.getBoundingClientRect();
-  const inside = e.clientX > bag.left && e.clientX < bag.right && e.clientY > bag.top && e.clientY < bag.bottom;
-  const kept = Math.hypot(e.clientX - x0, e.clientY - y0) > 30 && !inside && heapUnder(e) !== undefined;
-  if (e.type !== "pointerup" || kept) return putBack();
-  picking = null;
-  toBag({ name, i, look });
-};
-onPile("pointerup", letGo);
-onPile("pointercancel", letGo);
-// While a piece is held the page stays where it is, and a long press opens no menu.
-for (const el of [...heaps, ...tags]) {
-  el.addEventListener("touchmove", (e) => picking?.name && e.cancelable && e.preventDefault(), { passive: false });
-  el.addEventListener("contextmenu", (e) => picking && e.preventDefault());
-}
 // The claw machine: a tap on a heap or on its price sends the claw there.
 function useCrane() {
   const across = (px) => px / unit - side;
@@ -1042,20 +978,15 @@ function useCrane() {
     if (i !== undefined) ask({ i, x: across(e.clientX), y: Math.min(down(e.clientY), lowest()) });
   });
   tags.forEach((button, i) => button.addEventListener("click", () => ask(top(i))));
-  onPile("pointermove", (e) => {
-    if (e.pointerType !== "touch" && pickable && down(e.clientY) < height - place().deck) crane.follow(across(e.clientX));
-  });
+  const point = (e) => {
+    if (e.pointerType === "touch" || !pickable || down(e.clientY) >= height - place().deck) return;
+    crane.follow(across(e.clientX));
+    pile.classList.toggle("can-pick", e.target.closest(".heap") !== null && heapUnder(e) !== undefined);
+  };
+  for (const el of [pile, prices]) el.addEventListener("pointermove", point);
   addEventListener("pagehide", () => crane.finish());
 }
-if (CAPIT) useCrane();
-else
-  tags.forEach((button, i) =>
-    button.addEventListener("click", (e) => {
-      if (e.detail && e.timeStamp - droppedAt < 80) return; // the end of a drag, not a tap
-      const box = button.getBoundingClientRect();
-      toBag(take(i, (box.left + box.width / 2) / unit - side, box.top / unit));
-    }),
-  );
+useCrane();
 
 const everyLetter = TITLE.word + ITEMS.map((it) => it.word).join("") + LINES.map((l) => l.text).join("") + PICK_WORD.text + CLOSE.text + VISIT.word;
 // What is only seen later: the pieces that are picked from the heaps, which the list shows too.

@@ -1,4 +1,4 @@
-// The claw machine on the page (version.js): its parts, its stick and button, and the order in which the claw fetches what
+// The claw machine on the page: its parts, its stick and button, and the order in which the claw fetches what
 // was tapped. capit.js moves it; how it is drawn is in make/capit.py.
 import { ITEMS } from "./content.js";
 import { CORD, MOST, NEST } from "./capit.js";
