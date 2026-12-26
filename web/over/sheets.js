@@ -1,5 +1,5 @@
-// The order pages over the page that is open: each slides in from the right over the whole window, and out again, as Bungkus
-// does. The page below stays as it was. Styles: sheets.css.
+// The order pages over the page that is open: each slides in from the right over the whole window and pushes what is there out to
+// the left. Closing, both go back the same way. Styles: sheets.css.
 import { make } from "../shared/dom.js";
 
 const IN = 700; // ms
@@ -7,17 +7,19 @@ const OUT = 460;
 const PATIENCE = 700; // ms that a sheet waits to have something to show
 const EASE_IN = "cubic-bezier(0.3, 0, 0.1, 1)";
 const EASE_OUT = "cubic-bezier(0.6, 0, 0.7, 0.4)";
-const AWAY = "translateX(calc(100% + var(--round)))";
 
+const xOf = (el) => parseFloat(getComputedStyle(el).translate) || 0; // px; "none" is 0
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const load = () => import("./mount.js");
 
 // `on.leave` and `on.go` are those of the stack. `on.cover(true)` is called once the top sheet hides all below it, and
-// `on.cover(false)` before the last one leaves. `calm` leaves the sliding out.
-export function createSheets(parent, { calm, on }) {
+// `on.cover(false)` before the last one leaves. `below()` has the parts of the page itself that are pushed. `calm` leaves the
+// sliding out.
+export function createSheets(parent, { calm, below = () => [], on }) {
   const room = make("div", "sheets", parent);
   const own = { title: document.title, tint: document.querySelector("meta[name=theme-color]").content }; // of the page itself
   let sheets = [];
+  let still = Promise.resolve(); // kept when the last move is over
 
   // What the browser shows of the page: that of the top sheet, or else of the page itself.
   function tell() {
@@ -27,14 +29,23 @@ export function createSheets(parent, { calm, on }) {
     document.documentElement.style.setProperty("--sheet-tint", tint);
   }
 
-  async function slide(sheet, open, ms) {
+  // Moves a sheet in or out, and `pushed`, the elements to its left, by just as much. Only `translate` moves, so that these keep
+  // their own `transform`. A sheet that is still on its way in turns round where it is.
+  async function slide(sheet, open, ms, pushed) {
     if (!ms) return;
-    const way = (from, to) => (open ? [from, to] : [to, from]);
-    const how = { duration: ms, easing: open ? EASE_IN : EASE_OUT, fill: "forwards" };
-    const move = sheet.el.animate({ transform: way(AWAY, "none") }, how);
-    sheet.edge.animate({ transform: way("none", "scaleX(0)") }, how);
-    await move.finished.catch(() => {});
-    if (open) move.cancel(); // so that it stands in the window itself again
+    const wide = sheet.el.offsetWidth;
+    const at = open ? wide : xOf(sheet.el);
+    const how = { duration: ms, easing: open ? EASE_IN : EASE_OUT };
+    const move = (el, from, to) => el.animate({ translate: [`${from}px`, `${to}px`] }, how);
+    const main = move(sheet.el, at, open ? 0 : wide);
+    for (const el of pushed) {
+      const own = open ? xOf(el) : 0;
+      if (open) move(el, own, own - wide);
+      else move(el, at - wide, own);
+    }
+    // The round edge swells on the way and is flat at both ends, so that no gap opens to what it pushes.
+    sheet.edge.animate({ transform: ["scaleX(0)", "none", "scaleX(0)"], offset: [0, 0.45, 1] }, { duration: ms });
+    await main.finished.catch(() => {});
   }
 
   function open(path) {
@@ -58,20 +69,20 @@ export function createSheets(parent, { calm, on }) {
     return sheet;
   }
 
-  async function enter(sheet, ms) {
+  async function enter(sheet, ms, pushed) {
     sheet.el.classList.add("is-waiting");
     await Promise.race([sheet.ready.catch(() => {}), wait(PATIENCE)]);
     sheet.el.classList.remove("is-waiting");
     if (!sheets.includes(sheet)) return;
-    await slide(sheet, true, ms);
+    await slide(sheet, true, ms, pushed);
     if (sheet !== sheets.at(-1)) return;
     sheet.view?.focus();
     on.cover(true);
   }
-  async function exit(sheet, ms) {
+  async function exit(sheet, ms, pushed) {
     sheet.view?.close();
     sheet.el.inert = true;
-    await slide(sheet, false, ms);
+    await slide(sheet, false, ms, pushed);
     sheet.el.remove();
   }
 
@@ -88,8 +99,7 @@ export function createSheets(parent, { calm, on }) {
       Object.assign(own, says);
       tell();
     },
-    // Resolves when the top one can be seen.
-    ready: () => Promise.race([sheets.at(-1)?.ready.catch(() => {}), wait(PATIENCE)]),
+    still: () => still,
     // Fetches what the pages are made of, before one is asked for.
     warm: () => load().catch(() => {}),
     // Puts these pages over the page, the last one on top. Resolves when all stands still.
@@ -113,9 +123,15 @@ export function createSheets(parent, { calm, on }) {
         top.view?.refresh();
         top.view?.focus();
       }
-      // Only what is on top is seen to move.
+      // Only what is on top is seen to move, and what was or will be in sight beside it.
+      const beside = added.length ? old.at(-1) : top;
+      const pushed = beside ? [beside.el] : below();
       const time = (sheet, own) => (calm ? 0 : sheet === (added.at(-1) ?? old.at(-1)) ? (ms ?? own) : 0);
-      await Promise.all([...added.map((sheet) => enter(sheet, time(sheet, IN))), ...gone.map((sheet) => exit(sheet, time(sheet, OUT)))]);
+      still = Promise.all([
+        ...added.map((sheet) => enter(sheet, time(sheet, IN), pushed)),
+        ...gone.map((sheet) => exit(sheet, time(sheet, OUT), pushed)),
+      ]);
+      await still;
     },
   };
 }

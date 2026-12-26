@@ -394,10 +394,13 @@ measure();
 // What stands at the page's bottom edge goes along with it, and what stands in the middle half as far: only
 // shifted, so the page is not laid out again. styles.css and motion.js ease it.
 const MIDDLE = 0.5;
-const followers = [
+const followers = new Map([
   ...[...stage.querySelectorAll(".lead p, .copy, .beside, .receipt, .shop, .visit")].map((el) => [el, 1]),
   ...[...stage.querySelectorAll(".item:not(.over) > .word, .rest, .food, .strip")].map((el) => [el, MIDDLE]),
-];
+]);
+let pushed = 0; // units that Bungkus has pushed the parts of the page by (pushUnder)
+// Both ways of an element that may go both.
+const shift = (el, by) => (el.style.translate = by || followers.has(el) ? `${by}px ${open * (followers.get(el) ?? 0)}px` : "");
 function followBar() {
   const screen = window.visualViewport;
   if (screen && screen.scale !== 1) return; // zoomed in with two fingers
@@ -405,7 +408,7 @@ function followBar() {
   const to = Math.max(0, Math.min(below, seen - height));
   if (Math.abs(to - open) < 0.5) return;
   open = to;
-  for (const [el, share] of followers) el.style.translate = `0 ${open * share}px`;
+  for (const el of followers.keys()) shift(el, el.parentElement === stage ? pushed : 0);
   input.bar(open);
 }
 addEventListener("resize", () => {
@@ -478,16 +481,27 @@ const grounds = new Map([
 ]);
 let nav = null; // the menu, once it is there
 const tone = () => nav?.el.classList.toggle("is-light", [...grounds.values()].findLast((its) => its.there).light);
+// How far a round edge is behind its foremost point, `off` from its middle (see .field in styles.css).
+const behind = (r, off) => r * (1 - Math.sqrt(1 - Math.min(1, off / 2200) ** 2));
 function underMenu(node, { x, rise }) {
   const [cx, cy] = [1440 + side - 66, slow ? 72 : 54]; // where the stripes are
   const tall = height + below;
-  // How far the round edge is behind its foremost point there (see .field in styles.css).
-  const behind = (r, off) => r * (1 - Math.sqrt(1 - Math.min(1, off / 2200) ** 2));
   const there = rise === undefined ? x + behind(2600, tall / 2 - cy) < cx : tall + 20 - rise * (tall + 330) + behind(2200, cx - 720) < cy;
   const its = grounds.get(node);
   if (its.there === there) return;
   its.there = there;
   tone();
+}
+// All that lies under the lime of Bungkus, which pushes it out to the left. `x` is the lime's foremost point: the page stays
+// behind the ends of its round edge, so that no gap opens there.
+const under = [...stage.children].filter((part) => !part.matches(".ground-floor, .bags, .end, .shut, .home, .sr"));
+function pushUnder(x) {
+  const room = x + behind(2600, (height + below) / 2) - (1440 + side);
+  const by = Math.max(-1440 - 2 * side, Math.min(0, room));
+  if (by === pushed) return;
+  pushed = by;
+  stage.classList.toggle("is-pushed", by < 0);
+  for (const part of under) shift(part, by);
 }
 const onPage = {
   ...dom,
@@ -499,7 +513,10 @@ const onPage = {
     } else if (pose.opacity !== undefined) node.classList.toggle("is-unseen", pose.opacity === 0);
     if (grounds.has(node)) underMenu(node, pose);
     // The lime of Bungkus and its word wait beside the screen.
-    if (node === lime) ground.style.visibility = pose.x < 1500 + side - 1 ? "" : "hidden";
+    if (node === lime) {
+      ground.style.visibility = pose.x < 1500 + side - 1 ? "" : "hidden";
+      pushUnder(pose.x);
+    }
     if (pose.bite !== undefined) node.classList.toggle("is-bitten", pose.bite > 0);
     if (pose.wdth === undefined) return dom.write(node, pose);
     const wdth = Math.round(pose.wdth / WDTH_STEP) * WDTH_STEP;
@@ -535,6 +552,7 @@ const over = createStack({
 });
 const sheets = createSheets(stage.parentElement, {
   calm: reducedMotion(),
+  below: () => [stage, ...(nav?.parts ?? [])],
   on: {
     leave: () => over.close(),
     go: over.go,
@@ -912,8 +930,6 @@ function lay(paths, ms) {
 }
 const openBag = (to, ms) => (to ? over.open(BUNGKUS_PAGE, ms) : over.close(ms));
 let covering = 0;
-// All that lies under the lime when the panel is open.
-const under = [...stage.children].filter((part) => !part.matches(".ground-floor, .bags, .end, .shut, .home, .sr"));
 const cover = (on) => under.forEach((part) => dom.drawing(part, on ? "none" : "auto"));
 // The panel opens or closes, by whatever way: what is under it is out of reach.
 function slide(open, ms) {
@@ -1052,11 +1068,10 @@ function wokSpot() {
 async function addNav() {
   const { createNav } = await import("./nav.js");
   nav = createNav(stage.parentElement, {
-    // The menu still covers the page, so it goes there at once, unseen.
     goes: {
       [HOME]: () => jump(0),
       "/#ke-ambil": () => jump(PILED),
-      [ORDERS_PAGE]: () => over.open(ORDERS_PAGE, 0).then(() => sheets.ready()),
+      [ORDERS_PAGE]: () => over.open(ORDERS_PAGE).then(sheets.still),
       "/#ke-mampir": () => jump(TOTAL),
     },
     on: { cover: (on) => hold("menu", on), open: sheets.warm },

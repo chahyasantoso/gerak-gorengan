@@ -1120,6 +1120,11 @@ body {
   transition: translate 0.22s ease-in-out;
 }
 
+/* Bungkus pushes them frame by frame. */
+.is-pushed > .rest {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .is-narrow * {
     transition: none !important;

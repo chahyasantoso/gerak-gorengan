@@ -1,8 +1,11 @@
 /* The story's menu (nav.js). Real pixels. The page says where the stripes stand (`.nav` in styles.css) and gives `--nav-mark`, the size
    of the shop's name. Only transforms and opacity move, so that a phone does not have to draw anything again. */
+:root {
+  --nav-wide: min(100vw - 56px, 440px);
+}
+
 .nav {
   --nav-ink: #17120c;
-  --nav-wide: min(100vw - 56px, 440px);
   --nav-edge: clamp(20px, 5vw, 32px);
   --nav-round: 90px; /* how far its leading edge bulges while it slides */
   z-index: 50;
@@ -87,11 +90,25 @@
   transform: none;
 }
 
-/* The page steps back: it gets darker. A tap on it closes the menu. */
+.nav.is-under {
+  z-index: 30; /* an order page (sheets.css) comes over it */
+}
+
+/* The page makes room, by as much and as fast as the sheet comes. */
+.stage {
+  transition: translate 0.42s cubic-bezier(0.6, 0, 0.7, 0.4);
+}
+
+.has-menu > .stage {
+  translate: calc(-1 * var(--nav-wide));
+  transition: translate 0.6s cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+/* It is a little darker meanwhile. A tap on it closes the menu. */
 .nav-rest {
   position: fixed;
   inset: 0;
-  background: rgba(23, 18, 12, 0.6);
+  background: rgba(23, 18, 12, 0.35);
   opacity: 0;
   pointer-events: none;
   touch-action: pinch-zoom;
@@ -114,7 +131,7 @@
   color: var(--nav-ink);
   pointer-events: none;
   touch-action: pinch-zoom;
-  transform: translateX(calc(100% + var(--nav-round)));
+  transform: translateX(100%);
   transition: transform 0.42s cubic-bezier(0.6, 0, 0.7, 0.4), visibility 0s 0.42s;
 }
 
@@ -125,7 +142,7 @@
   transition: transform 0.6s cubic-bezier(0.3, 0, 0.1, 1);
 }
 
-/* The yellow comes with a round edge, which flattens as it lands. The edge is a sheet of its own that is only squeezed. */
+/* The yellow has a round edge, which swells on the way and is flat at both ends. The edge is a sheet of its own that is only squeezed. */
 .nav-field {
   position: absolute;
   inset: 0;
@@ -141,13 +158,25 @@
   width: var(--nav-round);
   border-radius: 100% 0 0 100% / 50% 0 0 50%;
   background: inherit;
+  transform: scaleX(0);
   transform-origin: 100% 0;
-  transition: transform 0.42s;
+  animation: nav-swell 0.42s;
 }
 
 .is-open .nav-field::before {
-  transform: scaleX(0);
-  transition: transform 0.5s cubic-bezier(0.3, 0.6, 0.4, 1) 0.2s;
+  animation: nav-swell-in 0.6s;
+}
+
+@keyframes nav-swell {
+  45% {
+    transform: none;
+  }
+}
+
+@keyframes nav-swell-in {
+  45% {
+    transform: none;
+  }
 }
 
 .nav-mark {
@@ -231,7 +260,7 @@
   font: 700 16px/1.2 "Schibsted Grotesk", system-ui, sans-serif;
 }
 
-/* The foot is ink, like the street: the sign, the address, and the stickers over its edge. */
+/* The foot is ink, like the street: the sign, the address and the accounts. */
 .nav-foot {
   position: relative;
   padding: 20px var(--nav-edge) max(20px, env(safe-area-inset-bottom));
@@ -261,43 +290,16 @@
 }
 
 .nav-social {
-  --across: min(84px, var(--nav-wide) * 0.24);
-  position: absolute;
-  right: var(--nav-edge);
-  top: -30px;
   display: flex;
-  gap: 4px;
+  gap: 24px;
+  margin: 4px 0 -8px;
 }
 
 .nav-social a {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: var(--across);
-  height: var(--across);
-  border: 5px solid #fffdf4;
-  border-radius: 50%;
-  text-decoration: none;
-  transform: scale(0);
-  transition: transform 0.2s;
-}
-
-.nav-social a:last-child {
-  margin-top: 22px;
-}
-
-.nav-social b {
-  font: 900 calc(var(--across) * var(--size))/1 "Anybody", "Arial Black", sans-serif;
-  font-variation-settings: "wdth" 72;
-}
-
-.is-open .nav-social a {
-  transform: rotate(var(--turn));
-  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) 0.5s;
-}
-
-.is-open .nav-social a + a {
-  transition-delay: 0.58s;
+  color: inherit;
+  font-weight: 700;
+  line-height: 44px;
+  text-underline-offset: 4px;
 }
 
 /* A short, wide window. */
@@ -323,9 +325,8 @@
     color: #e5200f;
   }
 
-  .is-open .nav-social a:hover {
-    transform: rotate(0deg) scale(1.08);
-    transition: transform 0.25s cubic-bezier(0.3, 1.7, 0.5, 1);
+  .nav-social a:hover {
+    color: #c9f20a;
   }
 }
 
@@ -335,10 +336,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .stage,
   .nav,
   .nav *,
   .nav *::before,
   .nav *::after {
     transition: none !important;
+    animation: none !important;
   }
 }

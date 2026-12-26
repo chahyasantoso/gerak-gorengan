@@ -1,6 +1,6 @@
 /* The order pages over the page that is open (sheets.js). What is in them has its styles in over/page.css. */
 .sheet {
-  --round: 90px; /* how far the leading edge bulges while it slides */
+  --round: 90px; /* how far the leading edge swells while it slides */
   --tint: #c9f20a;
   position: fixed;
   z-index: 40;

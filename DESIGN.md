@@ -377,7 +377,9 @@ The scroll drives the story and springs give it weight. Every frame must also lo
 - **The open sign sways** by itself, a few degrees, slowly and unevenly, as in a light wind. It hangs still with reduced motion, out of sight and under Bungkus.
 - **Into the bag:** a piece flies in an arc and the bag squashes. **Out of the bag:** it jumps up and is gone; it does not fly
   anywhere. A tap on its row makes it jump out, come close and drop back in.
-- **Bungkus as a panel** slides in from the right and leaves the same way, by the X, Esc or a push of the finger.
+- **What comes, pushes.** The menu, Pesanan, the order page and Bungkus slide in from the right and push the page that is there out to the left, edge
+  to edge and at the same speed (the user's wish, 2026-12-26). Going, they pull it back. Nothing slides over a page that stands still.
+- **Bungkus as a panel** also leaves by a push of the finger.
 - **On a phone**, one swipe moves one gorengan in the menu. A swipe always scrolls; a finger that rests picks up. Reviews
   scroll like an ordinary page.
 - **Reduced motion:** `calm` in the code turns off the kicks, drifting and boiling and makes timed moves instant. What the
@@ -438,10 +440,10 @@ seller. Short sentences, everyday words.
   closes it. Three ink words, as wide as the sheet allows: AMBIL, PESANAN, MAMPIR. The
   shop's name stays at the top left and leads to the start, so there is no link for that. Only PESANAN can have a status, a small
   red label under it ("K7P4 belum dibayar"), and only while an order is under way.
-- **The menu's foot.** An ink block: BUKA in lime or TUTUP in pink, in the huge typeface, until when or from when, and the address. The two social stickers of the ending
-  are stuck over its upper edge, smaller and with the short name only.
-- **How the menu moves.** The sheet slides in from the right with a round leading edge that flattens as it lands. The words swing up one by one, each from
-  behind its own line, and the stickers are stuck on last. Closing is the same way back in about half the time. With reduced motion it is simply there.
+- **The menu's foot.** An ink block: BUKA in lime or TUTUP in pink, in the huge typeface, until when or from when, and the address. Below them
+  Instagram and TikTok as plain underlined links: the user does not want them as stickers here.
+- **How the menu moves.** The sheet pushes the page to the left. Its leading edge is round on the way and flat at both ends. The words swing up one by one, each from
+  behind its own line. Pesanan, tapped here, pushes the menu away too. Closing is the same way back in about half the time. With reduced motion it is simply there.
 - **X button.** An ink circle with a lime X, red on hover. 44 units to close the panel (80 on a phone), 46 px on Pesanan and the order page, where it stays in sight; 28 in the list (44 on
   a phone), where what a finger can hit is larger than what is seen.
 - **Review card.** Five ink stars, the quote, the name. Cards come up left and right of the cart in turn, on paper, yellow and
@@ -503,7 +505,7 @@ Same colors, type, voice and shapes, with these differences:
 - On the dashboard an order is a paper card, square and straight, with a colored tag: yellow "Belum dibayar" and "Menunggu", red "Digoreng",
   lime "Siap diambil". Orders that have ended are lines, not cards.
 - Whoever still has to choose how to pay finds that first, above the steps. A pill with two lines says what comes of it.
-- Over the story, Pesanan and the order page slide in from the right with a round leading edge, and out again by their X or "back", like Bungkus. Between documents the new page rises from below, like the grounds.
+- Over the story, Pesanan and the order page push the page out to the left as they come, and bring it back by their X or "back", like Bungkus. Between documents the new page rises from below, like the grounds.
 - One ink pill for the next step, an outlined pill for "Sudah dibayar". "Batal" is only underlined text and asks "Yakin batal?" first.
 - On blue and navy the ink pill turns to paper.
 - Whatever is pretend says so: "Contoh" at the top, "(contoh)" on the button.

@@ -89,7 +89,8 @@ Asked for by the user on 2026-12-24 ("like the KFC app"), without WhatsApp for n
   screen). They have an X and no menu. `web/over/`:
   - `stack.js` keeps the list of what lies over a page, e.g. `["/bungkus", "/p/<id>"]`, in step with the address and the browser's back button. The X, Esc and
     "back" take the top one away. Each step in the history remembers its list, so "forward" works too. `server/test/over.test.js` tests it.
-  - `sheets.js` slides the order pages in from the right and out again. Bungkus is not a sheet but the story's own panel (`panel.js`, `bungkus.js`); `lay` in
+  - `sheets.js` slides the order pages in from the right and out again, and pushes what is there along (`below`): only `translate` moves, so that each
+    keeps its own `transform`. Bungkus does the same with `pushUnder` in `page.js`, frame by frame, as a finger can hold it. Bungkus is not a sheet but the story's own panel (`panel.js`, `bungkus.js`); `lay` in
     `page.js` puts both on the screen. "Pesan lagi" closes the sheets and shows Bungkus under them.
   - `mount.js` builds an order page (`web/order/view.js`, `web/pesanan/view.js`) in a shadow root, so that its styles and the story's do not meet.
     A view gets a `signal` that ends its timers, listeners and live line when the page closes.
@@ -108,8 +109,8 @@ Asked for by the user on 2026-12-24 ("like the KFC app"), without WhatsApp for n
 - **The menu** (`web/nav.js`, `nav.css`; since 2026-12-26 a sheet from the right, at most 440 px wide, as the user asked) is on the story only: Ambil,
   Pesanan, Mampir. Only Pesanan shows a status (`statusOf` in `shared/words.js`), and only while an order is under way: the user wants none at the other links.
   - It moves with CSS transitions of `transform` and `opacity` only. They can turn round halfway and run beside the page's own work.
-  - Opening it adds an entry to the browser's history, so that "back" closes it. A link takes that entry out again. All links jump under the sheet, which then slides away.
-  - Its foot has the sign (`signOf` in `hours.js`), the address and the accounts as stickers.
+  - Opening it adds an entry to the browser's history, so that "back" closes it. A link takes that entry out again. The links to the story jump beside the open menu, which then goes back to the right; Pesanan pushes it away (`is-under`).
+  - Its foot has the sign (`signOf` in `hours.js`), the address and the accounts as plain links.
   - Ambil and Mampir have an address, `/#ke-ambil` and `/#ke-mampir`, for a new tab. `page.js` goes there before it shows, and takes the end off the address.
   - The stripes' color follows the field behind them (`underMenu` in `page.js`). A new field needs nothing, unless its text color does not suit the stripes.
 - **Between documents** (the dashboard, an order page alone, the story) the browser's own view transitions run (`web/shared/base.css`). The pages' scripts have

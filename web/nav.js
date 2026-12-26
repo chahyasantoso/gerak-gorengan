@@ -1,11 +1,12 @@
-// The story's menu: three stripes at the top right that turn into an X, and a yellow sheet from the right with huge words.
+// The story's menu: three stripes at the top right that turn into an X, and a yellow sheet with huge words that comes from the
+// right and pushes the page to the left.
 // What moves is in nav.css, as transitions: they run beside the page's own work, and turn round halfway when somebody
 // changes their mind. Bungkus and the order pages have no menu, only an X.
 import { SHOP, SOCIALS } from "./content.js";
 import { signOf } from "./hours.js";
 import { MENU } from "./menu.js";
 import { goBack, onBack, pushStep } from "./over/back.js";
-import { HOME, ORDERS_PAGE } from "./over/paths.js";
+import { HOME, ORDERS_PAGE, isSheet } from "./over/paths.js";
 import { button, make } from "./shared/dom.js";
 import { onRunning } from "./shared/running.js";
 import { stageOf, statusOf } from "./shared/words.js";
@@ -17,8 +18,8 @@ const LINKS = [
 ];
 const SCROLLS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
 
-// `goes` has what each address does, HOME too: it is called while the sheet still covers the page, and may return a promise to
-// wait for. `on.cover(open)` is told when the menu lies over the page and when it is gone, `on.open()` when it is opened.
+// `goes` has what each address does, HOME too: the menu closes once the promise it returns is kept. An order page pushes the menu
+// away, and it closes under it; for a place on the story the menu goes back to the right. `on.cover(open)` is told when the menu lies over the page and when it is gone, `on.open()` when it is opened.
 export function createNav(parent, { goes, on }) {
   const nav = make("nav", "nav", parent);
   nav.ariaLabel = "Menu";
@@ -38,7 +39,7 @@ export function createNav(parent, { goes, on }) {
     el.addEventListener("click", (e) => {
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      follow(goes[href]);
+      follow(href);
     });
     return el;
   };
@@ -48,19 +49,14 @@ export function createNav(parent, { goes, on }) {
   const status = make("small", "", links[LINKS.findIndex(([href]) => href === ORDERS_PAGE)]);
   status.hidden = true;
 
-  // The foot: whether the shop is open, where it stands, and its accounts as the round stickers of the ending.
+  // The foot: whether the shop is open, where it stands, and its accounts.
   const foot = make("div", "nav-foot", sheet);
   const sign = make("p", "nav-sign", foot);
   const state = make("b", "", sign);
   const until = make("span", "", sign);
   make("p", "", foot, SHOP.address);
   const social = make("div", "nav-social", foot);
-  for (const { name, account, url, word, field, ink, turn } of SOCIALS) {
-    const el = make("a", "", social);
-    make("b", "", el, word);
-    Object.assign(el, { href: url, target: "_blank", rel: "noopener", ariaLabel: `${name} ${account}` });
-    el.style.cssText = `background: ${field}; color: ${ink}; --turn: ${turn}deg; --size: ${word.length > 2 ? 0.2 : 0.38}`;
-  }
+  for (const { name, url } of SOCIALS) Object.assign(make("a", "", social, name), { href: url, target: "_blank", rel: "noopener" });
 
   // --- opening and closing
 
@@ -70,7 +66,8 @@ export function createNav(parent, { goes, on }) {
   function set(to) {
     open = to;
     nav.classList.toggle("is-open", to);
-    nav.classList.remove("is-leaving");
+    nav.classList.remove("is-leaving", "is-under");
+    parent.classList.toggle("has-menu", to); // the page makes room
     knob.ariaExpanded = String(to);
     name();
     on.cover(to);
@@ -109,13 +106,13 @@ export function createNav(parent, { goes, on }) {
   // The page was left with the menu open, and is come back to.
   addEventListener("pageshow", ({ persisted }) => persisted && open && set(false));
 
-  async function follow(act) {
+  async function follow(href) {
     if (busy) return;
-    nav.classList.add("is-leaving"); // the words answer the tap at once
+    nav.classList.add(isSheet(href) ? "is-under" : "is-leaving");
     await leave();
     on.cover(false); // so that the page can take the keyboard
     busy = true;
-    await act();
+    await goes[href]();
     busy = false;
     set(false);
   }
@@ -147,5 +144,6 @@ export function createNav(parent, { goes, on }) {
     name();
   });
   set(false);
-  return { el: nav, focus: () => knob.focus({ preventScroll: true }) };
+  // `parts` are what an order page pushes away together with the story.
+  return { el: nav, parts: [knob, sheet], focus: () => knob.focus({ preventScroll: true }) };
 }
