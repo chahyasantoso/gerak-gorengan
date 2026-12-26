@@ -5,6 +5,7 @@ import { bungkus } from "./bungkus.js";
 import { clamp, easeTo, kick, mix, oscillate, springTo } from "gerak/moves";
 import { CABE, GEROBAK, INTRO, ITEMS, MAMPIR, PILE, STAGE, STEP, TITLE, TOTAL, WIPED, WORD } from "./content.js";
 import { COME, cabe, redEdge } from "./cabe.js";
+import { capit } from "./capit.js";
 import { createHand } from "./hand.js";
 import { cameraAt, gerobak } from "./gerobak.js";
 import { behind, layout, sizeOf } from "./layout.js";
@@ -297,8 +298,10 @@ export function motion({ engine, node, touch = false }) {
     }),
   );
   const panel = engine.element(node("panel-hand"), { play: 0, pull: 0 });
-  const heaps = pile({ engine, node, page: during("pile", PILE, TOTAL), view, bar, cam, hand: panel });
-  const { wheel } = gerobak({ engine, node, page: onRoad, view, cam });
+  const { wheel, cart } = gerobak({ engine, node, page: onRoad, view, bar, cam });
+  const atPile = during("pile", PILE, TOTAL);
+  const { pusher, calmClaw, clawRoom, ...claws } = capit({ engine, node, page: atPile, view, bar, cart });
+  const heaps = pile({ engine, node, page: atPile, view, bar, cam, hand: panel, pusher });
   const praise = reviews({ engine, node, page: during("reviews", PILE, WIPED), view, raw, cam, wheel });
   const { bagEl, ...picking } = heaps;
   const { calmClose, openPanel, ...bag } = bungkus({ engine, node, view, bag: bagEl, hand: panel });
@@ -376,6 +379,7 @@ export function motion({ engine, node, touch = false }) {
     calm: (on) => {
       calm = Boolean(on);
       heaps.calmPile(calm);
+      calmClaw(calm);
       praise.calmReviews(calm);
       calmClose(calm);
       calmVisit(calm);
@@ -384,12 +388,15 @@ export function motion({ engine, node, touch = false }) {
     // The stage's height and the room at each side of its middle 1440, in units.
     // `b` is how much of the screen can still open up below, when a phone's browser hides its bar.
     room: (h, s, b = 0) => {
-      view.run(easeTo, { to: { h, s, e: Math.min(s, STAGE.spread), b }, ms: 1 });
+      const to = { h, s, e: Math.min(s, STAGE.spread), b };
+      view.run(easeTo, { to, ms: 1 });
+      clawRoom(to);
     },
     // `open` is how much of `b` is on screen now.
     bar: (open) => bar.run(easeTo, { to: { open }, ms: calm ? 1 : 220 }),
     ...chilli,
     ...picking,
+    ...claws,
     ...bag,
     openPanel: (on, ms) => {
       openPanel(on, ms);
