@@ -214,8 +214,8 @@
 /* As wide as the sheet has room for the longest of them, and only as tall as three of them can be. */
 .nav-sheet li span {
   display: block;
-  font: 900 min(var(--nav-wide) * 0.272, 19vh)/0.8 "Anybody", "Arial Black", sans-serif;
-  font-size: min(var(--nav-wide) * 0.272, 19svh);
+  font: 900 min(var(--nav-wide) * 0.258, 19vh)/0.8 "Anybody", "Arial Black", sans-serif;
+  font-size: min(var(--nav-wide) * 0.258, 19svh);
   font-variation-settings: "wdth" 62;
   text-transform: uppercase;
   white-space: nowrap;
@@ -248,7 +248,7 @@
   display: block;
   margin-bottom: 6px;
   color: #c9f20a;
-  font: 900 52px/0.82 "Anybody", "Arial Black", sans-serif;
+  font: 900 min(52px, var(--nav-wide) * 0.14)/0.82 "Anybody", "Arial Black", sans-serif;
   font-variation-settings: "wdth" 70;
 }
 
@@ -261,6 +261,7 @@
 }
 
 .nav-social {
+  --across: min(84px, var(--nav-wide) * 0.24);
   position: absolute;
   right: var(--nav-edge);
   top: -30px;
@@ -272,8 +273,8 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 84px;
-  height: 84px;
+  width: var(--across);
+  height: var(--across);
   border: 5px solid #fffdf4;
   border-radius: 50%;
   text-decoration: none;
@@ -286,7 +287,7 @@
 }
 
 .nav-social b {
-  font: 900 var(--size)/1 "Anybody", "Arial Black", sans-serif;
+  font: 900 calc(var(--across) * var(--size))/1 "Anybody", "Arial Black", sans-serif;
   font-variation-settings: "wdth" 72;
 }
 
@@ -312,7 +313,7 @@
   }
 
   .nav-sign b {
-    font-size: 42px;
+    font-size: min(42px, var(--nav-wide) * 0.14);
   }
 }
 

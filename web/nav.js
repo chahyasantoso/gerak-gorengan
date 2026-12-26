@@ -59,7 +59,7 @@ export function createNav(parent, { goes, on }) {
     const el = make("a", "", social);
     make("b", "", el, word);
     Object.assign(el, { href: url, target: "_blank", rel: "noopener", ariaLabel: `${name} ${account}` });
-    el.style.cssText = `background: ${field}; color: ${ink}; --turn: ${turn}deg; --size: ${word.length > 2 ? 17 : 32}px`;
+    el.style.cssText = `background: ${field}; color: ${ink}; --turn: ${turn}deg; --size: ${word.length > 2 ? 0.2 : 0.38}`;
   }
 
   // --- opening and closing

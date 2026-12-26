@@ -30,12 +30,13 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   background: var(--tint);
-  scrollbar-color: rgba(23, 18, 12, 0.55) transparent;
 }
 
-/* Always a little to scroll, so that no wheel or finger gets through to the page below. */
-.sheet-page {
-  min-height: calc(100% + 1px);
+/* A finger: there is always a little to scroll, so that none gets through to the page below. */
+@media (hover: none) {
+  .sheet-page {
+    min-height: calc(100% + 1px);
+  }
 }
 
 /* With a mouse and keys: the page below stands still, and keeps its scrollbar's room, so that nothing shifts. */
@@ -44,6 +45,10 @@
 }
 
 @media (hover: hover) {
+  .sheet-room {
+    scrollbar-color: rgba(23, 18, 12, 0.55) transparent;
+  }
+
   .has-sheet {
     overflow: hidden;
     background: var(--sheet-tint);

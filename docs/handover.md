@@ -85,8 +85,18 @@ After closing, the pile still has holes below about 56 MB. Do not take the list'
 Asked for by the user on 2026-12-24 ("like the KFC app"), without WhatsApp for now ("it may come back later").
 
 - **Pages:** the story `/`, the bag `/bungkus`, one order `/p/<id>` and the phone's own orders `/pesanan`.
-- **Bungkus is a page, but lives in the story's document.** The bag and the menu open it as a panel. Since 2026-12-26 the scroll no longer comes by it: the story ends at MAMPIR!.
-  `web/route.js` keeps the address in step with what is seen, and "back" closes the panel. `web/_redirects` serves `/bungkus`.
+- **On the story they all lie over it, and nothing is loaded anew** (2026-12-26, the user's wish: "back" and the X behave alike, without the loading
+  screen). They have an X and no menu. `web/over/`:
+  - `stack.js` keeps the list of what lies over a page, e.g. `["/bungkus", "/p/<id>"]`, in step with the address and the browser's back button. The X, Esc and
+    "back" take the top one away. Each step in the history remembers its list, so "forward" works too. `server/test/over.test.js` tests it.
+  - `sheets.js` slides the order pages in from the right and out again. Bungkus is not a sheet but the story's own panel (`panel.js`, `bungkus.js`); `lay` in
+    `page.js` puts both on the screen. "Pesan lagi" closes the sheets and shows Bungkus under them.
+  - `mount.js` builds an order page (`web/order/view.js`, `web/pesanan/view.js`) in a shadow root, so that its styles and the story's do not meet.
+    A view gets a `signal` that ends its timers, listeners and live line when the page closes.
+  - By its own link, or loaded again, an order page stands alone in `over/index.html` (`alone.js`), without the weight of the story. Its X goes back to where the
+    visitor came from, or else to the story: only then is the loading screen seen.
+- **Pictures' addresses** on the story are counted from `loading.js` (`fileUrl`), because the page's own address changes while an order lies over it.
+- **Bungkus** opens from the bag, no longer from the menu, and not by scrolling: the story ends at MAMPIR!. `web/_redirects` serves `/bungkus`.
 - **"Pesan"** (`send` in `page.js`, `web/ordering.js`) makes a random id, saves the order, empties the bag and opens the order's page. A
   second try after a lost signal sends the same id, so that it stays one order.
 - **There are no accounts.** The phone remembers its bag and its last 20 orders (`web/shared/phone.js`, localStorage). Whoever has
@@ -95,17 +105,15 @@ Asked for by the user on 2026-12-24 ("like the KFC app"), without WhatsApp for n
   "Terima". Until one of them is chosen the order is not certain: the dashboard keeps it in a closed list, "Belum pasti", without a
   sound, and it is cancelled after an hour. One that the seller does not answer is cancelled after three hours.
 - **The customer can cancel** until the order is accepted or paid (`possible` in `server/src/rules/order.js`, the one place with these rules).
-- **The menu** (`web/shared/nav.js`, `nav.css`; since 2026-12-26 an almost full-screen sheet, as the user asked) is on every page but the dashboard.
-  Only Pesanan shows a status (`statusOf` in `shared/words.js`), and only while an order is under way: the user wants none at the other links.
-  - It moves with CSS transitions of `transform` and `opacity` only. They can turn round halfway, run beside the page's own work and are allowed by the
-    order pages' security policy. The page behind is not shrunk, because a phone would have to draw much of it again: it gets darker and ink
-    closes in from both sides (`.nav-rest`).
-  - Opening it adds an entry to the browser's history, so that "back" closes it. A link takes that entry out again, or replaces it when it leads to another page.
-  - Parts of the story have an address, `/#ke-ambil` and `/#ke-mampir`, for the links from the order pages. `page.js` goes there before it shows, and
-    takes the end off the address. On the story itself the links jump under the sheet, which then goes up.
+- **The menu** (`web/nav.js`, `nav.css`; since 2026-12-26 a sheet from the right, at most 440 px wide, as the user asked) is on the story only: Ambil,
+  Pesanan, Mampir. Only Pesanan shows a status (`statusOf` in `shared/words.js`), and only while an order is under way: the user wants none at the other links.
+  - It moves with CSS transitions of `transform` and `opacity` only. They can turn round halfway and run beside the page's own work.
+  - Opening it adds an entry to the browser's history, so that "back" closes it. A link takes that entry out again. All links jump under the sheet, which then slides away.
+  - Its foot has the sign (`signOf` in `hours.js`), the address and the accounts as stickers.
+  - Ambil and Mampir have an address, `/#ke-ambil` and `/#ke-mampir`, for a new tab. `page.js` goes there before it shows, and takes the end off the address.
   - The stripes' color follows the field behind them (`underMenu` in `page.js`). A new field needs nothing, unless its text color does not suit the stripes.
-- **Between the pages** the browser's own view transitions run (`web/shared/nav.css`). The pages' scripts have `blocking="render"`:
-  without it Chrome skips the transition.
+- **Between documents** (the dashboard, an order page alone, the story) the browser's own view transitions run (`web/shared/base.css`). The pages' scripts have
+  `blocking="render"`: without it Chrome skips the transition.
 - The seller cannot reach a customer now, since there is no WhatsApp message and nobody is asked for a number.
 
 ## The server (orders, order page, dashboard)
@@ -115,7 +123,7 @@ Built on 2026-12-24 at the user's wish. Online at https://gorengan.chahya-santos
 database and one Durable Object class for live updates. The user's standing rules for it: security first, readable code, KISS,
 SOLID, DRY, clean architecture.
 
-- **Its pages:** one order is `/p/<id>` (`web/order/`), the phone's orders are `/pesanan` (`web/pesanan/`). The dashboard is `/contoh`, the open demo with sample orders, and `/dapur`, the seller's own (`web/desk/`). What the
+- **Its pages:** one order is `/p/<id>` (`web/order/`), the phone's orders are `/pesanan` (`web/pesanan/`); both come in `web/over/index.html`. The dashboard is `/contoh`, the open demo with sample orders, and `/dapur`, the seller's own (`web/desk/`). What the
   pages share is in `web/shared/`.
 - **Layers in `server/src/`,** each knows only those before it: `rules/` (what an order may do; no web, no database), `actions/` (what the
   system does), `connections/` (database, payment, live updates, login), `web/` (addresses, guards, headers). `index.js` puts
