@@ -382,7 +382,9 @@ The scroll drives the story and springs give it weight. Every frame must also lo
 - **The open sign sways** by itself, a few degrees, slowly and unevenly, as in a light wind. It hangs still with reduced motion, out of sight and under Bungkus.
 - **Into the bag:** a piece flies in an arc and the bag squashes. **Out of the bag:** it jumps up and is gone; it does not fly
   anywhere. A tap on its row makes it jump out, come close and drop back in.
-- **Bungkus as a panel** slides in from the right and leaves the same way, by the X, Esc or a push of the finger.
+- **What comes, pushes.** The menu, Pesanan, the order page and Bungkus slide in from the right and push the page that is there out to the left, edge
+  to edge and at the same speed (the user's wish, 2026-12-26). Going, they pull it back. Nothing slides over a page that stands still.
+- **Bungkus as a panel** also leaves by a push of the finger.
 - **On a phone**, one swipe moves one gorengan in the menu. A swipe always scrolls; a finger that rests picks up. Reviews
   scroll like an ordinary page.
 - **Reduced motion:** `calm` in the code turns off the kicks, drifting and boiling and makes timed moves instant. What the
@@ -440,16 +442,18 @@ seller. Short sentences, everyday words.
 - **The ending's buttons.** One ink pill for what this visitor most likely wants: "Buka kantong, 3 potong", else "Bayar pesanan K7P4" or
   "Lihat pesanan K7P4", else "Pesan sekarang" ("Ambil gorengan dulu" while the shop is shut). Beside it "Rute", an outlined pill.
 - **Links to the accounts.** Plain underlined words in ink, "Instagram" and "TikTok", red on hover. No stickers, circles or logos: chahya wants them plain.
-- **Menu button.** Three stripes at the top right of every page but the dashboard, with no ground of their own. They take the color of the
-  text on the field behind them, ink or paper. They turn into the X that closes the menu. On the story a small red dot with a paper edge stands beside them
-  while an order is not paid yet.
-- **Menu.** An almost full-screen yellow sheet. A strip of the page stays in sight at the bottom, darker and with ink at both sides; a tap there
-  closes it. Four ink words at the left, as large as the window allows: AMBIL, BUNGKUS, PESANAN, MAMPIR; the page you are on is red. The
+- **Menu button.** Three stripes at the top right of the story, with no ground of their own. They take the color of the
+  text on the field behind them, ink or paper. They turn into the X that closes the menu. A small red dot with a paper edge stands beside them
+  while an order is not paid yet. Bungkus, Pesanan and the order page have no menu, only the X button.
+- **Menu.** A yellow sheet at the right, as high as the window and at most 440 px wide. On a phone a strip of the page, 56 px, stays in sight at its left, darker; a tap there
+  closes it. Three ink words, as wide as the sheet allows: AMBIL, PESANAN, MAMPIR. The
   shop's name stays at the top left and leads to the start, so there is no link for that. Only PESANAN can have a status, a small
-  red label under it ("K7P4 belum dibayar"), and only while an order is under way. At the bottom the hours, the address and the social accounts.
-- **How the menu moves.** The sheet falls from the top with a round lower edge that flattens as it lands. The words swing up one by one, each from
-  behind its own line. Closing is the same way back in about half the time. With reduced motion it is simply there.
-- **X button.** An ink circle with a lime X, red on hover. 44 units to close the panel (80 on a phone); 28 in the list (44 on
+  red label under it ("K7P4 belum dibayar"), and only while an order is under way.
+- **The menu's foot.** An ink block: BUKA in lime or TUTUP in pink, in the huge typeface, until when or from when, and the address. Below them
+  Instagram and TikTok as plain underlined links: the user does not want them as stickers here.
+- **How the menu moves.** The sheet pushes the page to the left. Its leading edge is round on the way and flat at both ends. The words swing up one by one, each from
+  behind its own line. Pesanan, tapped here, pushes the menu away too. Closing is the same way back in about half the time. With reduced motion it is simply there.
+- **X button.** An ink circle with a lime X, red on hover. 44 units to close the panel (80 on a phone), 46 px on Pesanan and the order page, where it stays in sight; 28 in the list (44 on
   a phone), where what a finger can hit is larger than what is seen.
 - **Review card.** Five ink stars, the quote, the name. Cards come up left and right of the cart in turn, on paper, yellow and
   lime.
@@ -502,10 +506,15 @@ Same colors, type, voice and shapes, with these differences:
 
 - When the status changes, the new ground rises from below with its round edge, the letters jump one after another, and the gorengan drop in.
   A new order drops onto the dashboard and makes PESANAN jump.
-- In a list an order is a paper card, square and straight, with a colored tag: yellow "Belum dibayar" and "Menunggu", red "Digoreng",
+- **Pesanan.** An order under way is a band from edge to edge in colors of its own: blue ground and yellow word while it waits, yellow and red while it fries, pink and
+  blue when it is ready. The status is the word and fills its line; the customer's gorengan lie in the wok or the bag beside code, time, pieces, total and one pill. On a wide window two
+  bands stand side by side, and one that is alone takes the whole width. Orders that have ended are rows under "YANG SUDAH LEWAT": a few of their pieces, code, pieces, day and total, and
+  "Pesan lagi" as an outlined pill. With no orders at all an empty bag and a way back.
+- **Cancelled:** the bag has fallen over and up to three of its pieces lie before it, so the page has the same layout as the others. An unknown order has the bag, empty.
+- On the dashboard an order is a paper card, square and straight, with a colored tag: yellow "Belum dibayar" and "Menunggu", red "Digoreng",
   lime "Siap diambil". Orders that have ended are lines, not cards.
 - Whoever still has to choose how to pay finds that first, above the steps. A pill with two lines says what comes of it.
-- From page to page the new one rises from below with a round edge, like the grounds.
+- Over the story, Pesanan and the order page push the page out to the left as they come, and bring it back by their X or "back", like Bungkus. Between documents the new page rises from below, like the grounds.
 - One ink pill for the next step, an outlined pill for "Sudah dibayar". "Batal" is only underlined text and asks "Yakin batal?" first.
 - On blue and navy the ink pill turns to paper.
 - Whatever is pretend says so: "Contoh" at the top, "(contoh)" on the button.
@@ -519,7 +528,7 @@ Same colors, type, voice and shapes, with these differences:
 - Don't use gradients, tints, glass or outlines on the grounds and words. The map's tones stay on the map.
 - Don't bring in a third typeface or a middle heading size.
 - Don't put the food or small copy in boxes. Only tags, reviews and the bag's label are paper.
-- Don't add a header, a menu bar or a footer. The shop's name, the menu's three stripes and the bag are the only fixed things.
+- Don't add a header, a menu bar or a footer. The shop's name, the menu's three stripes (or the X) and the bag are the only fixed things.
 - Don't let the pasar malam photo fill the screen.
 
 ### Known gaps

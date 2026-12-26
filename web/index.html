@@ -40,7 +40,7 @@
       html:not(.js) .track {
         display: none;
       }
-      /* Coming back from an order: that page fades into this one. The other way round is in shared/nav.css. */
+      /* Coming back from an order: that page fades into this one. The other way round is in shared/base.css. */
       @view-transition {
         navigation: auto;
       }
@@ -581,7 +581,7 @@
         for (const file of [
           "vendor/gerak.browser.js", "bungkus.js", "cabe.js", "capit.js", "content.js", "ending.js", "gerobak.js", "hand.js", "hours.js",
           "layout.js", "loading.js", "mampir.js", "menu.js", "mesin.js", "metrics.js", "motion.js", "opening.js", "ordering.js",
-          "panel.js", "pile.js", "places.js", "reviews.js", "route.js", "shared/api.js", "shared/dom.js", "shared/live.js", "shared/phone.js", "shared/running.js", "shared/words.js",
+          "over/back.js", "over/links.js", "over/paths.js", "over/sheets.js", "over/stack.js", "panel.js", "pile.js", "places.js", "reviews.js", "shared/api.js", "shared/dom.js", "shared/live.js", "shared/phone.js", "shared/running.js", "shared/words.js",
           "touch.js", "travel.js", "type.js", "unpaid.js", "visit.js", "way.js",
         ])
           ask({ rel: "modulepreload" }, file);
@@ -875,7 +875,8 @@
 </main>
 <!-- /isi:polos -->
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="shared/nav.css" />
+    <link rel="stylesheet" href="nav.css" />
+    <link rel="stylesheet" href="over/sheets.css" />
     <!-- The site proper. page.js builds it, and takes the plain page away. -->
     <main class="track" id="track">
       <div class="view">

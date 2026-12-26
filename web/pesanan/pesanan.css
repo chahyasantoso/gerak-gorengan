@@ -1,22 +1,235 @@
-/* The customer's own orders: lime ground, red word, the same cards as on the dashboard. */
-body {
+/* The customer's own orders: lime ground, red word. An order under way is a band in the colors of its own page. */
+.page {
   background: var(--lime);
 }
 
-main {
-  padding: 10px var(--edge) 40px;
-}
-
 .word {
+  margin: 10px var(--edge) 0;
   color: var(--red);
 }
 
-.news {
-  margin: 14px 0;
+.news:not(:empty) {
+  margin: 14px var(--edge) 0;
+}
+
+.bands {
+  margin-top: 18px;
+}
+
+/* On a phone: the code, the word, and below it the picture beside the rest. */
+.band {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  column-gap: 18px;
+  padding: 18px var(--edge) 22px;
+  background: var(--blue);
+  color: var(--paper);
+  text-decoration: none;
+  overflow: clip;
+}
+
+.band[data-status="frying"] {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.band[data-status="ready"] {
+  background: var(--pink);
+  color: var(--ink);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+
+.code {
+  font: 900 30px/1 var(--display);
+  font-variation-settings: "wdth" 84;
+}
+
+.band .head,
+.state {
+  grid-column: 1 / -1;
+}
+
+.band .head {
+  justify-content: space-between;
+}
+
+.says {
+  display: contents;
+}
+
+.state {
+  margin: 8px 0 12px;
+  font: 900 60px/0.82 var(--display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--yellow);
+}
+
+[data-status="frying"] .state {
+  color: var(--red);
+}
+
+[data-status="ready"] .state {
+  color: var(--blue);
+}
+
+.band p {
+  margin: 0;
+}
+
+/* The food lies over the word's foot. */
+.sight {
+  grid-row: 3 / span 2;
+  align-self: center;
+  z-index: 1;
+  margin-top: -26px;
+}
+
+.band .foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.band .foot b {
+  font-size: 20px;
+}
+
+.pill {
+  min-height: 48px;
+  padding: 8px 24px;
+  line-height: 28px;
+}
+
+/* On blue the ink pill turns to paper. */
+.band:not([data-status="frying"], [data-status="ready"]) .pill {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.past {
+  padding: 34px var(--edge) 40px;
+}
+
+.past h2 {
+  margin: 0 0 12px;
+  font: 900 34px/0.9 var(--display);
+  font-variation-settings: "wdth" 84;
+  text-transform: uppercase;
+}
+
+.past ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 2px solid var(--ink);
+}
+
+.old {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* A few of its pieces, one over the other. */
+.few {
+  position: relative;
+  flex: none;
+  width: 84px;
+  height: 72px;
+}
+
+.few img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 52px;
+  height: 46px;
+  object-fit: contain;
+  rotate: -12deg;
+}
+
+.few img:nth-child(2) {
+  left: 32px;
+  top: 10px;
+  rotate: 14deg;
+}
+
+.few img:nth-child(3) {
+  left: 10px;
+  top: 28px;
+  rotate: 4deg;
+}
+
+.few img:only-child {
+  left: 8px;
+  top: 10px;
+  width: 66px;
+  height: 56px;
+}
+
+.told {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.row .code {
+  font-size: 24px;
+}
+
+.row .tag {
+  padding: 2px 8px 3px;
+  font-size: 14px;
+}
+
+.told small {
+  font-size: 15px;
+}
+
+.row .pill {
+  flex: none;
+  padding: 8px 16px;
+}
+
+@media (hover: hover) {
+  .old:hover .code {
+    color: var(--red);
+  }
 }
 
 .none {
-  max-width: 380px;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 0 var(--edge) 48px;
+  text-align: center;
+}
+
+.none .scene {
+  width: min(62vw, 280px);
+  margin-top: -12px;
 }
 
 .none p {
@@ -25,14 +238,69 @@ main {
   font-weight: 700;
 }
 
-a.pill {
-  line-height: 32px;
+/* A phone: the button of an old order gets its own line below it. */
+@media (max-width: 520px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .old {
+    flex-basis: 100%;
+  }
+
+  .row .pill {
+    margin-left: 98px;
+    min-height: 44px;
+    line-height: 24px;
+  }
 }
 
-.past li {
-  grid-template-columns: 72px 1fr auto auto;
-}
+/* A wide window: the bands stand side by side; one that is alone takes the whole width. */
+@media (min-width: 800px) {
+  .bands {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 
-.past .plain {
-  padding-left: 8px;
+  .band:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .band {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding-block: 26px;
+  }
+
+  .sight {
+    flex: none;
+    width: 32%;
+    max-width: 250px;
+    margin: 0;
+  }
+
+  .says {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .past ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+  }
+
+  .none {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    column-gap: 48px;
+    text-align: left;
+  }
+
+  .none .scene {
+    width: min(30vw, 46vh);
+  }
 }

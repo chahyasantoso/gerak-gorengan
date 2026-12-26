@@ -18,16 +18,19 @@ import { makeTown, makeVisit } from "./ending.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { cartNear } from "./gerobak.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
-import { allIn, inTurn, leave, pictureReady, pictureUrl } from "./loading.js";
+import { allIn, fileUrl, inTurn, leave, pictureReady, pictureUrl } from "./loading.js";
 import { makeMachine, runMachine } from "./mesin.js";
 import { motion } from "./motion.js";
 import { createOrdering } from "./ordering.js";
 import { createPanel } from "./panel.js";
-import { BUNGKUS_PAGE, HOME, createRoute } from "./route.js";
+import { followLinks } from "./over/links.js";
+import { BUNGKUS_PAGE, HOME, ORDERS_PAGE, isSheet } from "./over/paths.js";
+import { createSheets } from "./over/sheets.js";
+import { createStack } from "./over/stack.js";
 import { saidOf } from "./shared/api.js";
 import { busy } from "./shared/dom.js";
 import { bag as kept } from "./shared/phone.js";
-import { onRunning } from "./shared/running.js";
+import { askRunning, onRunning } from "./shared/running.js";
 import { QUICK_REST, REST, isPull } from "./touch.js";
 import { advance } from "./type.js";
 import { makeTicket } from "./unpaid.js";
@@ -190,7 +193,7 @@ nagih.style.color = PRAISE.ink;
 make("span", "sr", nagih).textContent = "Bikin nagih";
 letters(nagih, PRAISE.word, "praise");
 // The ending's yellow, its word and the map come in behind the cart.
-const { word: mampirWord } = makeTown({ make, letters, parent: pile, onLoad: (img, src) => later.push(() => ((img.src = src), pictureReady(img))) });
+const { word: mampirWord } = makeTown({ make, letters, parent: pile, onLoad: (img, src) => later.push(() => ((img.src = fileUrl(src)), pictureReady(img))) });
 mark(pile, "mark-pile");
 // The cart's inside, behind the heaps, and its shadow on the floor.
 const [x0, y0, x1, y1] = CART.inside;
@@ -303,7 +306,9 @@ top.setAttribute("aria-label", "Gorengan, kembali ke atas");
 const panel = createPanel({
   shut,
   parts: [lime, receipt, shop],
+  isTop: () => over.top() === BUNGKUS_PAGE,
   on: {
+    leave: () => over.close(),
     slide,
     place,
     push: (share) => {
@@ -396,10 +401,13 @@ measure();
 // What stands at the page's bottom edge goes along with it, and what stands in the middle half as far: only
 // shifted, so the page is not laid out again. styles.css and motion.js ease it.
 const MIDDLE = 0.5;
-const followers = [
+const followers = new Map([
   ...[...stage.querySelectorAll(".lead p, .copy, .beside, .receipt, .shop, .visit")].map((el) => [el, 1]),
   ...[...stage.querySelectorAll(".item:not(.over) > .word, .rest, .food, .strip")].map((el) => [el, MIDDLE]),
-];
+]);
+let pushed = 0; // units that Bungkus has pushed the parts of the page by (pushUnder)
+// Both ways of an element that may go both.
+const shift = (el, by) => (el.style.translate = by || followers.has(el) ? `${by}px ${open * (followers.get(el) ?? 0)}px` : "");
 function followBar() {
   const screen = window.visualViewport;
   if (screen && screen.scale !== 1) return; // zoomed in with two fingers
@@ -407,7 +415,7 @@ function followBar() {
   const to = Math.max(0, Math.min(below, seen - height));
   if (Math.abs(to - open) < 0.5) return;
   open = to;
-  for (const [el, share] of followers) el.style.translate = `0 ${open * share}px`;
+  for (const el of followers.keys()) shift(el, el.parentElement === stage ? pushed : 0);
   input.bar(open);
 }
 addEventListener("resize", () => {
@@ -479,17 +487,28 @@ const grounds = new Map([
   ...["field-pile", "field-mampir", "field-bungkus"].map((name) => [nodes.get(name), { light: SMALL.ink, there: false }]),
 ]);
 let nav = null; // the menu, once it is there
-const tone = () => nav?.classList.toggle("is-light", [...grounds.values()].findLast((its) => its.there).light);
+const tone = () => nav?.el.classList.toggle("is-light", [...grounds.values()].findLast((its) => its.there).light);
+// How far a round edge is behind its foremost point, `off` from its middle (see .field in styles.css).
+const behind = (r, off) => r * (1 - Math.sqrt(1 - Math.min(1, off / 2200) ** 2));
 function underMenu(node, { x, rise }) {
   const [cx, cy] = [1440 + side - 66, slow ? 72 : 54]; // where the stripes are
   const tall = height + below;
-  // How far the round edge is behind its foremost point there (see .field in styles.css).
-  const behind = (r, off) => r * (1 - Math.sqrt(1 - Math.min(1, off / 2200) ** 2));
   const there = rise === undefined ? x + behind(2600, tall / 2 - cy) < cx : tall + 20 - rise * (tall + 330) + behind(2200, cx - 720) < cy;
   const its = grounds.get(node);
   if (its.there === there) return;
   its.there = there;
   tone();
+}
+// All that lies under the lime of Bungkus, which pushes it out to the left. `x` is the lime's foremost point: the page stays
+// behind the ends of its round edge, so that no gap opens there.
+const under = [...stage.children].filter((part) => !part.matches(".ground-floor, .bags, .end, .shut, .home, .sr"));
+function pushUnder(x) {
+  const room = x + behind(2600, (height + below) / 2) - (1440 + side);
+  const by = Math.max(-1440 - 2 * side, Math.min(0, room));
+  if (by === pushed) return;
+  pushed = by;
+  stage.classList.toggle("is-pushed", by < 0);
+  for (const part of under) shift(part, by);
 }
 const onPage = {
   ...dom,
@@ -501,7 +520,10 @@ const onPage = {
     } else if (pose.opacity !== undefined) node.classList.toggle("is-unseen", pose.opacity === 0);
     if (grounds.has(node)) underMenu(node, pose);
     // The lime of Bungkus and its word wait beside the screen.
-    if (node === lime) ground.style.visibility = pose.x < 1500 + side - 1 ? "" : "hidden";
+    if (node === lime) {
+      ground.style.visibility = pose.x < 1500 + side - 1 ? "" : "hidden";
+      pushUnder(pose.x);
+    }
     if (pose.bite !== undefined) node.classList.toggle("is-bitten", pose.bite > 0);
     if (pose.wdth === undefined) return dom.write(node, pose);
     const wdth = Math.round(pose.wdth / WDTH_STEP) * WDTH_STEP;
@@ -528,8 +550,25 @@ const scroll = scrollValue(engine, { section: track, span: "pin" });
 let scrolledAt = -Infinity;
 addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true });
 const gliding = () => performance.now() - scrolledAt < 100; // a finger that lands now only stops the page
-const route = createRoute({ isThere: () => panel.isOpen(), open: () => panel.set(true, started ? undefined : 0), close: () => panel.set(false) });
-let started = false; // the visitor can see the site
+// What lies over the story: Bungkus, which is its own panel, and the order pages in their sheets.
+const over = createStack({
+  base: HOME,
+  shows: (path) => path === BUNGKUS_PAGE || isSheet(path),
+  first: BUNGKUS_PAGE,
+  show: lay,
+});
+const sheets = createSheets(stage.parentElement, {
+  calm: reducedMotion(),
+  below: () => [stage, ...(nav?.parts ?? [])],
+  on: {
+    leave: () => over.close(),
+    go: over.go,
+    cover: (on) => {
+      if (on) refill(); // an order may have taken what was in it
+      if (!panel.isOpen()) cover(on);
+    },
+  },
+});
 let pickable = true; // the page is at the pile (tendPile)
 let crane = null; // the claw machine at work (useCrane)
 scroll.onChange(() => {
@@ -582,7 +621,7 @@ const toPile = (e) => {
   // Bungkus covers the screen: the page goes to the pile under it, and then it slides away.
   requestAnimationFrame(() => {
     scrollTo({ top: topOf(PILED), behavior: "instant" });
-    requestAnimationFrame(() => requestAnimationFrame(() => panel.set(false, UNCOVER)));
+    requestAnimationFrame(() => requestAnimationFrame(() => over.close(UNCOVER)));
   });
 };
 top.addEventListener("click", (e) => {
@@ -597,7 +636,7 @@ async function send() {
   try {
     const page = await placeOrder(bagItems());
     kept.empty();
-    location.assign(page);
+    over.open(page);
   } catch (error) {
     order.textContent = "Belum terkirim. Coba lagi";
     news.textContent = saidOf(error);
@@ -775,10 +814,13 @@ function tell(message = "") {
 }
 
 // Where a heap is seen now: its middle, and its size (1 at the pile, small in the cart).
+// Where a place on the screen is on the page, in units, and back: also while the menu or another page pushes it aside.
+const across = (px) => (px - stage.getBoundingClientRect().left) / unit - pushed;
+const onScreen = (x) => (x + pushed) * unit + stage.getBoundingClientRect().left;
 function heapSeen(i) {
   const box = heaps[i].firstChild.getBoundingClientRect();
   const k = Math.min(1, box.width / unit / HEAPS[i].w);
-  return [(box.left + box.width / 2) / unit - side, (box.top + box.height * 0.6) / unit, k];
+  return [across(box.left + box.width / 2), (box.top + box.height * 0.6) / unit, k];
 }
 function piece(i, look, parent) {
   const name = `ambil-${made++}`;
@@ -873,17 +915,23 @@ function takeOut(i) {
   // The list is written anew: the keyboard stays on the same line, or on what is left.
   (rows.querySelector(`[data-kind="${i}"]`) ?? rows.querySelector(".out") ?? order).focus({ preventScroll: true });
 }
-function openBag(to, ms) {
-  if (to === panel.isOpen()) return;
-  if (to) {
-    scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
-    route.push();
-  }
-  panel.set(to, ms);
+// Puts on the screen what lies over the story.
+function lay(paths, ms) {
+  const pages = paths.filter(isSheet);
+  const bag = paths.includes(BUNGKUS_PAGE);
+  if (paths.length) scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
+  if (bag) refill(); // "Pesan lagi" may have put more in it
+  // Bungkus is not seen to move while an order page covers it, or leaves it.
+  const covered = pages.length > 0 || sheets.any();
+  hold("sheet", pages.length > 0);
+  if (bag !== panel.isOpen()) panel.set(bag, covered ? 0 : ms);
+  const laid = sheets.set(pages, ms);
+  askRunning();
+  // The keyboard goes on from the X of Bungkus or from the menu's stripes, once these are in sight again.
+  if (covered && !pages.length) laid.then(() => over.top() === null ? nav?.focus() : over.top() === BUNGKUS_PAGE && shut.focus({ preventScroll: true }));
 }
+const openBag = (to, ms) => (to ? over.open(BUNGKUS_PAGE, ms) : over.close(ms));
 let covering = 0;
-// All that lies under the lime when the panel is open.
-const under = [...stage.children].filter((part) => !part.matches(".ground-floor, .bags, .end, .shut, .home, .sr"));
 const cover = (on) => under.forEach((part) => dom.drawing(part, on ? "none" : "auto"));
 // The panel opens or closes, by whatever way: what is under it is out of reach.
 function slide(open, ms) {
@@ -892,15 +940,20 @@ function slide(open, ms) {
   // the market give theirs back while the panel is open, and so does the page once the lime covers it.
   clearTimeout(covering);
   if (open) covering = setTimeout(cover, (ms ?? OPEN) * 0.44, true);
-  else {
-    cover(false);
-    route.leave();
-  }
+  else cover(false);
   tendMarket(1500 + (ms ?? SHUT));
   tendReach();
   (open ? shut : hit).focus({ preventScroll: true });
 }
 hit.addEventListener("click", () => openBag(true));
+followLinks(stage, isSheet, over.open);
+// What lies over the page takes the pointer and the keyboard from it: the menu, or an order page.
+const holds = new Set();
+function hold(who, on) {
+  if (on) holds.add(who);
+  else holds.delete(who);
+  stage.inert = holds.size > 0;
+}
 
 // Which heap is under the pointer: the pictures overlap, so their own see-through parts decide.
 const shapes = heaps.map(() => null);
@@ -927,7 +980,6 @@ function heapUnder(e) {
 }
 // The claw machine: a tap on a heap or on its price sends the claw there.
 function useCrane() {
-  const across = (px) => px / unit - side;
   const down = (py) => py / unit;
   const middle = (el) => {
     const box = el.getBoundingClientRect();
@@ -951,7 +1003,7 @@ function useCrane() {
       waits: (i, n) => (n ? (tags[i].dataset.waits = n) : delete tags[i].dataset.waits),
       under: (x) => {
         for (let y = 0; pickable && y < lowest(); y += 12) {
-          const i = heapUnder({ clientX: (x + side) * unit, clientY: y * unit });
+          const i = heapUnder({ clientX: onScreen(x), clientY: y * unit });
           if (i !== undefined) return { i, x, y: Math.min(y + 74, lowest()) };
         }
       },
@@ -1002,36 +1054,32 @@ function wokSpot() {
 }
 // The menu comes once the site is there.
 async function addNav() {
-  const { createNav } = await import("./shared/nav.js");
+  const { createNav } = await import("./nav.js");
   nav = createNav(stage.parentElement, {
-    behind: [stage],
-    dot: true,
-    // These are all this page. The menu still covers it, so it goes there at once, unseen.
-    here: {
+    goes: {
       [HOME]: () => jump(0),
       "/#ke-ambil": () => jump(PILED),
+      [ORDERS_PAGE]: () => over.open(ORDERS_PAGE).then(sheets.still),
       "/#ke-mampir": () => jump(TOTAL),
-      [BUNGKUS_PAGE]: () => (openBag(true, 0), settled()),
     },
+    on: { cover: (on) => hold("menu", on), open: sheets.warm },
   });
   tone();
 }
 const settled = () => new Promise((resolve) => setTimeout(resolve, slow || reducedMotion() ? 60 : 420)); // a wheel's scroll eases
 function jump(v) {
-  if (panel.isOpen()) panel.set(false, 0);
   scrollTo({ top: topOf(v), behavior: "instant" });
   return settled();
 }
 ready(
   opened.then(() => {
-    route.start();
+    over.start();
     return leave({
       engine,
       wokSpot,
       onOpen: () => {
         performance.measure("situs-terbuka", { start: 0 }); // how long the visitor waited for the site itself
         document.getElementById("polos").remove();
-        started = true;
         addNav();
         visit.tend();
         onRunning((orders) => {

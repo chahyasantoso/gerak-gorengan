@@ -1,0 +1,46 @@
+/* An order page's own frame, in a sheet or alone in its document (mount.js). */
+:host {
+  display: block;
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+  min-height: inherit;
+}
+
+/* Room for the X. */
+.top {
+  padding-right: calc(var(--edge) + 62px);
+}
+
+/* The same X as on Bungkus. It stays in sight while the page scrolls. */
+.close {
+  position: fixed;
+  z-index: 5;
+  right: var(--edge);
+  top: 16px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.close::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  rotate: 45deg;
+  --bar: linear-gradient(var(--lime) 0 0);
+  background: var(--bar) center / 46% 7% no-repeat, var(--bar) center / 7% 46% no-repeat;
+}
+
+@media (hover: hover) {
+  .close:hover {
+    background: var(--red);
+  }
+}

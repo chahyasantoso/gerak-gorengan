@@ -1,4 +1,5 @@
-/* What the order page and the dashboard share. Sizes are real pixels here, not stage units. Colors: DESIGN.md. */
+/* What the order pages and the dashboard share. Sizes are real pixels here, not stage units. Colors: DESIGN.md. The order pages
+   take it into their shadow root, whose `:host` stands for the body. */
 @font-face {
   font-family: "Anybody";
   font-weight: 900;
@@ -14,7 +15,8 @@
   src: url("/font/schibsted-grotesk.woff2") format("woff2");
 }
 
-:root {
+:root,
+:host {
   --paper: #fffdf4;
   --ink: #17120c;
   --lime: #c9f20a;
@@ -36,7 +38,8 @@
   display: none !important;
 }
 
-body {
+body,
+:host {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
@@ -63,13 +66,7 @@ body {
   font: 900 20px/44px var(--display);
   font-variation-settings: "wdth" 120;
   text-decoration: none;
-}
-
-/* The menu's stripes, at the end of the top line (nav.css). */
-.nav {
-  --nav-left: var(--edge);
-  position: relative;
-  margin: -2px 0;
+  text-transform: uppercase;
 }
 
 /* A small paper tag, stuck on by hand. */
@@ -186,4 +183,32 @@ body {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* From one page to the next: the new one rises from below with a round edge, as the colors do on the site. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: page-rise 0.6s cubic-bezier(0.5, 1, 0.89, 1);
+}
+
+@keyframes page-rise {
+  from {
+    clip-path: circle(0% at 50% 110%);
+  }
+  to {
+    clip-path: circle(150% at 50% 110%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
