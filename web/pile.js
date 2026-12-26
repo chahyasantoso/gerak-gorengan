@@ -180,6 +180,11 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
       fill.run(springTo, { to: { n: count }, stiffness: 160, damping: 22 });
       hop(bag, { speed: { scaleY: 1.2, scaleX: -0.7 }, stiffness: 420, damping: 14 });
     },
+    // So many pieces are in it from the start, without a show; `nest` draws those that can be seen.
+    filled: (n) => {
+      count = n;
+      fill.run(easeTo, { to: { n }, ms: 1 });
+    },
     // A piece that lay too deep to be drawn, `deep` from the top, now that there is less on it.
     nest: (name, i, deep) => {
       const pick = add(name, i, { x: 0, y: 0, in: 1, size: 0.95, gone: 0 });

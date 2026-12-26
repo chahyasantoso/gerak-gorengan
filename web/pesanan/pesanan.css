@@ -1,0 +1,38 @@
+/* The customer's own orders: lime ground, red word, the same cards as on the dashboard. */
+body {
+  background: var(--lime);
+}
+
+main {
+  padding: 10px var(--edge) 40px;
+}
+
+.word {
+  color: var(--red);
+}
+
+.news {
+  margin: 14px 0;
+}
+
+.none {
+  max-width: 380px;
+}
+
+.none p {
+  margin: 0 0 16px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+a.pill {
+  line-height: 32px;
+}
+
+.past li {
+  grid-template-columns: 72px 1fr auto auto;
+}
+
+.past .plain {
+  padding-left: 8px;
+}

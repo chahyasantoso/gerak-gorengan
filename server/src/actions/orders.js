@@ -19,7 +19,7 @@ export function createOrders({ store, payments, live, menu, desk, ceiling, clock
   const view = ({ order, paid }) => {
     const now = clock();
     const open = paid.find((p) => !p.paidAt && p.expiresAt > now) ?? null;
-    return { order, money: moneyOf(order, paid), open, can: possible(order, paid, now), payable: Boolean(payments) && payable(order, paid) };
+    return { order, money: moneyOf(order, paid), open, can: possible("seller", order, paid, now), may: possible("customer", order, paid, now), payable: Boolean(payments) && payable(order, paid) };
   };
   const payable = (order, paid) => !["done", "cancelled"].includes(order.status) && !moneyOf(order, paid).paid;
 
@@ -32,9 +32,10 @@ export function createOrders({ store, payments, live, menu, desk, ceiling, clock
     else if (JSON.stringify((await store.order(id)).items) !== JSON.stringify(order.items)) throw new Refusal("conflict", "id in use");
   }
 
-  async function change(id, on, name, who) {
+  // `role` is what they may do, `who` is written down.
+  async function change(role, { id, on, name, who }) {
     const { order, paid } = await find(id, on);
-    const next = act(name, order, paid, clock());
+    const next = act(role, name, order, paid, clock());
     if (!(await store.save(next, { at: clock(), who, what: name }))) throw new Refusal("conflict", "changed meanwhile");
     await live.changed(next);
     return view({ order: next, paid });
@@ -70,7 +71,7 @@ export function createOrders({ store, payments, live, menu, desk, ceiling, clock
     for (let i = 0; i < TRIES; i++) {
       const { order, paid } = await find(id);
       if (order.status !== "waiting") return order;
-      const next = act("accept", order, paid, clock());
+      const next = act("seller", "accept", order, paid, clock());
       if (await store.save(next, { at: clock(), who: payments.name, what: "accept" })) return next;
     }
     throw new Refusal("conflict", "changed meanwhile");
@@ -97,5 +98,14 @@ export function createOrders({ store, payments, live, menu, desk, ceiling, clock
     await store.forget("contoh", now - DAY);
   }
 
-  return { place, pay, receive, list, tidy, change, see: async (id, on) => view(await find(id, on)) };
+  return {
+    place,
+    pay,
+    receive,
+    list,
+    tidy,
+    changeAsSeller: (id, on, name, who) => change("seller", { id, on, name, who }),
+    changeAsCustomer: (id, name) => change("customer", { id, name, who: "customer" }),
+    see: async (id, on) => view(await find(id, on)),
+  };
 }

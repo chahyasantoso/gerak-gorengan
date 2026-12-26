@@ -1,12 +1,14 @@
 // The seller's dashboard. /dapur is the real one, behind a login; /contoh is the demo, open to all.
 import { createDomWriter, createEngine, createFrameClock, kick, reducedMotion } from "/vendor/gerak.browser.js";
 import { rupiah } from "/content.js";
+import { actionButtons } from "/shared/actions.js";
 import { call, saidOf } from "/shared/api.js";
-import { busy, make } from "/shared/dom.js";
+import { cardOf, endedOf } from "/shared/card.js";
+import { make } from "/shared/dom.js";
 import { keepFresh, oneAtATime } from "/shared/live.js";
 import { fitWord, setWord } from "/shared/word.js";
-import { labelOf } from "/shared/words.js";
-import { cardOf, endedOf } from "./card.js";
+import { isRunning, labelOf, stageOf } from "/shared/words.js";
+import { createBell } from "./bell.js";
 
 const desk = location.pathname.split("/")[1];
 const home = `/api/${desk}`;
@@ -15,6 +17,7 @@ const news = (text) => ($("news").textContent = text);
 
 const engine = createEngine({ clock: createFrameClock(), writer: createDomWriter() });
 const calm = reducedMotion();
+const bell = createBell();
 const letters = setWord($("word"), "PESANAN").map((node) => engine.element(node, { y: 0, rotate: 0 }));
 const fit = () => fitWord($("word"), innerWidth < 800 ? 130 : innerHeight * 0.24);
 
@@ -28,7 +31,7 @@ function land(card) {
   );
 }
 
-let orders = null;
+let certain = null; // the ids of the orders in the main list
 const cards = new Map(); // by order: what it was made from, and its element
 
 // Makes only the cards that changed, so that a button does not vanish under a finger.
@@ -37,7 +40,8 @@ function place(parent, list, build) {
     const text = JSON.stringify(order);
     const known = cards.get(order.id);
     if (known?.text === text) return known.el;
-    const el = build(order, (action) => change(order.id, action));
+    const el = build(order);
+    actionButtons(order, el, (action) => change(order.id, action));
     const held = known?.el.contains(document.activeElement);
     known?.el.replaceWith(el);
     if (held) el.querySelector("button, a")?.focus();
@@ -59,23 +63,29 @@ function show({ summary, orders: all }) {
     make("dt", "", div, name);
     make("dd", "", div, value);
   }
-  const before = orders && new Set(orders.map(({ id }) => id));
-  orders = all;
-  const ended = (order) => ["done", "cancelled"].includes(order.status);
-  const open = all.filter((order) => !ended(order)).sort((a, b) => a.times.waiting - b.times.waiting);
+  // An order is certain once it is paid, or will be paid at the cart. The others wait out of the way.
+  const isUnsure = (order) => stageOf(order) === "choosing";
+  const running = all.filter(isRunning).sort((a, b) => a.times.waiting - b.times.waiting);
+  const open = running.filter((order) => !isUnsure(order));
   $("open").querySelector(".empty")?.remove();
   place($("open"), open, cardOf);
   if (!open.length) make("p", "empty", $("open"), "Belum ada pesanan. Wajannya masih sepi.");
-  const past = all.filter(ended).sort((a, b) => b.times.waiting - a.times.waiting);
+  const unsure = running.filter(isUnsure);
+  place($("unsure"), unsure, cardOf);
+  $("unsure-box").hidden = !unsure.length;
+  $("unsure-count").textContent = unsure.length;
+  const past = all.filter((order) => !isRunning(order)).sort((a, b) => b.times.waiting - a.times.waiting);
   place($("ended"), past, endedOf);
   $("past").hidden = !past.length;
 
   const waiting = open.filter(({ status }) => status === "waiting").length;
   document.title = `${waiting ? `(${waiting}) ` : ""}Pesanan. gorengan.`;
-  $("arrive").disabled = !waiting;
-  const fresh = before ? open.filter(({ id }) => !before.has(id)) : [];
-  if (fresh.length) news(`Pesanan baru: ${fresh.map(({ code }) => code).join(", ")}.`);
+  const fresh = certain ? open.filter(({ id }) => !certain.has(id)) : [];
+  certain = new Set(open.map(({ id }) => id));
+  if (!fresh.length) return;
+  news(`Pesanan baru: ${fresh.map(({ code }) => code).join(", ")}.`);
   fresh.forEach(({ id }) => land(cards.get(id).el));
+  bell.ring();
 }
 
 const refresh = oneAtATime(async () => {
@@ -97,19 +107,10 @@ async function change(id, action) {
   await refresh();
 }
 
-if (desk === "contoh") {
-  $("demo").hidden = false;
-  $("arrive").hidden = false;
-  // Imitates the customer's message arriving in WhatsApp, which would confirm the order by itself.
-  $("arrive").addEventListener("click", (e) =>
-    busy(e.currentTarget, async () => {
-      const newest = orders.filter(({ status }) => status === "waiting").sort((a, b) => b.times.waiting - a.times.waiting)[0];
-      if (!newest) return;
-      await change(newest.id, "accept");
-      news(`Pesan WhatsApp dari ${newest.code} masuk, pesanannya diterima.`);
-    }),
-  );
-}
+$("demo").hidden = desk !== "contoh";
+$("bell").addEventListener("click", ({ currentTarget }) => {
+  currentTarget.textContent = bell.toggle() ? "Matikan bunyi" : "Nyalakan bunyi";
+});
 addEventListener("resize", fit);
 document.fonts.load('900 20px "Anybody"').then(fit);
 fit();

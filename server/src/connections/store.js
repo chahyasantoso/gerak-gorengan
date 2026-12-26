@@ -6,6 +6,7 @@ const FIELDS = {
   total: "total",
   status: "status",
   createdAt: "created_at",
+  atCartAt: "at_cart_at",
   acceptedAt: "accepted_at",
   readyAt: "ready_at",
   endedAt: "ended_at",
@@ -58,8 +59,8 @@ export function createStore(db) {
       const [, saved] = await db.batch([
         db.prepare("INSERT INTO events (order_id, at, who, what) SELECT id, ?, ?, ? FROM orders WHERE id = ? AND version = ?").bind(event.at, event.who, event.what, order.id, order.version),
         db
-          .prepare("UPDATE orders SET status = ?, accepted_at = ?, ready_at = ?, ended_at = ?, cash_at = ?, refunded = ?, version = version + 1 WHERE id = ? AND version = ?")
-          .bind(order.status, order.acceptedAt, order.readyAt, order.endedAt, order.cashAt, order.refunded, order.id, order.version),
+          .prepare("UPDATE orders SET status = ?, at_cart_at = ?, accepted_at = ?, ready_at = ?, ended_at = ?, cash_at = ?, refunded = ?, version = version + 1 WHERE id = ? AND version = ?")
+          .bind(order.status, order.atCartAt, order.acceptedAt, order.readyAt, order.endedAt, order.cashAt, order.refunded, order.id, order.version),
       ]);
       return saved.meta.changes === 1;
     },

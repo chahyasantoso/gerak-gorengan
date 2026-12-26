@@ -1,87 +1,82 @@
-// web/ordering.js, the site's side: it must never stand between the visitor and WhatsApp.
+// The site's side: what the phone remembers, and turning the bag into an order.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createOrdering } from "../../web/ordering.js";
+import { bag, orders } from "../../web/shared/phone.js";
 import { isLink } from "../src/rules/order.js";
 import { visitorOf } from "../src/web/guard.js";
 
 const BAG = { pisang: 2 };
 let answers;
 let sent;
-const idOf = ({ href }) => href.split("/").pop();
+let kept;
 
 beforeEach(() => {
-  vi.useFakeTimers();
-  vi.stubGlobal("location", { origin: "https://gorengan.test" });
-  sent = [];
-  answers = [];
-  vi.stubGlobal("fetch", async (path, options) => {
-    if (path === "/api/ready") return Response.json({ ready: true });
-    sent.push(JSON.parse(options.body));
+  [answers, sent, kept] = [[], [], new Map()];
+  vi.stubGlobal("localStorage", { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => void kept.set(key, value) });
+  vi.stubGlobal("fetch", async (path, { body }) => {
+    sent.push(JSON.parse(body));
     const status = answers.shift() ?? 201;
     if (!status) throw new TypeError("no signal");
-    return Response.json({}, { status });
+    return Response.json(status < 400 ? {} : { error: "busy" }, { status });
   });
 });
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-});
+afterEach(() => vi.unstubAllGlobals());
 
-async function readyOrdering() {
-  const changed = vi.fn();
-  const ordering = createOrdering(changed);
-  expect(ordering.pageOf(BAG)).toBeNull(); // it asks the server only now
-  await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce());
-  return ordering;
-}
-
-describe("the order's link", () => {
-  it("is not there without a server, and nothing is sent", async () => {
-    vi.stubGlobal("fetch", async () => new Response("<h1>404</h1>", { status: 404 }));
-    const changed = vi.fn();
-    const ordering = createOrdering(changed);
-    ordering.pageOf(BAG);
-    await vi.advanceTimersByTimeAsync(100);
-    ordering.place(BAG);
-    expect(ordering.pageOf(BAG)).toBeNull();
-    expect(changed).not.toHaveBeenCalled();
+describe("placing an order", () => {
+  it("sends the bag under an id that the server takes, and remembers it", async () => {
+    const page = await createOrdering()(BAG);
+    const id = page.split("/").pop();
+    expect(isLink(id)).toBe(true);
+    expect(sent).toEqual([{ id, items: BAG }]);
+    expect(orders.all()).toEqual([id]);
   });
-  it("is one that the server takes, and is what gets sent", async () => {
-    const ordering = await readyOrdering();
-    const page = ordering.pageOf(BAG);
-    expect(isLink(idOf(page))).toBe(true);
-    expect(page.code).toBe(idOf(page).slice(0, 4));
-    ordering.place(BAG);
-    expect(sent).toEqual([{ id: idOf(page), items: BAG }]);
-  });
-  it("stays while the bag stays, and a bag changed after ordering gets a new one", async () => {
-    const ordering = await readyOrdering();
-    const first = ordering.pageOf(BAG);
-    ordering.place(BAG);
-    ordering.place(BAG);
-    expect(sent).toHaveLength(1);
-    expect(ordering.pageOf(BAG)).toEqual({ ...first, sent: true });
-    const next = ordering.pageOf({ pisang: 3 });
-    expect(next.sent).toBe(false);
-    expect(next.href).not.toBe(first.href);
-  });
-});
-
-describe("saving", () => {
-  it("tries again without a signal or when the server is busy, with the same order", async () => {
-    answers = [0, 429, 500, 201]; // 0: no signal
-    const ordering = await readyOrdering();
-    ordering.place(BAG);
-    await vi.advanceTimersByTimeAsync(120_000);
-    expect(sent).toHaveLength(4);
+  it("is the same order when it is tried again, and remembered only once it is saved", async () => {
+    answers = [0, 429, 201]; // 0: no signal
+    const place = createOrdering();
+    await expect(place(BAG)).rejects.toMatchObject({ reason: "offline" });
+    await expect(place(BAG)).rejects.toMatchObject({ reason: "busy" });
+    expect(orders.all()).toEqual([]);
+    await place(BAG);
     expect(new Set(sent.map(({ id }) => id)).size).toBe(1);
   });
-  it("takes no for an answer", async () => {
-    answers = [400];
-    const ordering = await readyOrdering();
-    ordering.place(BAG);
-    await vi.advanceTimersByTimeAsync(120_000);
-    expect(sent).toHaveLength(1);
+  it("is another order when the bag changed or the last one was saved", async () => {
+    answers = [0];
+    const place = createOrdering();
+    await expect(place(BAG)).rejects.toThrow();
+    await place({ pisang: 3 });
+    await place({ pisang: 3 });
+    expect(new Set(sent.map(({ id }) => id)).size).toBe(3);
+  });
+});
+
+describe("the phone", () => {
+  it("remembers the bag, and takes in the items of an order", () => {
+    bag.keep(BAG);
+    bag.add([{ id: "pisang", count: 1, price: 2000 }, { id: "tahu", count: 2, price: 2000 }]);
+    expect(bag.items()).toEqual({ pisang: 3, tahu: 2 });
+    bag.empty();
+    expect(bag.items()).toEqual({});
+  });
+  it("leaves out what makes no sense", () => {
+    kept.set("gorengan.bungkus", '{"pisang":-1,"bakwan":"9","tahu":2,"emas":4}');
+    expect(bag.items()).toEqual({ tahu: 2 });
+    kept.set("gorengan.pesanan", '["K7P4CCCCCCCCCCCC","../dapur",7]');
+    expect(orders.all()).toEqual(["K7P4CCCCCCCCCCCC"]);
+    for (const text of ["nonsense", "null", "{}"]) {
+      kept.set("gorengan.pesanan", text);
+      kept.set("gorengan.bungkus", text);
+      expect([orders.all(), bag.items()]).toEqual([[], {}]);
+    }
+  });
+  it("works without storage", () => {
+    vi.stubGlobal("localStorage", undefined);
+    orders.add("K7P4CCCCCCCCCCCC");
+    expect(orders.all()).toEqual([]);
+  });
+  it("keeps the newest orders", () => {
+    const ids = Array.from({ length: 25 }, (_, k) => `K7P4CCCCCCCCCC${"23456"[k % 5]}${"23456"[Math.floor(k / 5)]}`);
+    ids.forEach(orders.add);
+    expect(orders.all()).toEqual(ids.toReversed().slice(0, 20));
   });
 });
 

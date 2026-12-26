@@ -1,16 +1,17 @@
-// The written part of the order page: code, steps, list, payment, and the seller's buttons.
+// The written part of the order page: code, steps, list, payment, what the customer can do, and the seller's buttons.
 import { rupiah } from "/content.js";
-import { actionButtons } from "/shared/actions.js";
+import { actionButtons, sureButton } from "/shared/actions.js";
 import { busy, button, make } from "/shared/dom.js";
-import { labelOf, timeOf } from "/shared/words.js";
+import { isRunning, labelOf, stageOf, timeOf } from "/shared/words.js";
 import { drawQr } from "./qr.js";
 
 const SAYS = {
-  waiting: "Penjual menerima pesananmu lewat WhatsApp. Pastikan pesannya sudah terkirim.",
+  choosing: "Pilih cara bayarnya, lalu pesananmu digoreng.",
+  waiting: "Penjual sebentar lagi menerima pesananmu. Bayarnya nanti di gerobak.",
   frying: "Pesananmu lagi di wajan. Sabar sebentar.",
   ready: "Pesananmu sudah siap. Ambil di gerobak selagi panas dan sebut kodenya.",
   done: "Terima kasih sudah jajan. Sampai besok!",
-  cancelled: "Pesanan ini batal. Kalau ini keliru, tanya penjual lewat WhatsApp.",
+  cancelled: "Pesanan ini batal.",
 };
 const STEPS = [
   ["waiting", "Pesanan masuk"],
@@ -41,17 +42,23 @@ function list({ items, total }, parent) {
   line("Total", total, "sum");
 }
 
-function payment({ paid, owed, payable, payment: open, total }, parent, { pay, payContoh }) {
+// A button that also says what comes of it.
+function way(text, then, className, parent, press) {
+  const el = button(text, `pill way ${className}`, parent, () => busy(el, press));
+  make("small", "", el, then);
+}
+
+function payment({ paid, owed, payable, may, payment: open, total }, parent, { pay, payContoh, choose }) {
   const box = make("section", "pay", parent);
-  if (owed) make("p", "owed", box, `Uangmu ${rupiah(owed)} akan dikembalikan. Hubungi penjual lewat WhatsApp.`);
+  if (owed) make("p", "owed", box, `Uangmu ${rupiah(owed)} akan dikembalikan. Sebut kodenya di gerobak.`);
   if (paid) make("span", "tag", box, "Sudah dibayar");
-  if (!payable) return;
-  if (!open) {
-    const el = button("Bayar pakai QRIS", "pill", box, () => busy(el, pay));
-    make("p", "", box, "Atau bayar di gerobak waktu ambil.");
-    return;
-  }
-  const paper = make("div", "paper", box);
+  if (payable && open) code(open, total, box, payContoh);
+  else if (payable) way("Bayar pakai QRIS", may.includes("atCart") ? "Langsung digoreng" : "Atau nanti di gerobak", "", box, pay);
+  if (may.includes("atCart")) way("Bayar di gerobak", "Digoreng setelah diterima penjual", "quiet", box, () => choose("atCart"));
+}
+
+function code(open, total, parent, payContoh) {
+  const paper = make("div", "paper", parent);
   drawQr(open.qr, `Kode QR untuk membayar ${rupiah(total)} rupiah`, paper);
   make("p", "", paper, `Bayar ${rupiah(total)}. Kodenya berlaku sampai ${timeOf(open.expiresAt)}.`);
   if (!open.reference) return;
@@ -62,7 +69,7 @@ function payment({ paid, owed, payable, payment: open, total }, parent, { pay, p
 export function writeTicket(root, order, does) {
   root.replaceChildren();
   make("p", "code", root, order.code);
-  make("p", "says", root, SAYS[order.status]);
+  make("p", "says", root, SAYS[stageOf(order)]);
   if (order.can) {
     const box = make("section", "paper seller", root);
     make("h2", "", box, order.desk === "contoh" ? "Penjual (contoh)" : "Penjual");
@@ -70,8 +77,10 @@ export function writeTicket(root, order, does) {
     else make("p", "", box, "Tidak ada yang perlu dilakukan.");
     box.style.marginBottom = "18px";
   }
-  steps(order, root);
-  list(order, root);
-  payment(order, root, does);
+  // Whoever still has to choose how to pay finds that first.
+  const parts = stageOf(order) === "choosing" ? [payment, steps, list] : [steps, list, payment];
+  for (const part of parts) part(order, root, does);
+  if (order.may.includes("cancel")) sureButton("Batalkan pesanan", "Yakin batal?", root, () => does.choose("cancel"));
+  if (!isRunning(order)) button("Pesan lagi", "plain", root, does.again);
   if (order.desk === "contoh") button(order.can ? "Lihat sebagai pembeli" : "Lihat sebagai penjual (contoh)", "plain", root, does.turn);
 }

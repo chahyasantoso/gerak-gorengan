@@ -5,6 +5,7 @@ import { fitWord, setWord } from "/shared/word.js";
 
 // `ground` rises when the order gets there; `in` is what the food lies in.
 export const LOOKS = {
+  choosing: { word: "SATU LAGI", ground: "#1f2bff", in: "bag" },
   waiting: { word: "TUNGGU YA", ground: "#1f2bff", in: "bag" },
   frying: { word: "DIGORENG", ground: "#c9f20a", in: "pan" },
   ready: { word: "SIAP!", ground: "#ff5fa8", in: "bag" },
