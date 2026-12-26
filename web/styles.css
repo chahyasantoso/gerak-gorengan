@@ -687,7 +687,7 @@ body {
   top: calc(var(--town-top) * 1px);
   height: calc((var(--town-tall) + var(--b, 0)) * 1px);
   overflow: hidden;
-  background: #ff5fa8;
+  background: #f7efdc;
   clip-path: inset(calc(var(--shut, 1) * var(--street) * var(--town-tall) * 1px) 0 calc((var(--shut, 1) * (1 - var(--street)) * var(--town-tall) - var(--more, 0)) * 1px));
   will-change: transform;
 }
@@ -696,12 +696,12 @@ body {
    sheet costs memory. --left and --above are what is cut off there. */
 .peta {
   --left: 0px;
-  --above: 30px;
+  --above: 0px;
   position: absolute;
   left: var(--left);
   top: var(--above);
-  width: 3000px;
-  height: 960px;
+  width: 4000px;
+  height: 1200px;
   overflow: hidden;
   transform-origin: calc(var(--left) * -1) calc(var(--above) * -1);
   will-change: transform;
@@ -1299,10 +1299,10 @@ body {
 
 /* On a phone: the address with the way there beside it, the hours, and the big button next to the bag. */
 .is-narrow .peta {
-  --left: 800px;
-  --above: 90px;
-  width: 1520px;
-  height: 960px;
+  --left: 1140px;
+  --above: 100px;
+  width: 1200px;
+  height: 1160px;
 }
 
 .is-narrow .visit {

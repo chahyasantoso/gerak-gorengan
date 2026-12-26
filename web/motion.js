@@ -280,7 +280,7 @@ export function motion({ engine, node, touch = false }) {
   show("kitchen", -1, CABE + 100);
   show("mampir", MAMPIR, Infinity);
   const onRoad = during("road", GEROBAK - 2, TOTAL);
-  const cam = engine.derive(node("camera"), [onRoad, view, bar], ({ v }, { h, e }, { open }) => cameraAt(v, h, e, open));
+  const cam = engine.derive(node("camera"), [onRoad, view, bar], ({ v }, room, { open }) => cameraAt(v, room, open));
   const { bakwan, chillies, ...chilli } = cabe({ engine, node, page: during("cabe", COME[0], PILE + 130), view, cam, scroll: page });
   // Each drifts its own way, on a layer inside its own, so nothing that follows the food has to be worked out again.
   const look = engine.element(node("look"), { x: 0, y: 0 });
@@ -301,10 +301,10 @@ export function motion({ engine, node, touch = false }) {
   const { wheel } = gerobak({ engine, node, page: onRoad, view, cam });
   const praise = reviews({ engine, node, page: during("reviews", PILE, WIPED), view, raw, cam, wheel });
   const { bagEl, ...picking } = heaps;
-  const { calmClose, ...bag } = bungkus({ engine, node, view, bag: bagEl, hand: panel });
+  const { calmClose, openPanel, ...bag } = bungkus({ engine, node, view, bag: bagEl, hand: panel });
   const ending = during("mampir", MAMPIR - 2, TOTAL);
   const { all: pushers, calmStickers, stickerRoom, stickerBar, ...sticking } = stickers({ engine, node, page: ending, view, bar, raw });
-  const { calmEnd, ...end } = mampir({ engine, node, page: ending, view, bar, raw, cam, wheel, pushers });
+  const { calmEnd, coverEnd, ...end } = mampir({ engine, node, page: ending, view, bar, raw, cam, wheel, pushers });
 
   let calm = false;
   function go(to, direction) {
@@ -396,6 +396,10 @@ export function motion({ engine, node, touch = false }) {
     ...chilli,
     ...picking,
     ...bag,
+    openPanel: (on, ms) => {
+      openPanel(on, ms);
+      coverEnd(on);
+    },
     ...end,
     ...sticking,
     // The pointer holds piece i at (x, y): stage units, y from the piece's own rest line.

@@ -20,9 +20,9 @@ export const PILED = 1640; // where it is ready to be picked from,
 export const GEROBAK = 1690; // the zoom out to the cart,
 export const REVIEWS_AT = 1875; // where the first review scrolls in under the big word,
 export const REVIEW = 32; // from one review to the next,
-export const MAMPIR = 2170; // the cart driving off to its place on the map,
-export const PARKED = 2332; // where it stands still,
-export const TOTAL = 2390; // and the page's last rest
+export const MAMPIR = 2170; // the cart rolling off, and in again from the other side,
+export const PARKED = 2422; // where it stands still on the map,
+export const TOTAL = 2475; // and the page's last rest
 
 // One stop per gorengan, in menu order: the look of each, by its `id` in menu.json. `r` is the rolling radius, `x` where it rests, `turn` its
 // angle at rest, `w`/`h` its cut-out's box, `text` the small
@@ -155,10 +155,10 @@ export const PRAISE = { word: "BIKIN NAGIH", ink: "#1f2bff" };
 const PAPERS = ["#fffdf4", "#ffd000", "#c9f20a"];
 export const REVIEWS = MENU.reviews.map((r, k) => ({ ...r, paper: PAPERS[k % PAPERS.length] }));
 
-// The ending: the word, and the map the cart parks on. The map's picture is `w` x `h` (make/peta.py draws it): `street` is where the
-// wheel stands on its main street, `x` the cart's place there, and `drive` how far it comes along that street, from the right.
+// The ending: the word, and the map the cart parks on. The map's picture is `w` x `h` (make/peta.py draws it): `x` and
+// `street` are where the cart's wheel stands on its main street.
 export const VISIT = { word: "MAMPIR!", size: 262, field: "#ffd000", ink: "#e5200f" };
-export const TOWN = { w: 3000, h: 1300, street: 818, x: 1150, drive: 860 };
+export const TOWN = { w: 4000, h: 1300, street: 1040, x: 1650 };
 // The accounts, as round stickers: the big word on each, its colours and how it is stuck on, by its `id` in menu.json.
 const STICKERS = {
   instagram: { word: "IG", field: "#1f2bff", ink: "#ffd000", turn: -11 },

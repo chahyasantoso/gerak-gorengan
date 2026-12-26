@@ -16,14 +16,16 @@ the order (`bungkus.js`). The shop's phone number (not shown now), address and h
 location, keterangan buka, links to socmed, buttons for ordering, existing orders?" They approved a sketch of it. Built with simulated tests and
 still pictures only; the user has not judged it on the phone yet.
 
-- **The way in:** `MAMPIR` (2170) to `PARKED` (2332) to `TOTAL` in `content.js`. The cart stays the same cart: yellow rolls in behind it, a street opens under
-  its wheel, and the camera backs away until the cart is the pin on a map. `wayAt` in `mampir.js` says where the wheel is seen and how large; the
-  camera (`cameraAt` in `gerobak.js`) and the map both go by it, so the wheel never slides over the street.
-- **The map** is one picture, `web/img/peta.svg`, drawn by `web/make/peta.py` (needs `fonttools` and `brotli`). The place names on it are made up. It has nothing to do with the
-  shop's real address; "Rute" (`routeOf` in `content.js`) asks Google Maps for the way to the address in `menu.json`.
+- **The way in:** `MAMPIR` (2170) to `PARKED` to `TOTAL` in `content.js`. The cart rolls off to the left with yellow behind it, a street opens on the map, and the cart rolls in from the
+  right, small, to its place. It is one and the same cart: `wayAt` in `mampir.js` says where its wheel is and how large it is, and changes sides while it is off the
+  screen; the camera (`cameraAt` in `gerobak.js`) moves cart and heaps by it. In a first version the camera backed away from the cart instead; the user
+  missed the slide ("i still like the gerobak being sliden by transition").
+- **The map** is one picture, `web/img/peta.svg`, drawn by `web/make/peta.py` (needs `fonttools`, `brotli` and `shapely`). The user wants it to look like a real
+  map and not a sketch, of a place that is made up. Main streets, river and railway are drawn by hand in the script; it cuts the rest into blocks, plots and houses by itself, always the same way. The main street takes its name from
+  the address in `menu.json`, so draw the map again when that changes. It has nothing to do with the shop's real address; "Rute" (`routeOf` in `content.js`) asks Google Maps for the way to the address in `menu.json`.
 - **What stands in front** is made in `ending.js`: address, hours, the sign, one big button and the stickers. The button is the bag when something
   is in it, else the newest running order, else a start at the pile.
-- **The sign** goes by `hours` in `menu.json`, in `hours.timeZone`, never by the visitor's clock (`hours.js`). It looks again every 15 seconds. It also knows days off and
+- **The sign** sways by itself (`wind` in `mampir.js`), only while it can be seen. It goes by `hours` in `menu.json`, in `hours.timeZone`, never by the visitor's clock (`hours.js`). It looks again every 15 seconds. It also knows days off and
   closing after midnight.
 - **The stickers** (`stickers.js`) come from `socials` in `menu.json`. Their accounts are fillers ("@namaakun") and their links go to the
   networks' front pages, until the user gives the real ones: change `account` and `url`, and build. They use the site's own dragging (`draggable` in `page.js`), so a swipe over one scrolls, and a
@@ -139,7 +141,8 @@ gerak is the user's own library at `C:\Data\dev\gerak`, linked by npm (`"gerak":
 From `web/`: `npx gerak check motion.js check/motion.json`. From the repo root:
 `npx gerak check . web/index.html web/check/page.json --sheet <picture>`. Read the sheet as well as the report. The page check
 needs gerak with [PR 55](https://github.com/chahyasantoso/gerak/pull/55): an older one stops at the loading screen. When the
-timeline changes, the scroll steps in both files change too. `web/make/` has the Blender scripts of the bag, the strainer,
+timeline changes, the scroll steps in both files change too. The module check reports the cart, its heaps and the camera as jumping
+once at the ending: that is the cart changing sides, off the screen. `web/make/` has the Blender scripts of the bag, the strainer,
 the cart's wheel and the small green cabe rawit (`rawit.py`, which runs with `pip install bpy pillow`, no Blender needed).
 
 ## Flow (new pictures)

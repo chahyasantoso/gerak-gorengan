@@ -254,7 +254,7 @@ food" template.
 | Cabe | SATU GIGIT, SATU CABE. | red | Small green cabe rawit fly in; a bakwan falls and gets bitten |
 | Tumpukan | AMBIL | pink | Six heaps with price tags; pick a piece and it goes in the bag |
 | Gerobak | BIKIN NAGIH | pink, with a strip of pasar malam | The camera backs away until the heaps lie inside a cart; reviews scroll past |
-| Mampir | MAMPIR! | yellow, with a street map | The cart drives to its place, and the camera backs away until it is the pin on the map; address, sign, buttons, stickers |
+| Mampir | MAMPIR! | yellow, with a street map | The cart rolls off to the left with yellow behind it, comes in again from the right, small, and parks on the map as its pin; address, sign, buttons, stickers |
 
 **Bungkus** is no scene but a page of its own over the story, opened by the bag: BUNGKUS! on lime, the bag, the list and the order button.
 
@@ -372,8 +372,9 @@ The scroll drives the story and springs give it weight. Every frame must also lo
 - **Everything can be touched.** Gorengan can be dragged and poked, chillies spin, the strainer shakes, the open sign swings, the social
   stickers can be peeled off and thrown. A thrown sticker slides on, bounces off the screen's edges and always ends within reach.
   What is a link stays one: a tap opens it, a drag does not.
-- **The cart stays the hero of the ending.** It is the same cart, from the reviews to the map; only the camera moves. The map is flat, so that
-  the cart is the only real thing on it.
+- **The cart stays the hero of the ending.** It rolls out at the left and in at the right, never two at a time, and brakes with a hop. It
+  works the same way backwards.
+- **The open sign sways** by itself, a few degrees, slowly and unevenly, as in a light wind. It hangs still with reduced motion, out of sight and under Bungkus.
 - **Into the bag:** a piece flies in an arc and the bag squashes. **Out of the bag:** it jumps up and is gone; it does not fly
   anywhere. A tap on its row makes it jump out, come close and drop back in.
 - **Bungkus as a panel** slides in from the right and leaves the same way, by the X, Esc or a push of the finger.
@@ -421,7 +422,11 @@ seller. Short sentences, everyday words.
   at its left. "Belum dibayar", the order's code and total, when it cancels itself, and behind a dashed line, like a stub to tear off, "Bayar" in red. It is tilted 3 degrees on a wide
   window. All of it is one link to that order. Several unpaid
   orders share one ticket, "2 pesanan", which opens Pesanan. None once "Bayar di gerobak" is chosen. The old order never mixes with the new bag.
-- **Map.** Flat, in the site's own colors: pink ground, paper streets, blocks in blue, teal and purple. The cart is the pin. Names on it are small and few.
+- **Map.** It looks like a real street map, of a neighbourhood that does not exist: bent streets with edges, side streets and lanes, houses, a
+  river, a railway, parks, names along the streets and places with a round sign. Like the pasar malam photo it is a picture, so it has tones of its own:
+  a pale sand ground with darker houses, white streets, the main street in the site's yellow, soft blue water and light green. The
+  signs and names use the site's blue, red, teal and purple. No map company's look, logo or pin: the cart is the pin. The names are made up, many of them after
+  frying ("Kali Minyak", "Gg. Serok"); the main street has the name in the shop's address.
 - **Open sign.** A board on a string, tilted 3 degrees, teal when open and ink when shut. It turns over by itself when the hour comes.
 - **The ending's buttons.** One ink pill for what this visitor most likely wants: "Buka kantong, 3 potong", else "Bayar pesanan K7P4" or
   "Lihat pesanan K7P4", else "Pesan sekarang" ("Ambil gorengan dulu" while the shop is shut). Beside it "Rute", an outlined pill.
@@ -495,7 +500,7 @@ Same colors, type, voice and shapes, with these differences:
 - Do fill the wok: big gorengan, no empty oil.
 - Do let food cover part of a word, as long as the word can still be read.
 - Do look at a new scene as a still, at both check sizes, before you make it move.
-- Don't use gradients, tints, glass or outlines on the grounds and words.
+- Don't use gradients, tints, glass or outlines on the grounds and words. The map's tones stay on the map.
 - Don't bring in a third typeface or a middle heading size.
 - Don't put the food or small copy in boxes. Only tags, reviews and the bag's label are paper.
 - Don't add a header, a menu bar or a footer. The shop's name, the menu button and the bag are the only fixed things.

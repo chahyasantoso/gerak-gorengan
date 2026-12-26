@@ -1,8 +1,8 @@
 // The zoom out. The camera backs away from the pile until it lies on the shelf of a cart. The cart is
 // drawn in two layers, so that the heaps stand inside it: in front of its back posts, behind the front.
 import { mix } from "gerak/moves";
-import { CART, GEROBAK, HEAPS, TOWN } from "./content.js";
-import { WIPED, bumpAt, wayAt } from "./mampir.js";
+import { CART, GEROBAK, HEAPS } from "./content.js";
+import { WIPED, wayAt } from "./mampir.js";
 import { CLOSER, across, growth, layout } from "./layout.js";
 import { smooth } from "./opening.js";
 
@@ -22,22 +22,22 @@ const reach = (e, scale) => {
 
 // The camera, as a pose: `k` the size of everything standing at the pile, (ox, oy) how far it has
 // drifted, `out` 0 to 1 how far the zoom is, `roll` how far the cart has rolled at the end, in its picture's units.
-export function cameraAt(v, h, e, open = 0) {
+export function cameraAt(v, room, open = 0) {
+  const { h, e } = room;
   const { cart } = layout(h, e);
   const { middle, size } = reach(e, cart.scale);
   const near = Math.exp(Math.log(size) * smooth(GEROBAK, GEROBAK + 165, v));
   const out = (1 - near) / (1 - size); // straight in `near`, so the zoom keeps one still point
   const ox = (cart.x - 720 - (middle - 720) * size) * out;
   const oy = (cart.y - h - FOOT * size + open / 2) * out;
-  // At the end it backs away once more, now about the cart's wheel, which goes to its place on the map meanwhile.
-  const { on, k, x, y } = wayAt(v, h, e);
-  const { town } = layout(h, e);
+  // At the end the cart rolls off, and comes back smaller, onto the map: all goes along with its wheel.
+  const { k, x, y, roll } = wayAt(v, room);
   return {
     k: near * k,
     out,
-    roll: (on * TOWN.drive * town.zoom) / town.cart.scale,
+    roll,
     ox: x - 720 + k * (720 + ox - cart.x),
-    oy: y + (open / 2) * out - h + k * (h + oy - cart.foot - (open / 2) * out) - bumpAt(on),
+    oy: y + (open / 2) * out - h + k * (h + oy - cart.foot - (open / 2) * out),
   };
 }
 export const seen = (cam, h, x, y) => ({ x: 720 + (x - 720) * cam.k + cam.ox, y: h + (y - h) * cam.k + cam.oy });
@@ -50,7 +50,7 @@ export function gerobak({ engine, node, page, view, cam }) {
     shut: v > GEROBAK + 14 ? 1 - smooth(GEROBAK + 14, GEROBAK + 120, v) : 0,
     opacity: v > GEROBAK + 14 && v < WIPED ? 1 : 0,
   }));
-  engine.derive(node("market"), [cam], (c) => ({ x: -0.03 * c.roll, scale: 1.3 - 0.3 * c.out }));
+  engine.derive(node("market"), [cam], (c) => ({ x: -0.036 * c.roll, scale: 1.3 - 0.3 * c.out }));
   // The cart is nearer than the pile, so it comes in from further outside the screen.
   const front = engine.derive(node("cart"), [page, cam, view], ({ v }, c, { h, e }) => {
     const { cart } = layout(h, e);

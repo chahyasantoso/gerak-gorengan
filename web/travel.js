@@ -12,7 +12,7 @@ const STRETCHES = [
   [RESTS.at(-1), 60 / STEP],
   [REVIEWS_AT, 1.4],
   [MAMPIR, 1],
-  [TOTAL, 1.4],
+  [TOTAL, 1.25],
 ];
 
 export function farOf(v, slow) {
