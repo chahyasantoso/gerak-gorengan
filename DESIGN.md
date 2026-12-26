@@ -252,8 +252,8 @@ food" template.
 | Buka and Angkat | GORENGAN | lime | A full wok; the strainer lifts the six pieces and tosses them |
 | Menu | the name of each gorengan | one color each | Pieces roll in from the right and shove the old word out |
 | Cabe | SATU GIGIT, SATU CABE. | red | Small green cabe rawit fly in; a bakwan falls and gets bitten |
-| Tumpukan | AMBIL | pink | Six heaps with price tags; pick a piece and it goes in the bag. Only here: in the cart the same heaps are part of the picture |
-| Gerobak | BIKIN NAGIH | pink, with a strip of pasar malam | The camera backs away until the heaps lie inside a cart; reviews scroll past |
+| Tumpukan | AMBIL | pink | A claw machine: six heaps with price tags behind a green deck. Tap one, and the claw brings a piece to the bag. Only here: in the cart the same heaps are part of the picture |
+| Gerobak | BIKIN NAGIH | pink, with a strip of pasar malam | The claw rides off, the camera backs away, and the deck turns out to be a cart with the heaps inside; reviews scroll past |
 | Mampir | MAMPIR! | yellow, with a street map | The cart rolls off to the left and uncovers the word, the map, the address and the buttons right behind it; it comes in again from the right, small, and parks on the map as its pin |
 
 **Bungkus** is no scene but a page of its own over the story, opened by the bag: BUNGKUS! on lime, the bag, the list and the order button.
@@ -372,7 +372,7 @@ The scroll drives the story and springs give it weight. Every frame must also lo
 - **Letters go one after another**, about 25 to 45 ms apart, never as one block.
 - **Alive at rest.** Menu pieces, the bitten bakwan and the chillies drift softly after the cursor, a finger or a tilted
   phone. The heaps lie still.
-- **Everything can be touched.** Gorengan can be dragged and poked, chillies spin, the strainer shakes, the open sign swings.
+- **Everything can be touched.** Gorengan can be dragged and poked, at the pile the claw takes them, chillies spin, the strainer shakes, the open sign swings.
 - **The cart stays the hero of the ending.** It rolls out at the left and in at the right, never two at a time, and brakes with a hop. What
   comes with it goes by the scroll and has weight. The map hangs at its back like a sheet, a little askew, slides on when the cart lets go and
   settles; all the while it is looked at from less near, and the places on it pop up one after another. The word, the names and the address
@@ -418,7 +418,11 @@ seller. Short sentences, everyday words.
   pieces on its label, 0 when empty. About 70 px wide on the laptop, 65 on the phone. A tap opens Bungkus. There it grows,
   the disc closes, and the label shows pieces and total.
 - **Price tag.** Name small, price in `tag-price`. The whole tag is a button that puts one piece in the bag. Neighbours get
-  different papers: paper, yellow or lime.
+  different papers: paper, yellow or lime. While the claw fetches, an ink pill on the tag's corner counts what is on its way: "×3".
+- **Claw machine.** A chrome claw with a yellow head on a black coiled cord. It rides in from the left once the pile is nearly ready, swings as
+  it goes, and pushes the letters of AMBIL aside. However often a heap is tapped, it grabs once and brings them all. It is gone at the right before the
+  camera backs away; the cart has no claw. The deck is the cart's own green rail and slats, with a red-topped joystick, a red button "CAPIT", and the bag. No
+  row of lights.
 - **Order list.** One row per kind: small picture, name and count, price, X. The row shows the piece; the X takes out one.
   An ink line stands above each row and above the total.
 - **Under the list**, in this order: "+ Ambil gorengan lagi" (outlined pill), the total, "Pesan" (ink pill). The

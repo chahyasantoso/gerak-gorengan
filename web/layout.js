@@ -23,6 +23,47 @@ const at = (size, mid) => ({ size, mid, top: mid - MID * size });
 // stand out of it above and below.
 const standing = (x, foot, scale) => ({ cart: { x, y: foot - (CART.foot - CART.counter) * scale, scale, foot }, strip: { top: foot - CART.foot * scale + 84, bottom: foot - 76 } });
 
+// The claw machine (capit.js, mesin.js). Along its foot runs a deck, `deck` tall, with the stick and the button at the left
+// and the bag at the right. `idle` is where the claw's hinges hang, `size` how big it is, `home` where it waits and `from`,
+// `to` how far it can go. The heaps make room for the bag and the deck: they fill `share` of the width, `lift` higher, `k` as big.
+function machineAt(h, e) {
+  const right = 1440 + e;
+  if (e >= 0) {
+    const bag = { x: right - 150, y: h - 34, scale: 0.62 };
+    return {
+      size: 0.82,
+      idle: 150,
+      deck: 164,
+      home: 690,
+      from: 60 - e,
+      to: bag.x,
+      bag,
+      stick: { x: 40 - e + 72, y: h - 62, k: 1 },
+      button: { x: 40 - e + 268, y: h - 68, k: 0.94 },
+      share: (right + e - 230) / (right + e),
+      lift: 92,
+      k: 0.9,
+    };
+  }
+  const tight = clamp((1550 - h) / 300, 0, 1);
+  const deck = 218;
+  const bag = { x: right - 142, y: h - 44, scale: 0.58 };
+  return {
+    size: mix(0.95, 0.8, tight),
+    idle: mix(452, 330, tight),
+    deck,
+    home: 800,
+    from: 90 - e,
+    to: bag.x,
+    bag,
+    stick: { x: 40 - e + 76, y: h - 88, k: 1.05 },
+    button: { x: 40 - e + 284, y: h - 92, k: 1.12 },
+    share: 1,
+    lift: deck,
+    k: mix(1, 0.86, tight),
+  };
+}
+
 // What stands beside the map: the hours fill it from edge to edge, whatever they are. `rows` is about how far down each row is.
 const columnFor = ({ width, wdth, ...rest }) => ({ ...rest, width, hours: { width, size: width * sizeToFill(SHOP.times, wdth) } });
 
@@ -46,9 +87,11 @@ function ending(h, e) {
 }
 
 function make(h, e) {
+  const machine = machineAt(h, e);
   if (e >= 0) {
     const word = { size: WORD.size, mid: WORD.mid, top: WORD.top };
     return {
+      machine,
       food: FOOD_Y + (h - 900) * 0.45,
       grow: 1,
       wok: { q: 1, toss: 1 },
@@ -81,6 +124,7 @@ function make(h, e) {
   const visit = sizeOf(VISIT.word, e);
   const bottom = h - 470; // the map's foot; under it stand the address, the hours and the buttons
   return {
+    machine,
     food,
     grow,
     wok: { q: 0.82, toss: 0.6 },
@@ -182,33 +226,44 @@ export const reviewX = (k, e) => (k % 2 ? STAGE.right + e - reviewWidth(e) : STA
 export const growth = (e) => 1 + (Math.max(0, e) / 720) * 0.5;
 export const across = (x, e) => 720 + (x - 720) * (1 + Math.max(0, e) / 720);
 const STACK = {
-  bakwan: { x: 520, up: 430, w: 780, row: 0, tag: [-40, 268] },
-  mendoan: { x: 950, up: 425, w: 680, row: 0, tag: [-10, 300] },
-  cireng: { x: 490, up: 205, w: 780, row: 1, tag: [-30, 262] },
-  tahu: { x: 930, up: 205, w: 780, row: 1, tag: [-100, 312] },
-  pisang: { x: 440, up: -75, w: 780, row: 2, tag: [0, 180] },
-  risoles: { x: 860, up: -75, w: 760, row: 2, tag: [-160, 180] },
+  bakwan: { x: 520, up: 325, w: 780, row: 0, tag: [-40, 268] },
+  mendoan: { x: 950, up: 330, w: 680, row: 0, tag: [-10, 300] },
+  cireng: { x: 490, up: 110, w: 780, row: 1, tag: [-30, 262] },
+  tahu: { x: 930, up: 90, w: 780, row: 1, tag: [-100, 312] },
+  pisang: { x: 440, up: -110, w: 780, row: 2, tag: [0, 180] },
+  risoles: { x: 860, up: -110, w: 760, row: 2, tag: [-160, 180] },
 };
 export const CLOSER = 0.72;
 const together = (x, out) => 720 + (x - 720) * mix(1, CLOSER, out);
 export const rowOf = (heap, e) => (e < 0 ? STACK[heap.id].row : Number(heap.front));
+// Until the camera backs away they make room for the machine: closer together, further to the left and over the deck.
+const beside = (x, e, { share }) => (x + e) * share - e;
+// How far the heaps have come from where they stand at the pile to where they stand in the cart.
+export const standAt = (e, out) => (e < 0 ? clamp(out / 0.7, 0, 1) : out);
+const inMachine = (p, h, e, out) => {
+  const M = layout(h, e).machine;
+  return { x: mix(beside(p.x, e, M), p.x, out), y: p.y - M.lift * (1 - out), k: p.k * mix(M.k, 1, out) };
+};
 export function heapAt(heap, h, e, b = 0, out = 0) {
   const wide = { x: together(across(heap.x, e), out), y: h + heap.drop * growth(e) * mix(1, 0.28, out), k: growth(e) };
-  if (e >= 0) return wide;
+  if (e >= 0) return inMachine(wide, h, e, out);
   const s = STACK[heap.id];
   const share = (1440 + 2 * e) / NARROW.w;
-  const m = clamp(out / 0.7, 0, 1);
-  return {
-    x: mix(720 + (s.x - 720) * share, wide.x, m),
-    y: mix(h + b * 0.8 - s.up * clamp((h - 560) / 1000, 0.6, 1.1), wide.y, m),
-    k: mix((s.w * share) / heap.w, 1, m),
-  };
+  const m = standAt(e, out);
+  const stacked = { x: 720 + (s.x - 720) * share, y: h + b * 0.8 - s.up * clamp((h - 560) / 1000, 0.6, 1.1), k: (s.w * share) / heap.w };
+  const p = inMachine(stacked, h, e, 0);
+  return { x: mix(p.x, wide.x, m), y: mix(p.y, wide.y, m), k: mix(p.k, 1, m) };
 }
 export function tagAt(heap, h, e, b = 0) {
-  if (e >= 0) return { x: across(heap.tag[0], e), y: h + heap.tag[1] * growth(e), k: 1 };
+  if (e >= 0) {
+    const M = layout(h, e).machine;
+    const [dx, up] = heap.id === "pisang" ? [120, 84] : [0, 0]; // clear of the stick
+    return { x: beside(across(heap.tag[0], e), e, M) + dx, y: h - M.deck - 62 - up + (heap.tag[1] + 92) * growth(e) * 0.82, k: 1 };
+  }
   const [dx, up] = STACK[heap.id].tag;
   const p = heapAt(heap, h, e, b); // `b` moves the heaps, so their prices go along, down to the screen's edge
-  return { x: p.x + dx, y: Math.min(p.y - up, h - 95), k: 1.55 };
+  const lowest = h - 95 - layout(h, e).machine.deck - (heap.id === "pisang" ? 60 : -20);
+  return { x: p.x + dx, y: Math.min(p.y - up, lowest), k: 1.55 };
 }
 // Where the bakwan of the chilli section lands: not on the peak but down the heap's right slope, in among the others
 // and clear of the price. `NEST` is how far right of the peak and how far below its top, in the heap's own units.

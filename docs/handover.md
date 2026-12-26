@@ -24,7 +24,7 @@ still pictures only. The user tried it on a preview page the same day and said "
   with the scroll"): everything goes by the place of the cart's back, in `way.js`. `cleared` says how far something has come up since the cart passed
   it, `towed` how far something it pulls is still from its place. `mampir.js` moves the map, the word and the sign with them, `visit.js` the column beside the map.
 - **Gorengan are picked only at the pile** (the user, 2026-12-26: "the gorengan pile tap must not be working other than pile section"). `tendPile` in `page.js`
-  switches the heaps and prices off (`inert`) outside `PILE + 40` to `GEROBAK`, so a touch on the parked cart only scrolls. A piece that is still held when the page leaves goes back to its heap.
+  switches the heaps and prices off (`inert`) outside `CLAW_WORKS`, so a touch on the parked cart only scrolls.
 - **The layout** (same day; the user: the map "looks too wide, like a strip", the text "looks kind of just being there") is two columns under the word: `ending` in `layout.js`
   has the map and the sign, and how wide the left column is; `.visit` in `styles.css` has the column. The hours fill their column, whatever they are (`sizeToFill` in `type.js`).
   The user had the ink lines above the rows taken out, and each label put right above its address or hours.
@@ -45,6 +45,21 @@ still pictures only. The user tried it on a preview page the same day and said "
 **The ticket of an unpaid order** (2026-12-26, also the user's wish) stands above the list in Bungkus: `unpaid.js`. It is a link to the order's page, or to
 Pesanan when there are several. `shared/running.js` is the one place that asks the server how this phone's orders stand; the ticket, the ending's button
 and the menu listen to it. The time it cancels itself comes from the server (`cancelsAt` in `server/src/rules/order.js`), so page and server cannot disagree. No change to the database.
+
+**The claw machine** is how gorengan are picked at AMBIL (2026-12-26, asked for by the user: "make another version of section ambil", and chosen the same day over the pile they were
+dragged from by hand, which is in git before pull request 15). A tap on a heap or its price sends a claw down on a cord, which takes that piece and drops it in the bag.
+The joystick and the red button do the same by hand, and with a mouse the idle claw hangs above the cursor.
+
+- The pictures (`capit-*`, `tuas*`, `tekan*`) are made with Blender by `make/capit.py`.
+- `capit.js` moves the claw, `mesin.js` makes the parts and says in which order the claw works, `machineAt` in `layout.js` has the places. However often a heap
+  is tapped, the claw grabs once: more taps join in until it lets go (asked for by the user), and three pieces at most are seen in it. When the page
+  leaves the pile or Bungkus opens, what was still asked for flies into the bag at once, so no tap is lost.
+- The deck is the gerobak's own body, cut from `cart-front` by `make/meja.py`. The user did not want the row of lights that was there first.
+- The deck turns out to be the cart, so the gorengan always stand on something (the user saw them float in between): the cart comes in with its rail and slats right on the
+  deck's (`cartNear`, `--plank`), its posts and roof still out of sight, and `counterAt` in `gerobak.js` keeps its counter at the heaps' feet.
+- The claw rides in from the left once the pile is nearly ready and out to the right before the zoom out; the cart itself has no claw (both asked for by the user). It picks in between only
+  (`CLAW_WORKS`).
+- With reduced motion the claw stays still and a tapped piece is in the bag at once.
 
 **The loading screen** (2026-12-24, asked for by the user: at first the site showed only once everything was there; since the same day it waits for the opening only). It is written into `web/index.html` itself, with a
 small cut of the Anybody font inside, so that it shows before any other file has come in: SABAR, LAGI DIGORENG, and a pale bakwan that turns

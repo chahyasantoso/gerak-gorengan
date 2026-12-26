@@ -363,7 +363,8 @@ body {
 
 .heap {
   transform-origin: 0 0;
-  touch-action: manipulation; /* page.js tells a drag from a swipe */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .heap img {
@@ -375,7 +376,7 @@ body {
 }
 
 .can-pick .heap img {
-  cursor: grab;
+  cursor: pointer;
 }
 
 .tag {
@@ -403,6 +404,116 @@ body {
   margin-top: 4px;
   font: 900 40px / 0.95 var(--display);
   font-variation-settings: "wdth" 80;
+}
+
+/* The claw machine (capit.js, mesin.js): the cord the claw hangs on, and the deck, the gerobak's own body, with its stick and
+   its button. */
+.cord {
+  width: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.cord::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  width: 40px;
+  height: 100%;
+  background: url("img/capit-kabel.webp") 0 0 / 40px 60px repeat-y;
+}
+
+[id^="isi-"] img {
+  translate: -50% -50%;
+  zoom: 0.66;
+}
+
+.deck {
+  position: absolute;
+  left: calc(var(--s) * -1px - 2px);
+  right: calc(var(--s) * -1px - 2px);
+  top: calc((var(--h) - var(--deck)) * 1px);
+  height: calc((var(--deck) + var(--b, 0) + 160) * 1px);
+  background: #4c5306 url("img/meja.webp") repeat-x;
+  background-position-x: calc((var(--s) + 2 + var(--plank-x) + 92 * var(--plank)) * 1px); /* slat on slat with the cart's */
+  background-size: calc(371px * var(--plank)) auto;
+  color: var(--paper);
+  will-change: transform;
+}
+
+.controls {
+  position: absolute;
+  inset: 0;
+}
+
+.controls > .point {
+  left: calc(var(--s) * 1px + 2px);
+  top: calc((var(--deck) - var(--h)) * 1px);
+}
+
+.deck-says {
+  position: absolute;
+  left: calc((var(--s) - var(--e)) * 1px + 442px);
+  top: 86px;
+  margin: 0;
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.32;
+}
+
+.deck-says.is-last {
+  left: auto;
+  right: calc((var(--s) - var(--e)) * 1px + 306px);
+  text-align: right;
+}
+
+#tekan b {
+  position: absolute;
+  top: -22px;
+  translate: -50% -50%;
+  color: var(--paper);
+  font: 900 27px / 1 var(--display);
+  font-variation-settings: "wdth" 84;
+}
+
+/* What a finger or the cursor takes hold of: larger than what is seen. */
+.stick,
+.push {
+  position: absolute;
+  pointer-events: auto;
+  user-select: none;
+  cursor: grab;
+}
+
+.stick {
+  left: -80px;
+  top: -200px;
+  width: 160px;
+  height: 250px;
+  touch-action: pan-y pinch-zoom;
+}
+
+.push {
+  left: -104px;
+  top: -84px;
+  width: 208px;
+  height: 138px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* How many of a kind are on their way to the bag. */
+.tag button[data-waits]::after {
+  content: "×" attr(data-waits);
+  position: absolute;
+  right: -22px;
+  top: -22px;
+  min-width: 44px;
+  padding: 0 8px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #c9f20a;
+  font: 700 24px / 44px var(--text);
 }
 
 .bag {
@@ -1245,6 +1356,10 @@ body {
 
 .is-narrow .tag {
   z-index: 4;
+}
+
+.is-narrow .deck-says {
+  display: none;
 }
 
 .is-narrow .label {
