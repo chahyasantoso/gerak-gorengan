@@ -8,8 +8,10 @@ import { seen } from "./gerobak.js";
 import { bagFloat, heapAt, layout, rowOf, sizeOf, tagAt } from "./layout.js";
 import { smooth } from "./opening.js";
 import { WMIN, giveWay, spreadLine } from "./type.js";
+import { CAPIT } from "./version.js";
 
 const FLIGHT = 640; // ms from a heap to the bag
+const GRAVITY = 6800; // units a second, each second: how a piece falls that the claw lets go
 const CLOSE_UP = 2.2; // how big a piece is when it is shown, against the bag (a small bag counts as 1)
 const POP = 250; // how high a piece jumps that is taken out
 const SPOTS = [-62, 58, -4, 104, -108, 30]; // where pieces come to lie across the bag's mouth
@@ -20,12 +22,23 @@ const settle = (a, b, v) => {
   return 1 + 2.3 * u * u * u + 1.3 * u * u;
 };
 
-export function pile({ engine, node, page, view, bar, cam, hand }) {
+// The bag's place while Bungkus is closed: the corner, but on the deck of the claw machine while that is there.
+function bagRests(v, { h, s, e }, open) {
+  const corner = bagFloat(h, e, s, open);
+  if (!CAPIT) return corner;
+  const { bag } = layout(h, e).machine;
+  const u = onDeck(v);
+  return { x: mix(corner.x, bag.x, u), y: mix(corner.y, bag.y + open, u), scale: mix(corner.scale, bag.scale, u) };
+}
+const onDeck = (v) => (CAPIT ? smooth(PILE + 72, PILE + 124, v) * (1 - smooth(GEROBAK - 12, GEROBAK + 56, v)) : 0);
+
+// `pusher` is the claw, if there is one: the word gives way to it.
+export function pile({ engine, node, page, view, bar, cam, hand, pusher }) {
   engine.derive(node("pile"), [page], ({ v }) => ({ opacity: v > PILE ? 1 : 0 }));
   engine.derive(node("field-pile"), [page], ({ v }) => ({ rise: smooth(PILE + 6, PILE + 92, v) }));
 
   // Where the pointer is while it drags a piece: the word gives way to it.
-  const touch = engine.element(node("touch"), { x: 0, y: 900, near: 0 });
+  const touch = pusher ?? engine.element(node("touch"), { x: 0, y: 900, near: 0 });
   const line = spreadLine(PICK_WORD.text, 40, 1400, (e) => sizeOf(PICK_WORD.text, e, PICK_WORD.size));
   const word = [...PICK_WORD.text].map((c, j) =>
     engine.derive(node(`pick-${j}`), [page, touch, view, cam], ({ v }, t, { h, e }, cm) => {
@@ -66,12 +79,15 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
     })),
   );
 
-  const bag = engine.derive(node("bag"), [view, hand, bar], ({ h, s, e, b }, hand, { open }) => bagAt(bagFloat(h, e, s, open), layout(h, e), hand, open, h + b, s));
+  const bag = engine.derive(node("bag"), [view, hand, bar, page], (room, hand, { open }, { v }) => {
+    const { h, s, e, b } = room;
+    return bagAt(bagRests(v, room, open), layout(h, e), hand, open, h + b, s);
+  });
   engine.derive(node("bag-front"), [bag], (b) => ({ ...b }));
   // Its disc stays in the corner: it closes as the bag takes off, and opens again under it.
-  engine.derive(node("disc"), [view, hand, bar], ({ h, s, e }, hand, { open }) => {
+  engine.derive(node("disc"), [view, hand, bar, page], ({ h, s, e }, hand, { open }, { v }) => {
     const { x, y, scale } = bagFloat(h, e, s, open);
-    return { x, y: y - FLOAT.up * scale, scale: scale * (1 - smooth(0, 0.45, leftAt(hand))) };
+    return { x, y: y - FLOAT.up * scale, scale: scale * (1 - smooth(0, 0.45, leftAt(hand))) * (1 - smooth(0, 0.6, onDeck(v))) };
   });
   const fill = engine.element(node("fill"), { n: 0 });
 
@@ -81,12 +97,19 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
 
   const hop = (el, params, at) => !calm && el.run(kick, params, { lane: "hop", at });
 
-  // A piece of its own: `pose` is its hand's, with `in` 0 where the hand is and 1 in the bag.
-  const add = (name, i, pose) => {
+  // A piece is taken out of heap `i`, which is seen at size `k`.
+  const pluck = (i, k) => {
+    hop(heaps[i], { speed: { scaleY: -0.9 * k, scaleX: 0.5 * k }, stiffness: 420, damping: 15 });
+    hop(tags[i], { speed: { y: -420, rotate: 160 }, stiffness: 300, damping: 12 });
+  };
+
+  // A piece of its own: `pose` is its hand's, with `in` 0 where the hand is and 1 in the bag. `falls` is how it falls straight
+  // down into the bag, when it is not thrown: how far, and how it is turned.
+  const add = (name, i, pose, falls) => {
     const hand = engine.element(node(`hand-${name}`), { ...pose, show: 0, pop: 0 });
-    const pick = { hand, place: 0, spot: 0, i };
+    const pick = { hand, place: 0, spot: 0, i, flight: falls ? 1000 * Math.sqrt((2 * falls.far) / GRAVITY) : FLIGHT };
     const { x } = pose;
-    const turn = ((x * 7) % 50) - 25;
+    const turn = falls ? falls.turn : ((x * 7) % 50) - 25;
     pick.el = engine.derive(node(name), [hand, bag, fill], (p, b, { n }) => {
       const u = p.in;
       // Into the bag's mouth from above; older pieces sink as the bag fills up.
@@ -95,12 +118,11 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
       const top = Math.min(p.y, mouth.y) - 170;
       const up = clamp(u / 0.55, 0, 1);
       const down = clamp((u - 0.55) / 0.45, 0, 1);
-      const own = {
-        x: mix(p.x, mouth.x, smooth(0, 0.72, u)),
-        y: u < 0.55 ? mix(p.y, top, 1 - (1 - up) * (1 - up)) : mix(top, mouth.y, down * down),
-        turn: turn + 300 * smooth(0, 1, u),
-        scale: p.size * mix(1, 0.86 * b.scaleX, u),
-      };
+      // Thrown up in an arc, or straight down as it falls.
+      const own = falls
+        ? { x: mix(p.x, mouth.x, u), y: mix(p.y, mouth.y, u * u), turn: turn + 110 * u }
+        : { x: mix(p.x, mouth.x, smooth(0, 0.72, u)), y: u < 0.55 ? mix(p.y, top, 1 - (1 - up) * (1 - up)) : mix(top, mouth.y, down * down), turn: turn + 300 * smooth(0, 1, u) };
+      own.scale = p.size * mix(1, 0.86 * b.scaleX, u);
       // Shown: up out of the bag, then close to the eye. It passes behind the bag's front until it is clear of it.
       const s = p.show;
       const rise = Math.sin(Math.PI * clamp(s, 0, 1)) * 190 * b.scaleY;
@@ -135,9 +157,11 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
     take: (name, i, x, y, k = 1) => {
       const { hand } = add(name, i, { x, y, in: 0, size: 0.72 * k, gone: 0 });
       hand.run(springTo, { to: { size: 1.12 }, stiffness: 420, damping: 20 });
-      hop(heaps[i], { speed: { scaleY: -0.9 * k, scaleX: 0.5 * k }, stiffness: 420, damping: 15 });
-      hop(tags[i], { speed: { y: -420, rotate: 160 }, stiffness: 300, damping: 12 });
+      pluck(i, k);
     },
+    pluck,
+    // The claw lets go of a piece at (x, y), `far` above the bag.
+    letFall: (name, i, { x, y, size, far, turn }) => void add(name, i, { x, y, in: 0, size, gone: 0 }, { far, turn }),
     move: (name, x, y) => {
       picks.get(name).hand.run(springTo, { to: { x, y }, stiffness: 700, damping: 46 });
       touch.run(springTo, { to: { x, y, near: 1 }, stiffness: 500, damping: 40 });
@@ -149,9 +173,9 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
       pick.place = count;
       pick.spot = SPOTS[count % SPOTS.length];
       const now = engine.time().current;
-      pick.hand.run(easeTo, { to: { in: 1, size: 0.95 }, ms: calm ? 1 : FLIGHT, ease: ease.linear });
-      touch.run(springTo, { to: { near: 0 }, stiffness: 120, damping: 20 });
-      const land = now + FLIGHT * 0.93;
+      pick.hand.run(easeTo, { to: { in: 1, size: 0.95 }, ms: calm ? 1 : pick.flight, ease: ease.linear });
+      if (!pusher) touch.run(springTo, { to: { near: 0 }, stiffness: 120, damping: 20 });
+      const land = now + pick.flight * 0.93;
       fill.run(springTo, { to: { n: count }, stiffness: 160, damping: 22 }, { at: calm ? now : land });
       hop(bag, { speed: { scaleY: -1.5, scaleX: 0.9 }, stiffness: 420, damping: 14 }, land);
       word.forEach((el, j) => hop(el, { speed: { y: -340, rotate: (j % 2 ? 1 : -1) * 50 }, stiffness: 260, damping: 12 }, land + j * 28));

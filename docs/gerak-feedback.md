@@ -315,6 +315,24 @@ small build for a loading screen (29). New findings are added here while the sit
   the drawings at opacity 0 then, and they cost nothing in a frame: no late frames at the pile again. `"none"` lets them go.
 - **Suggestion:** let `"ahead"` do this itself, so that a page only says ahead or none. Until then, say it in the docs.
 
+### 32. Something that hangs from a moving point
+
+- **What happened:** the claw of the claw machine (`web/capit.js`) hangs on a cord from a trolley, and should swing as the trolley sets off and
+  brakes. No move does that, so the page guesses the pushes: a `kick` one way at the start and one back before the end, from the way's length and time.
+- **Suggestion:** a move that follows a point as a pendulum does, `hang({ from, long })`, whatever moves that point.
+
+### 33. Where is it now?
+
+- **What happened:** the claw lets go of a gorengan, which goes on as an element of its own from the same place. The page cannot ask an
+  element for its pose, so it reads the place back from the browser with `getBoundingClientRect`.
+- **Suggestion:** `element.pose()`, the composed pose at this moment, for a hand-over from one element to another.
+
+### 34. One thing after another
+
+- **What happened:** a trip of the claw is nine steps, each waiting for the one before, and it can be broken off halfway. Built with a generator
+  that yields how many ms to wait, and timers.
+- **Suggestion:** a small sequence helper on the engine's own clock, which can be cancelled and stands still when the page is hidden.
+
 ### Worked well in this round
 
 - `derive` with live composed poses: grabs, pokes and reversals reach the letters with no extra code.

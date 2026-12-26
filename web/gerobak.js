@@ -64,5 +64,5 @@ export function gerobak({ engine, node, page, view, cam }) {
   engine.derive(node("cart-back"), [front], (c) => ({ ...c }));
   // The wheel turns as far as the cart has rolled: 232 is its radius in the picture.
   const wheel = engine.derive(node("wheel"), [cam], (c) => ({ rotate: (-c.roll / 232) * (180 / Math.PI) }));
-  return { wheel };
+  return { wheel, cart: front };
 }

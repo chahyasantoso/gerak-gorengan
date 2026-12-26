@@ -17,6 +17,7 @@ import { makeTown, makeVisit } from "./ending.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
 import { allIn, inTurn, leave, pictureReady, pictureUrl } from "./loading.js";
+import { makeMachine, runMachine } from "./mesin.js";
 import { motion } from "./motion.js";
 import { createOrdering } from "./ordering.js";
 import { createPanel } from "./panel.js";
@@ -28,6 +29,7 @@ import { onRunning } from "./shared/running.js";
 import { QUICK_REST, REST, isPull } from "./touch.js";
 import { advance } from "./type.js";
 import { makeTicket } from "./unpaid.js";
+import { CAPIT } from "./version.js";
 
 const track = document.getElementById("track");
 const stage = document.getElementById("stage");
@@ -194,6 +196,7 @@ const [x0, y0, x1, y1] = CART.inside;
 const inside = make("div", "point cart", pile, "cart-back");
 make("div", "ground", inside);
 picture("cart-inside", inside, "", null, x1 - x0, y1 - y0, x0 - CART.middle, y0 - CART.counter);
+if (CAPIT) picture("capit-rel", inside, "", null, x1 - x0, 24, x0 - CART.middle, y0 + 28 - CART.counter); // the claw's rail, under the roof
 make("div", "shelf", inside);
 const heaps = HEAPS.map((heap) => {
   const el = make("div", heap.front ? "point heap is-front" : "point heap", pile, `heap-${heap.id}`);
@@ -221,6 +224,9 @@ const tags = HEAPS.map((heap, i) => {
   make("b", "", button).textContent = rupiah(ITEMS[i].price);
   return button;
 });
+
+const machine = CAPIT ? makeMachine({ make, picture, stage }) : null;
+stage.classList.toggle("capit", CAPIT);
 
 // The cart stands in front of the pile, and of the bakwan on it.
 const cart = make("div", "point cart", make("section", "item over", stage, "gerobak"), "cart");
@@ -376,6 +382,7 @@ function measure() {
   stage.style.setProperty("--street", String((L.town.cart.foot - L.town.top) / (L.town.bottom - L.town.top)));
   stage.style.setProperty("--tight", String(L.tight ?? 0));
   HEAPS.forEach((heap, i) => (heaps[i].style.zIndex = rowOf(heap, spread)));
+  machine?.fit(L.machine);
   stage.style.setProperty("--u", String(unit));
   stage.style.setProperty("--h", String(height));
   stage.style.setProperty("--b", String(below));
@@ -525,6 +532,7 @@ const route = createRoute({ isThere: () => panel.isOpen(), open: () => panel.set
 let started = false; // the visitor can see the site
 let pickable = true; // the page is at the pile (tendPile)
 let picking = null; // what a pointer has there: { i, id, ..., name once it is off its heap }
+let crane = null; // the claw machine at work, if that is the version shown
 scroll.onChange(() => {
   // Its own share counts from the height seen now, so it would jump a little when a phone's bar comes or goes.
   const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
@@ -547,13 +555,14 @@ function tendReach() {
 // Gorengan are picked only where the pile is the scene. Later the same heaps lie in the cart, and there a touch on them is
 // like one beside them: it scrolls.
 function tendPile() {
-  const can = now >= PILE + 40 && now <= GEROBAK;
+  const can = now >= PILE + 40 && now <= GEROBAK && !(CAPIT && panel.isOpen());
   if (can === pickable) return;
   pickable = can;
   for (const el of [...heaps, ...tags]) el.inert = !can;
   if (can) return;
   pile.classList.remove("can-pick");
   if (picking) putBack(); // the page left with a piece still held
+  crane?.finish();
 }
 const topOf = (v) => (range * farOf(v, slow)) / lengthOf(slow);
 // The menu of another page sent the visitor to a part of the story: the page opens there, and forgets that it was asked to.
@@ -929,7 +938,7 @@ function heapUnder(e) {
 let droppedAt = -Infinity;
 const onPile = (type, fn) => [pile, prices].forEach((el) => el.addEventListener(type, fn));
 onPile("pointerdown", (e) => {
-  if (e.button !== 0 || picking || !pickable) return;
+  if (CAPIT || e.button !== 0 || picking || !pickable) return;
   if (e.pointerType === "touch" && gliding()) return;
   const tag = tags.findIndex((button) => button.contains(e.target)); // a tap on a price is a click, below
   if (tag < 0 && !e.target.closest(".heap")) return;
@@ -986,13 +995,65 @@ for (const el of [...heaps, ...tags]) {
   el.addEventListener("touchmove", (e) => picking?.name && e.cancelable && e.preventDefault(), { passive: false });
   el.addEventListener("contextmenu", (e) => picking && e.preventDefault());
 }
-tags.forEach((button, i) =>
-  button.addEventListener("click", (e) => {
-    if (e.detail && e.timeStamp - droppedAt < 80) return; // the end of a drag, not a tap
-    const box = button.getBoundingClientRect();
-    toBag(take(i, (box.left + box.width / 2) / unit - side, box.top / unit));
-  }),
-);
+// The claw machine: a tap on a heap or on its price sends the claw there.
+function useCrane() {
+  const across = (px) => px / unit - side;
+  const down = (py) => py / unit;
+  const middle = (el) => {
+    const box = el.getBoundingClientRect();
+    return { x: across(box.left + box.width / 2), y: down(box.top + box.height / 2) };
+  };
+  const place = () => layout(height, spread).machine;
+  const lowest = () => height - place().deck - 70;
+  // Heap `i` where it is highest.
+  const top = (i) => {
+    const box = heaps[i].firstChild.getBoundingClientRect();
+    return { i, x: across(box.left + (0.5 + HEAPS[i].peak) * box.width), y: down(box.top) + 74 };
+  };
+  crane = runMachine({
+    parts: machine,
+    claw: input.claw,
+    place,
+    on: {
+      picture: pictureUrl,
+      at: middle,
+      pluck: (i) => input.pluck(i, 1),
+      waits: (i, n) => (n ? (tags[i].dataset.waits = n) : delete tags[i].dataset.waits),
+      under: (x) => {
+        for (let y = 0; y < lowest(); y += 12) {
+          const i = heapUnder({ clientX: (x + side) * unit, clientY: y * unit });
+          if (i !== undefined) return { i, x, y: Math.min(y + 74, lowest()) };
+        }
+      },
+      drop: ({ i, look, x, y, turn, size }, falls) => {
+        const name = piece(i, look, room);
+        const { bag } = place();
+        if (falls) input.letFall(name, i, { x, y, turn, size, far: bag.y - BAG.mouth * bag.scale - y });
+        else input.take(name, i, x, y, heapSeen(i)[2]);
+        toBag({ name, i, look });
+      },
+    },
+  });
+  const ask = (spot) => (reducedMotion() ? toBag(take(spot.i, spot.x, spot.y)) : crane.ask(spot));
+  pile.addEventListener("click", (e) => {
+    const i = pickable && e.target.closest(".heap") ? heapUnder(e) : undefined;
+    if (i !== undefined) ask({ i, x: across(e.clientX), y: Math.min(down(e.clientY), lowest()) });
+  });
+  tags.forEach((button, i) => button.addEventListener("click", () => ask(top(i))));
+  onPile("pointermove", (e) => {
+    if (e.pointerType !== "touch" && pickable && down(e.clientY) < height - place().deck) crane.follow(across(e.clientX));
+  });
+  addEventListener("pagehide", () => crane.finish());
+}
+if (CAPIT) useCrane();
+else
+  tags.forEach((button, i) =>
+    button.addEventListener("click", (e) => {
+      if (e.detail && e.timeStamp - droppedAt < 80) return; // the end of a drag, not a tap
+      const box = button.getBoundingClientRect();
+      toBag(take(i, (box.left + box.width / 2) / unit - side, box.top / unit));
+    }),
+  );
 
 const everyLetter = TITLE.word + ITEMS.map((it) => it.word).join("") + LINES.map((l) => l.text).join("") + PICK_WORD.text + CLOSE.text + VISIT.word;
 // What is only seen later: the pieces that are picked from the heaps, which the list shows too.

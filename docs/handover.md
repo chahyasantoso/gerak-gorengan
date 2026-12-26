@@ -39,6 +39,17 @@ still pictures only. The user tried it on a preview page the same day and said "
 Pesanan when there are several. `shared/running.js` is the one place that asks the server how this phone's orders stand; the ticket, the ending's button
 and the menu listen to it. The time it cancels itself comes from the server (`cancelsAt` in `server/src/rules/order.js`), so page and server cannot disagree. No change to the database.
 
+**The claw machine** (2026-12-26, asked for by the user: "make another version of section ambil"). A second version of the pile, seen with `?capit` in
+the address; without it the pile is as it was. Not chosen yet. A tap on a heap or its price sends a claw down on a cord, which takes that piece and drops it in the bag.
+The joystick and the red button do the same by hand, and with a mouse the idle claw hangs above the cursor.
+
+- `web/version.js` has the switch, `CAPIT`. Once the user has chosen, search for it and take the other version out. With the pile of today that is `capit.js`, `mesin.js`, `make/capit.py`, their
+  pictures (`capit-*`, `tuas*`, `tekan*`, `lampu*`) and styles; with the machine it is the dragging by hand in `page.js`. Then describe the choice in `DESIGN.md`.
+- `capit.js` moves the claw, `mesin.js` makes the parts and says in which order the claw works, `machineAt` in `layout.js` has the places. Three of a kind go in one trip. When the page
+  leaves the pile or Bungkus opens, what was still asked for flies into the bag at once, so no tap is lost.
+- The claw hangs under the cart's roof: as the camera backs away, it is seen that the cart was the machine all along.
+- With reduced motion the claw stays still and a tapped piece is in the bag at once.
+
 **The loading screen** (2026-12-24, asked for by the user: at first the site showed only once everything was there; since the same day it waits for the opening only). It is written into `web/index.html` itself, with a
 small cut of the Anybody font inside, so that it shows before any other file has come in: SABAR, LAGI DIGORENG, and a pale bakwan that turns
 golden on the oil as the files arrive. `web/loading.js` counts the opening's files (pictures, fonts), then a red drop with MATANG! wipes the screen away
@@ -167,6 +178,7 @@ the cart's wheel and the small green cabe rawit (`rawit.py`, which runs with `pi
 ## Still open
 
 - Real reviews, prices, address, hours and social accounts (now fillers), and the site's name.
+- Which version of AMBIL stays: the pile, or the claw machine (`?capit`).
 - The user's verdict on the ticket of an unpaid order. MAMPIR! and the menu look right to them (2026-12-26, on a preview page), and they said yes to publishing it all with pull request 14.
 
 ## How the user works

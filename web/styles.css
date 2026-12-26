@@ -405,6 +405,152 @@ body {
   font-variation-settings: "wdth" 80;
 }
 
+/* The claw machine (version.js, mesin.js): the cord the claw hangs on, and the deck with its stick and its button. */
+.capit .heap img {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cord {
+  width: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.cord::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  width: 40px;
+  height: 100%;
+  background: url("img/capit-kabel.webp") 0 0 / 40px 60px repeat-y;
+}
+
+[id^="isi-"] img {
+  translate: -50% -50%;
+  zoom: 0.66;
+}
+
+.deck {
+  position: absolute;
+  left: calc(var(--s) * -1px - 2px);
+  right: calc(var(--s) * -1px - 2px);
+  top: calc((var(--h) - var(--deck)) * 1px);
+  height: calc((var(--deck) + var(--b, 0) + 160) * 1px);
+  background: #ffd000;
+  color: var(--ink);
+  will-change: transform;
+}
+
+.deck > .point {
+  left: calc(var(--s) * 1px + 2px);
+  top: calc((var(--deck) - var(--h)) * 1px);
+}
+
+.deck-says {
+  position: absolute;
+  left: calc(var(--s) * 1px + 2px + var(--edge) + 400px);
+  top: 66px;
+  margin: 0;
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.32;
+}
+
+.deck-says.is-last {
+  left: auto;
+  right: calc((var(--s) - var(--e)) * 1px + 306px);
+  text-align: right;
+}
+
+/* A row of bulbs along the deck's top edge: all lit, and every other one in turn while the claw works. */
+.bulbs,
+.bulbs::before,
+.bulbs::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40px;
+  background: url("img/lampu.webp") 50% 0 / 60px 40px repeat-x;
+}
+
+.bulbs {
+  background-color: #e5200f;
+}
+
+.bulbs::before,
+.bulbs::after {
+  content: "";
+  background: url("img/lampu-nyala.webp") 50% 0 / 120px 40px repeat-x;
+}
+
+.bulbs::after {
+  background-position-x: calc(50% + 60px);
+}
+
+.is-busy .bulbs::before,
+.is-busy .bulbs::after {
+  animation: blink 0.5s steps(1) infinite;
+}
+
+.is-busy .bulbs::after {
+  animation-delay: -0.25s;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+#tekan b {
+  position: absolute;
+  top: -22px;
+  translate: -50% -50%;
+  color: var(--paper);
+  font: 900 27px / 1 var(--display);
+  font-variation-settings: "wdth" 84;
+}
+
+/* What a finger or the cursor takes hold of: larger than what is seen. */
+.stick,
+.push {
+  position: absolute;
+  pointer-events: auto;
+  user-select: none;
+  cursor: grab;
+}
+
+.stick {
+  left: -80px;
+  top: -200px;
+  width: 160px;
+  height: 250px;
+  touch-action: pan-y pinch-zoom;
+}
+
+.push {
+  left: -104px;
+  top: -84px;
+  width: 208px;
+  height: 138px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* How many of a kind the claw still has to fetch. */
+.tag button[data-waits]::after {
+  content: "×" attr(data-waits);
+  position: absolute;
+  right: -22px;
+  top: -22px;
+  min-width: 44px;
+  padding: 0 8px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #c9f20a;
+  font: 700 24px / 44px var(--text);
+}
+
 .bag {
   z-index: 0;
 }
@@ -1126,6 +1272,11 @@ body {
   .is-narrow * {
     transition: none !important;
   }
+
+  .is-busy .bulbs::before,
+  .is-busy .bulbs::after {
+    animation: none;
+  }
 }
 
 /* On a small laptop a unit is well under a pixel: the smallest type never gets smaller than 12 px there. */
@@ -1205,6 +1356,10 @@ body {
 
 .is-narrow .tag {
   z-index: 4;
+}
+
+.is-narrow .deck-says {
+  display: none;
 }
 
 .is-narrow .label {
