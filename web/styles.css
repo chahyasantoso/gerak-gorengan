@@ -405,7 +405,8 @@ body {
   font-variation-settings: "wdth" 80;
 }
 
-/* The claw machine (version.js, mesin.js): the cord the claw hangs on, and the deck with its stick and its button. */
+/* The claw machine (version.js, mesin.js): the cord the claw hangs on, and the deck, the gerobak's own body, with its stick and
+   its button. */
 .capit .heap img {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -437,8 +438,8 @@ body {
   right: calc(var(--s) * -1px - 2px);
   top: calc((var(--h) - var(--deck)) * 1px);
   height: calc((var(--deck) + var(--b, 0) + 160) * 1px);
-  background: #ffd000;
-  color: var(--ink);
+  background: #4c5306 url("img/meja.webp") 50% 0 / 445px 476px repeat-x;
+  color: var(--paper);
   will-change: transform;
 }
 
@@ -461,45 +462,6 @@ body {
   left: auto;
   right: calc((var(--s) - var(--e)) * 1px + 306px);
   text-align: right;
-}
-
-/* A row of bulbs along the deck's top edge: all lit, and every other one in turn while the claw works. */
-.bulbs,
-.bulbs::before,
-.bulbs::after {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 40px;
-  background: url("img/lampu.webp") 50% 0 / 60px 40px repeat-x;
-}
-
-.bulbs {
-  background-color: #e5200f;
-}
-
-.bulbs::before,
-.bulbs::after {
-  content: "";
-  background: url("img/lampu-nyala.webp") 50% 0 / 120px 40px repeat-x;
-}
-
-.bulbs::after {
-  background-position-x: calc(50% + 60px);
-}
-
-.is-busy .bulbs::before,
-.is-busy .bulbs::after {
-  animation: blink 0.5s steps(1) infinite;
-}
-
-.is-busy .bulbs::after {
-  animation-delay: -0.25s;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
 }
 
 #tekan b {
@@ -537,7 +499,7 @@ body {
   cursor: pointer;
 }
 
-/* How many of a kind the claw still has to fetch. */
+/* How many of a kind are on their way to the bag. */
 .tag button[data-waits]::after {
   content: "×" attr(data-waits);
   position: absolute;
@@ -1271,11 +1233,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .is-narrow * {
     transition: none !important;
-  }
-
-  .is-busy .bulbs::before,
-  .is-busy .bulbs::after {
-    animation: none;
   }
 }
 

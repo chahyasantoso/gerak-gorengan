@@ -44,9 +44,11 @@ the address; without it the pile is as it was. Not chosen yet. A tap on a heap o
 The joystick and the red button do the same by hand, and with a mouse the idle claw hangs above the cursor.
 
 - `web/version.js` has the switch, `CAPIT`. Once the user has chosen, search for it and take the other version out. With the pile of today that is `capit.js`, `mesin.js`, `make/capit.py`, their
-  pictures (`capit-*`, `tuas*`, `tekan*`, `lampu*`) and styles; with the machine it is the dragging by hand in `page.js`. Then describe the choice in `DESIGN.md`.
-- `capit.js` moves the claw, `mesin.js` makes the parts and says in which order the claw works, `machineAt` in `layout.js` has the places. Three of a kind go in one trip. When the page
+  pictures (`capit-*`, `tuas*`, `tekan*`, `meja`), `make/meja.py` and styles; with the machine it is the dragging by hand in `page.js`. Then describe the choice in `DESIGN.md`.
+- `capit.js` moves the claw, `mesin.js` makes the parts and says in which order the claw works, `machineAt` in `layout.js` has the places. However often a heap
+  is tapped, the claw grabs once: more taps join in until it lets go (asked for by the user), and three pieces at most are seen in it. When the page
   leaves the pile or Bungkus opens, what was still asked for flies into the bag at once, so no tap is lost.
+- The deck is the gerobak's own body, cut from `cart-front` by `make/meja.py`. The user did not want the row of lights that was there first.
 - The claw hangs under the cart's roof: as the camera backs away, it is seen that the cart was the machine all along.
 - With reduced motion the claw stays still and a tapped piece is in the bag at once.
 

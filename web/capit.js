@@ -10,7 +10,7 @@ import { overshoot, smooth } from "./opening.js";
 
 export const CORD = 600; // how long the cord is drawn; it stretches from there
 const HELD = 135; // the middle of what the claw holds, below its hinges
-export const MOST = 3; // pieces it can hold
+export const MOST = 3; // pieces that are seen in it, however many it brings
 const CROWN = 128; // from its hinges up to where the cord is fixed
 const ROOF = CART.inside[1] + 40 - CART.counter; // the trolley, from the cart's counter
 const IN_CART = { x: 150, y: CART.inside[1] + 190 - CART.counter, scale: 0.6 }; // where it hangs in the cart, in its picture's units
@@ -123,14 +123,16 @@ export function capit({ engine, node, page, view, bar, cam, cart }) {
         return sink(down, (240 + down * 0.42) * hurry);
       },
       raise: (hurry = 1) => sink(0, 430 * hurry),
-      // It closes on `n` pieces, which are seen in it from now on.
-      close(n) {
+      close() {
         arm.run(springTo, { to: { open: 0.08 }, stiffness: 420, damping: 19 });
-        NEST[n - 1].forEach(([x, y, scale], k) => {
-          held[k].run(easeTo, { to: { x, y: HELD + y, scale: scale * 0.72, opacity: 1 }, ms: 1 });
-          held[k].run(springTo, { to: { scale }, stiffness: 380, damping: 18 }, { at: now() + 2 });
-        });
         return 190;
+      },
+      // `n` pieces are seen in it, of which `old` were in it already: those move up.
+      hold(n, old = 0) {
+        NEST[n - 1].forEach(([x, y, scale], k) => {
+          if (k >= old) held[k].run(easeTo, { to: { x, y: HELD + y, scale: scale * 0.72, opacity: 1 }, ms: 1 });
+          held[k].run(springTo, { to: { x, y: HELD + y, scale }, stiffness: 380, damping: 18 }, { at: now() + 2 });
+        });
       },
       // It lets go. What was in it is out of it at once: from here on it falls by itself (pile.js).
       open() {

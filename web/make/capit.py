@@ -1,5 +1,4 @@
-# The claw machine's parts (capit.js, mesin.js): the claw, its cord, the trolley on its rail, the joystick, the button
-# and the bulbs.
+# The claw machine's parts (capit.js, mesin.js): the claw, its cord, the trolley on its rail, the joystick and the button.
 # Run: python web/make/capit.py -- <folder> [part ...]   (needs the `bpy` and `pillow` packages)
 # One unit here is 100 stage units, and a picture has 2 px for each stage unit. PARTS says what each picture shows: the
 # box around it, in stage units from the part's own origin. mesin.js places the pictures by the same numbers.
@@ -253,21 +252,6 @@ def button_cap(m):
     lathe([(0.0, 0.46), (0.30, 0.445), (0.52, 0.39), (0.64, 0.30), (0.67, 0.20), (0.67, 0.13)], m["red"], corner=0.10)
 
 
-# A bulb of the row along the deck, seen from the front: dark, or lit. The page repeats both pictures; the lit one takes
-# the room of two bulbs, so that every other one can go out.
-def bulb(m, lit):
-    glass = material("glass", (1.0, 0.74, 0.36) if lit else (0.62, 0.30, 0.10), 0, 0.18, 1.0)
-    if lit:
-        b = next(n for n in glass.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = (1.0, 0.72, 0.28, 1), 0.75
-    turn([lathe([(0.0, 0.05), (0.15, 0.05), (0.15, 0.0)], m["chrome"], corner=0.02)], Matrix.Rotation(math.pi / 2, 4, "X"))
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.115, location=(0, -0.08, 0), segments=64, ring_count=32)
-    ball = bpy.context.object
-    ball.data.materials.append(glass)
-    for f in ball.data.polygons:
-        f.use_smooth = True
-
-
 # name: what it is made by, its box (left, top, right, bottom), and how far from above it is seen, in degrees
 PARTS = {
     "capit-badan": (hub, (-70, -136, 70, 40), 0),
@@ -279,8 +263,6 @@ PARTS = {
     "capit-rel": (rail, (-516, -12, 516, 12), 0),
     "tuas-kaki": (stick_foot, (-72, -62, 72, 34), 24),
     "tuas": (stick, (-40, -196, 40, 0), 24),
-    "lampu": (lambda m: bulb(m, False), (-30, -20, 30, 20), 0),
-    "lampu-nyala": (lambda m: bulb(m, True), (-60, -20, 60, 20), 0),
     "tekan-cincin": (button_ring, (-102, -60, 102, 50), 24),
     "tekan": (button_cap, (-72, -76, 72, 22), 24),
 }

@@ -4,6 +4,7 @@ import { ITEMS } from "./content.js";
 import { CORD, MOST, NEST } from "./capit.js";
 
 const GAP = 85; // ms from one piece that falls to the next
+const PATIENCE = 450; // over the bag it waits this long after a tap for the next one
 const HURRY = 0.72; // the share of its time a trip takes while others wait
 // What each picture shows, in stage units from its own middle: left, top, right, bottom. The same as in make/capit.py.
 const BOX = {
@@ -44,7 +45,6 @@ export function makeMachine({ make, picture, stage }) {
   part("capit-badan", claw);
 
   const deck = make("div", "deck", box, "meja");
-  make("i", "bulbs", deck);
   make("p", "deck-says", deck).innerHTML = "Ketuk gorengannya, nanti dicapit.<br>Mau setir sendiri juga boleh.";
   make("p", "deck-says is-last", deck).innerHTML = "Sudah cukup?<br>Ketuk kantongnya.";
   const joystick = make("div", "point", deck);
@@ -58,7 +58,6 @@ export function makeMachine({ make, picture, stage }) {
   make("b", "", cap).textContent = "CAPIT";
   const push = make("div", "push", button);
   return {
-    deck,
     trolley,
     slots,
     stick,
@@ -73,42 +72,47 @@ export function makeMachine({ make, picture, stage }) {
 
 // `claw` moves it (capit.js). `on` is what the page does: `top(i)` says where heap `i` can be grabbed, `under(x)` what lies under
 // the claw there, `at(el)` where the middle of an element is, `pluck(i)` lets a heap give way, `drop(piece, falls)` puts a
-// piece in the bag, falling from the claw or thrown, and `waits(i, n)` shows how many of a kind are still to come. `place()` is the machine's layout.
+// piece in the bag, falling from the claw or thrown, and `waits(i, n)` shows how many of a kind are on their way. `place()` is the machine's layout.
 export function runMachine({ parts, claw, place, on }) {
-  const trips = []; // { i, x, y, n }: `n` pieces of kind `i`, from (x, y)
-  let carried = []; // what is in the claw: { i, look, turn }
+  const trips = []; // { i, x, y, n }: `n` pieces of kind `i`, from (x, y). A kind has one trip at most
+  const carried = []; // what the claw has, all of one kind: { i, look, turn }. The first MOST are seen in it
   let steps = null; // the trip it is on
   let timer = 0;
   let made = 0;
+  let joined = 0; // when the last piece was asked for that joined those in the claw
 
-  const waiting = (i) => trips.reduce((sum, trip) => sum + (trip.i === i ? trip.n : 0), 0);
-  const tell = () => ITEMS.forEach((_, i) => on.waits(i, waiting(i)));
+  const tripFor = (i) => trips.find((trip) => trip.i === i);
+  const tell = () => ITEMS.forEach((_, i) => on.waits(i, (tripFor(i)?.n ?? 0) + (carried[0]?.i === i ? carried.length : 0)));
   const next = (i) => ({ i, look: `${ITEMS[i].id}-${1 + (made++ % 3)}`, turn: ((made * 47) % 50) - 25 });
 
-  function show(pieces) {
-    carried = pieces;
-    pieces.forEach(({ look, turn }, k) => {
-      parts.slots[k].src = on.picture(look);
-      parts.slots[k].style.rotate = `${turn}deg`;
-    });
+  // `n` more pieces of kind `i` are in the claw.
+  function hold(i, n) {
+    const old = Math.min(carried.length, MOST);
+    for (let k = 0; k < n; k++) carried.push(next(i));
+    const seen = Math.min(carried.length, MOST);
+    for (let k = old; k < seen; k++) {
+      parts.slots[k].src = on.picture(carried[k].look);
+      parts.slots[k].style.rotate = `${carried[k].turn}deg`;
+    }
+    if (seen > old) claw.hold(seen, old);
   }
   // Everything the claw does for one trip. Each `yield` waits so many ms.
   function* fetch(trip) {
     const hurry = trips.length > 1 ? HURRY : 1;
     yield claw.travel(trip.x, hurry);
     yield claw.lower(trip.y, hurry);
-    trips.shift(); // from here on another tap on the heap is for another trip
-    show(Array.from({ length: trip.n }, () => next(trip.i)));
-    tell();
+    trips.shift();
+    hold(trip.i, trip.n);
     on.pluck(trip.i);
-    yield claw.close(trip.n);
+    yield claw.close();
     yield claw.raise(hurry) * 0.6;
     yield claw.travel(place().bag.x, hurry) + 60;
-    const pieces = carried.map((piece, k) => ({ ...piece, ...on.at(parts.slots[k]), size: NEST[trip.n - 1][k][2] * place().size }));
+    while (performance.now() - joined < PATIENCE) yield 60;
+    const nest = NEST[Math.min(carried.length, MOST) - 1];
     yield claw.open() * 0.2;
-    for (const piece of pieces) {
-      carried.shift();
-      on.drop(piece, true);
+    for (let k = 0; carried.length; k = (k + 1) % nest.length) {
+      on.drop({ ...carried.shift(), ...on.at(parts.slots[k]), size: nest[k][2] * place().size }, true);
+      tell();
       yield GAP;
     }
     yield 150;
@@ -123,19 +127,21 @@ export function runMachine({ parts, claw, place, on }) {
     }
   }
   function begin() {
-    parts.deck.classList.add("is-busy");
     steps = fetch(trips[0]);
     step();
   }
   function stop() {
     clearTimeout(timer);
     steps = null;
-    parts.deck.classList.remove("is-busy");
   }
-  // One piece of kind `i`, from (x, y). The claw takes as many of a kind along as it can hold.
+  // One piece of kind `i`, from (x, y). However often a heap is tapped, the claw grabs once: more of what it already has
+  // joins in, until it has let go of all.
   function ask({ i, x, y }) {
-    const trip = trips.find((it) => it.i === i && it.n < MOST);
-    if (trip) trip.n += 1;
+    const trip = tripFor(i);
+    if (carried[0]?.i === i) {
+      hold(i, 1);
+      joined = performance.now();
+    } else if (trip) trip.n += 1;
     else trips.push({ i, x, y, n: 1 });
     tell();
     if (!steps) begin();
@@ -182,8 +188,7 @@ export function runMachine({ parts, claw, place, on }) {
       grip = null;
       if (!steps) return;
       stop();
-      const rest = carried.map((piece, k) => ({ ...piece, ...on.at(parts.slots[k]) }));
-      carried = [];
+      const rest = carried.splice(0).map((piece, k) => ({ ...piece, ...on.at(parts.slots[k % MOST]) }));
       claw.open();
       claw.raise();
       claw.travel(place().home);
