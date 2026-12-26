@@ -5,6 +5,7 @@
 // What the shop itself decides (names, stories, prices, reviews, address, hours) is in menu.json. After a change there, run
 // `node web/make/build.mjs`: it writes menu.js and the plain page in index.html.
 import { MENU } from "./menu.js";
+import { PLACES } from "./places.js";
 
 export const STAGE = { w: 1440, low: 900, spread: 260, left: 40, right: 1400 }; // the words run from `left` to `right`
 export const WORD = { size: 398, top: 118, mid: 260 }; // font size, box top, middle of the capitals
@@ -21,8 +22,9 @@ export const GEROBAK = 1690; // the zoom out to the cart,
 export const REVIEWS_AT = 1875; // where the first review scrolls in under the big word,
 export const REVIEW = 32; // from one review to the next,
 export const MAMPIR = 2170; // the cart rolling off, and in again from the other side,
-export const PARKED = 2422; // where it stands still on the map,
-export const TOTAL = 2475; // and the page's last rest
+export const WIPED = 2282; // where it has left, and the yellow lies over all that was there,
+export const PARKED = 2360; // where it stands still on the map,
+export const TOTAL = 2405; // and the page's last rest
 
 // One stop per gorengan, in menu order: the look of each, by its `id` in menu.json. `r` is the rolling radius, `x` where it rests, `turn` its
 // angle at rest, `w`/`h` its cut-out's box, `text` the small
@@ -155,27 +157,28 @@ export const PRAISE = { word: "BIKIN NAGIH", ink: "#1f2bff" };
 const PAPERS = ["#fffdf4", "#ffd000", "#c9f20a"];
 export const REVIEWS = MENU.reviews.map((r, k) => ({ ...r, paper: PAPERS[k % PAPERS.length] }));
 
-// The ending: the word, and the map the cart parks on. The map's picture is `w` x `h` (make/peta.py draws it): `x` and
-// `street` are where the cart's wheel stands on its main street.
-export const VISIT = { word: "MAMPIR!", size: 262, field: "#ffd000", ink: "#e5200f" };
-export const TOWN = { w: 4000, h: 1300, street: 1040, x: 1650 };
-// The accounts, as round stickers: the big word on each, its colours and how it is stuck on, by its `id` in menu.json.
-const STICKERS = {
-  instagram: { word: "IG", field: "#1f2bff", ink: "#ffd000", turn: -11 },
-  tiktok: { word: "TIKTOK", field: "#e5200f", ink: "#c9f20a", turn: 9 },
-};
-export const SOCIALS = MENU.socials.map((it) => ({ ...it, ...STICKERS[it.id] }));
+// The ending: the word, and the map the cart parks on. On a wide window the map takes `share` of the page's width, at the
+// right. The map's picture is `w` x `h` (make/peta.py draws it): `x` and `street` are where
+// the cart's wheel stands on its main street, and what is left of `left` never comes into sight.
+export const VISIT = { word: "MAMPIR!", size: 262, inside: 0.06, field: "#ffd000", ink: "#e5200f" };
+export const TOWN = { w: 4000, h: 1300, left: 1000, street: 1040, x: 1650, share: 0.58 };
+// The places on it that can come into sight, the nearest to the cart first.
+export const ON_MAP = PLACES.filter((it) => it.x > TOWN.left).sort((a, b) => Math.abs(a.x - TOWN.x) - Math.abs(b.x - TOWN.x));
+export const SOCIALS = MENU.socials;
 
 // Bungkus: the word, and where the bag stands (`up` above the bottom edge).
 export const CLOSE = { text: "BUNGKUS!", size: 262, field: "#c9f20a", ink: "#e5200f", bag: { x: 655, up: 34, scale: 1.3 } };
 
 const DAYS = { Monday: "Senin", Tuesday: "Selasa", Wednesday: "Rabu", Thursday: "Kamis", Friday: "Jumat", Saturday: "Sabtu", Sunday: "Minggu" };
+const daysOf = ({ days }) => (days.length === 7 ? "setiap hari" : days.map((day) => DAYS[day]).join(", "));
 // "Setiap hari, 15.00-21.00", with a dash that never starts a line.
-export function hoursOf({ days, open, close }) {
-  const when = days.length === 7 ? "Setiap hari" : days.map((day) => DAYS[day]).join(", ");
-  return `${when}, ${open}\u2060\u2013\u2060${close}`;
+export function hoursOf(hours) {
+  const when = daysOf(hours);
+  return `${when[0].toUpperCase()}${when.slice(1)}, ${hours.open}\u2060\u2013\u2060${hours.close}`;
 }
+// The same in two parts: "Buka setiap hari" and "15.00-21.00".
+export const hoursIn = (hours) => ({ when: `Buka ${daysOf(hours)}`, times: `${hours.open}\u2013${hours.close}` });
 // The way there from wherever the visitor is, in Google Maps.
 export const routeOf = ({ address, city, region, postalCode }) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([address, city, region, postalCode].filter(Boolean).join(", "))}`;
-export const SHOP = { address: MENU.shop.address, hours: hoursOf(MENU.shop.hours), route: routeOf(MENU.shop) };
+export const SHOP = { address: MENU.shop.address, hours: hoursOf(MENU.shop.hours), ...hoursIn(MENU.shop.hours), route: routeOf(MENU.shop) };

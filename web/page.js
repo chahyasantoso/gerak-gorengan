@@ -12,7 +12,7 @@ import {
 } from "gerak/dom";
 import { OPEN, SHUT } from "./bungkus.js";
 import { CRUMBS } from "./cabe.js";
-import { BAG, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, MAMPIR, PARKED, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, TOTAL, VISIT, rupiah } from "./content.js";
+import { BAG, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, MAMPIR, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, TOTAL, VISIT, WIPED, rupiah } from "./content.js";
 import { makeTown, makeVisit } from "./ending.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
@@ -244,7 +244,7 @@ REVIEWS.forEach((r, k) => {
 });
 
 // The ending, in front of the cart. What its buttons do is further down.
-const visit = makeVisit({ make, stage, on: { pick: () => toPile(), open: () => openBag(true), turns: (half) => input.turnSign(half) } });
+const visit = makeVisit({ make, letters, stage, on: { pick: () => toPile(), open: () => openBag(true), turns: (half) => input.turnSign(half) } });
 
 // Bungkus: its lime and its word, over all of the above; then the bag, and over that the rest of it.
 const ground = make("section", "item over ground-floor", stage);
@@ -371,9 +371,10 @@ function measure() {
   set(pick, L.pick);
   set(close, L.close);
   set(mampirWord, L.visit);
+  set(visit.times, { size: L.column.hours.size, top: 0 });
   stage.style.setProperty("--town-top", String(L.town.top));
   stage.style.setProperty("--town-tall", String(L.town.bottom - L.town.top));
-  stage.style.setProperty("--street", String((L.town.cart.foot - L.town.top) / (L.town.bottom - L.town.top)));
+  stage.style.setProperty("--town-left", String(L.town.left));
   stage.style.setProperty("--tight", String(L.tight ?? 0));
   HEAPS.forEach((heap, i) => (heaps[i].style.zIndex = rowOf(heap, spread)));
   stage.style.setProperty("--u", String(unit));
@@ -538,7 +539,7 @@ scroll.onChange(() => {
 function tendReach() {
   const open = panel.isOpen();
   pile.inert = prices.inert = open || now < PILE + 40;
-  visit.section.inert = open || now < PARKED;
+  visit.section.inert = open || now < WIPED;
   end.inert = !open;
   hit.inert = top.inert = open;
   shut.inert = !open;
@@ -643,16 +644,10 @@ function draggable(food, restY, on, pulls = () => false) {
   const keep = (e) => held?.free && e.cancelable && e.preventDefault(); // the page stays where it is
   picture.addEventListener("touchmove", keep, { passive: false });
   picture.addEventListener("contextmenu", (e) => held && e.preventDefault());
-  let droppedAt = -Infinity;
-  // A link that was dragged is not opened.
-  picture.addEventListener("click", (e) => e.timeStamp - droppedAt < 80 && e.preventDefault());
   const end = (e) => {
     clearTimeout(wait);
     if (!held) return;
-    if (held.moved || held.rested) {
-      droppedAt = e.timeStamp;
-      on.drop();
-    }
+    if (held.moved || held.rested) on.drop();
     if (held.moved || held.scrolls) {
       // It was dragged, or the page was.
     } else if (e.type === "pointerup") on.poke(Math.max(-1, Math.min(1, -held.dx / 200)));
@@ -694,9 +689,6 @@ strainer.addEventListener("touchmove", (e) => grips.forEach((grip) => grip.keep(
 strainer.addEventListener("contextmenu", (e) => foodUnder(e) !== undefined && e.preventDefault());
 strainer.addEventListener("click", (e) => foodUnder(e) === undefined && input.shake());
 draggable(bite, () => 0, { hold: input.holdBite, drop: input.dropBite, poke: input.pokeBite });
-visit.stickers.forEach((el, k) =>
-  draggable(el, () => 0, { hold: (x, y) => input.holdSticker(k, x, y), drop: () => input.dropSticker(k), poke: () => input.pressSticker(k) }, () => true),
-);
 // The sign swings away from a tap, and along with a finger or the cursor that brushes past it.
 let brushed = null;
 visit.sign.addEventListener("pointerenter", ({ clientX }) => (brushed = clientX));

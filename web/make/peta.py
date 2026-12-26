@@ -1,8 +1,9 @@
-# Draws the map of the ending, img/peta.svg: a neighbourhood that does not exist, drawn as a street map is. First the main
+# Draws the map of the ending, img/peta.svg, and the places on it, img/tempat.svg: a neighbourhood that does not exist, drawn as a street map is. First the main
 # streets, the river and the railway, by hand; then every part between them is cut up into blocks by side streets, every block
 # into plots, and every plot gets a house. The cart parks on the main street by itself (mampir.js), so it is not in the picture.
 # Its size, its main street and the cart's place are in TOWN in content.js; keep them the same here. The main street has the name
-# of the shop's address in menu.json: draw the map again when that changes. The names are drawn as shapes, since a picture cannot
+# of the shop's address in menu.json: draw the map again when that changes. The places are a picture of their own, because on the
+# page each one pops up by itself: places.js, also written here, says where each is and which part of the picture it has. The names are drawn as shapes, since a picture cannot
 # use the page's fonts.
 # Needs: pip install fonttools brotli shapely. Run: python web/make/peta.py
 import json
@@ -218,23 +219,23 @@ stroke([main], WIDE, MAIN)
 
 PLACES = [
     # Seen on a phone,
-    ("Taman Rawit", 1425, 522, "tree", LEAF, "under"),
+    ("Taman Rawit", 1425, 498, "tree", LEAF, "under"),
     ("Masjid", 1640, 462, "moon", TEAL, "right"),
-    ("SDN 3", 1760, 575, "book", PURPLE, "right"),
+    ("SDN 3", 1690, 526, "book", PURPLE, "right"),
     ("Warung\nKopi", 1985, 770, "cup", RED, "under"),
     ("Pangkalan Ojek", 1392, 1092, "dot", BLUE, "right"),
-    ("Laundry", 1600, 1152, "dot", BLUE, "right"),
+    ("Laundry", 1600, 1128, "dot", BLUE, "right"),
     # and also on a wide window:
-    ("Pasar Wajan", 1100, 790, "bag", RED, "under"),
-    ("Bengkel", 1180, 925, "dot", BLUE, "right"),
+    ("Pasar Wajan", 1196, 588, "bag", RED, "under"),
+    ("Bengkel", 1190, 1136, "dot", BLUE, "right"),
     ("SMP 7", 800, 900, "book", PURPLE, "right"),
     ("Toko Kelontong", 830, 1108, "bag", RED, "right"),
-    ("Puskesmas", 2300, 800, "cross", RED, "right"),
+    ("Puskesmas", 2400, 800, "cross", RED, "right"),
     ("Kos Putra", 2390, 930, "dot", BLUE, "right"),
     ("Lapangan Bola", 2620, 846, "tree", LEAF, "under"),
     ("Stasiun Wajan", 2950, 706, "train", BLUE, "right"),
     ("Musala", 3130, 930, "moon", TEAL, "right"),
-    ("Apotek", 2310, 1092, "cross", RED, "right"),
+    ("Apotek", 2400, 1092, "cross", RED, "right"),
     ("Pos Ronda", 2590, 1092, "dot", BLUE, "right"),
     ("Warung Sayur", 3010, 1092, "bag", RED, "right"),
     ("Kelurahan", 560, 760, "dot", BLUE, "right"),
@@ -295,14 +296,14 @@ def flipped(line):
 
 
 street = re.sub(r",?\s*(No\.?|Nomor)\s*\S+.*$", "", json.loads((WEB / "menu.json").read_text(encoding="utf-8"))["shop"]["address"])
-for x in (520, 1130, 2370, 3080, 3760):
+for x in (520, 1215, 2460, 3080, 3760):
     along(street, main, at_x(main, x), 28, INK, MAIN, 6)
-for name, x in [("Jl. Bakwan Raya", 640), ("Jl. Bakwan Raya", 1530), ("Jl. Bakwan Raya", 2330), ("Jl. Bakwan Raya", 3200), ("Jl. Pisang Raja", 700), ("Jl. Pisang Raja", 1500), ("Jl. Pisang Raja", 2800)]:
+for name, x in [("Jl. Bakwan Raya", 640), ("Jl. Bakwan Raya", 1530), ("Jl. Bakwan Raya", 2460), ("Jl. Bakwan Raya", 3200), ("Jl. Pisang Raja", 700), ("Jl. Pisang Raja", 1500), ("Jl. Pisang Raja", 2800)]:
     along(name, second[name], at_x(second[name], x), 23)
 for name, y in [("Jl. Cireng", 860), ("Jl. Cireng", 420), ("Jl. Tahu Isi", 800), ("Jl. Tahu Isi", 460), ("Jl. Risoles", 850), ("Jl. Risoles", 470), ("Jl. Mendoan", 860), ("Jl. Mendoan", 500), ("Jl. Wajan", 850), ("Jl. Wajan", 430)]:
     line = second[name]
     along(name, line, line.project(min((Point(p) for p in line.coords), key=lambda p: abs(p.y - y))), 23)
-along("Kali Minyak", river, river.project(Point(2110, 780)), 25, WET, WATER, 1)
+along("Kali Minyak", river, river.project(Point(2150, 860)), 25, WET, WATER, 1)
 along("Kali Minyak", flipped(river), flipped(river).project(Point(2240, 240)), 25, WET, WATER, 1)
 # Lanes get their names where there is room for them.
 lanes = iter(["Gg. Rawit", "Gg. Tepung", "Gg. Sutil", "Gg. Kresek", "Gg. Serok", "Gg. Cocol", "Gg. Remah", "Gg. Garing", "Gg. Kompor", "Gg. Bumbu", "Gg. Kriuk", "Gg. Sambal", "Gg. Ulek", "Gg. Celemek"] * 3)
@@ -329,8 +330,9 @@ SIGNS = {  # drawn in a circle of 15 around (0, 0)
 }
 
 
-# A place: its sign, and its name in one or two lines right of it or under it.
+# A place: its sign, and its name in one or two lines right of it or under it. Returns the box around it: left, top, right, bottom.
 def place(text, x, y, sign, color, side, size=24):
+    reach = [x - 17, y - 17, x + 17, y + 17]
     out.append(f'<g transform="translate({x} {y})"><circle r="17" fill="{PAPER}"/><circle r="15" fill="{color}"/><g fill="{PAPER}">{SIGNS[sign]}</g></g>')
     k, d = size / em, []
     lines = text.split("\n")
@@ -338,22 +340,39 @@ def place(text, x, y, sign, color, side, size=24):
         w = wide_of(line, size)
         at = x + 24 if side == "right" else x - w / 2
         base = y + 0.35 * size + (n - (len(lines) - 1) / 2) * size * 1.08 if side != "under" else y + 17 + size * (0.9 + n * 1.08)
+        reach = [min(reach[0], at), min(reach[1], base - size), max(reach[2], at + w), max(reach[3], base + 0.3 * size)]
         for c in line:
             d.append(letter(c, k, at, base))
             at += glyphs[cmap[ord(c)]].width * k
     write(d, k, color, PAPER)
+    edge = 5  # the paper around the letters
+    return [math.floor(reach[0]) - edge, math.floor(reach[1]) - edge, math.ceil(reach[2]) + edge, math.ceil(reach[3]) + edge]
 
 
-for it in PLACES:
-    place(*it)
+# Writes what was drawn since the last time as a picture.
+def save(name):
+    shapes = []
+    for c, ident in used.items():
+        pen = SVGPathPen(glyphs, ntos=lambda v: str(round(v)))
+        glyphs[cmap[ord(c)]].draw(TransformPen(pen, (1, 0, 0, -1, 0, 0)))
+        shapes.append(f'<path id="{ident}" d="{pen.getCommands()}"/>')
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><defs>{"".join(shapes)}</defs>{"".join(out)}</svg>\n'
+    (WEB / "img" / name).write_text(svg, encoding="utf-8")
+    print(name, len(svg), "bytes")
+    out.clear()
+    used.clear()
 
-shapes = []
-for c, name in used.items():
-    pen = SVGPathPen(glyphs, ntos=lambda v: str(round(v)))
-    glyphs[cmap[ord(c)]].draw(TransformPen(pen, (1, 0, 0, -1, 0, 0)))
-    shapes.append(f'<path id="{name}" d="{pen.getCommands()}"/>')
-out.insert(0, f'<defs>{"".join(shapes)}</defs>')
 
-svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{"".join(out)}</svg>\n'
-(WEB / "img/peta.svg").write_text(svg, encoding="utf-8")
-print(len(svg), "bytes,", len(houses) + len(big), "houses")
+save("peta.svg")
+rows = []
+for n, it in enumerate(PLACES):
+    left, top, right, bottom = place(*it)
+    out.append(f'<view id="p{n}" viewBox="{left} {top} {right - left} {bottom - top}"/>')
+    rows.append(f'  {{ id: "p{n}", x: {it[1]}, y: {it[2]}, left: {left - it[1]}, top: {top - it[2]}, w: {right - left}, h: {bottom - top} }}, // {it[0].replace(chr(10), " ")}\n')
+save("tempat.svg")
+(WEB / "places.js").write_text(f"""// Written by make/peta.py. Change it there.
+// The places on the ending's map: where the sign of each stands on it, and the part of img/tempat.svg that shows it (`id`),
+// `left` and `top` counted from that sign.
+export const PLACES = [
+{"".join(rows)}];
+""", encoding="utf-8")
