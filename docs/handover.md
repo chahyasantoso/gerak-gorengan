@@ -14,7 +14,7 @@ the order (`bungkus.js`). The shop's phone number (not shown now), address and h
 
 **The ending, MAMPIR!** (2026-12-26). The user's words on the trial: "it needs different ending... rn it is bungkus. maybe something like a map
 location, keterangan buka, links to socmed, buttons for ordering, existing orders?" They approved a sketch of it. Built with simulated tests and
-still pictures only; the user has not judged it on the phone yet.
+still pictures only. The user tried it on a preview page the same day and said "Looks right", of the ending and, later, of the new menu.
 
 - **The way in:** `MAMPIR` (2170) to `PARKED` to `TOTAL` in `content.js`. The cart rolls off to the left with yellow behind it, a street opens on the map, and the cart rolls in from the
   right, small, to its place. It is one and the same cart: `wayAt` in `mampir.js` says where its wheel is and how large it is, and changes sides while it is off the
@@ -165,7 +165,7 @@ the cart's wheel and the small green cabe rawit (`rawit.py`, which runs with `pi
 ## Still open
 
 - Real reviews, prices, address, hours and social accounts (now fillers), and the site's name.
-- The user's verdict on MAMPIR! and the ticket, on the phone.
+- The user's verdict on the ticket of an unpaid order. MAMPIR! and the menu look right to them (2026-12-26, on a preview page); that is not a yes to publish.
 
 ## How the user works
 
