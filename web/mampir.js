@@ -54,7 +54,7 @@ export function mampir({ engine, node, page, view, bar, raw, cam, wheel, pushers
     return { x: cart.x - left - zoom * TOWN.x, y: cart.foot + open / 2 - top - zoom * TOWN.street, scale: zoom };
   });
 
-  // Each letter pops up from behind the map's top edge, or the line beside it, as soon as the cart has cleared its place.
+  // Each letter pops up from behind the map's top edge, and at the same height beside it, as soon as the cart has cleared its place.
   const text = [...VISIT.word];
   const n = text.length;
   const word = text.map((c, j) => {

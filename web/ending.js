@@ -52,7 +52,7 @@ export function makeVisit({ make, stage, on }) {
   const state = make("b", "", board);
   const until = make("span", "", board);
 
-  // The left column: a row with a line above it for each fact, and the big button.
+  // The left column: a row for each fact, its label right above it, and the big button.
   const visit = make("div", "visit", section, "visit");
   const facts = make("dl", "", visit);
   const fact = (className, name, value) => {

@@ -329,8 +329,8 @@ Where things stand:
 - Bungkus on a wide window: shop details left, bag in the middle, list right. On a phone: word, bag, list, details. The ticket of an
   unpaid order stands above the shop details on a wide window. On a phone it stands above the list, and the details make room for it.
 - Mampir on a wide window: the word, and under it two columns. The right one, 58% of the page, is the map, which runs off the page
-  at the right and below. The left one is as tall as the map: a row for the address with "Rute", a row for the hours and
-  the big button, all from edge to edge of the column. An ink line stands above each row, the first level with the map's top. The
+  at the right and below. The left one is as tall as the map: the address with "Rute" level with the map's top, and at its foot the
+  hours and the big button, all from edge to edge of the column. Each label stands right above what it names, with no lines between. The
   stickers lie over the map's left edge. On a phone: word, map from edge to edge, then the same rows, with the button beside the bag; the stickers lie on
   the map's lower edge. The sign hangs over the map's top right corner on both.
 

@@ -25,6 +25,7 @@ still pictures only. The user tried it on a preview page the same day and said "
   switches the heaps and prices off (`inert`) outside `PILE + 40` to `GEROBAK`, so a touch on the parked cart only scrolls. A piece that is still held when the page leaves goes back to its heap.
 - **The layout** (same day; the user: the map "looks too wide, like a strip", the text "looks kind of just being there") is two columns under the word: `ending` in `layout.js`
   has the map, sign and stickers, `.visit` in `styles.css` the left column. The hours fill their column, whatever they are (`sizeToFill` in `type.js`).
+  The user had the ink lines above the rows taken out, and each label put right above its address or hours.
   For that `metrics.js` also has the digits. On a phone the address has room for one line of about 27 letters: a longer real one needs the map's foot (`bottom` in `layout.js`) higher. The plain page has the same two columns.
 - **The map** is one picture, `web/img/peta.svg`, drawn by `web/make/peta.py` (needs `fonttools`, `brotli` and `shapely`). The user wants it to look like a real
   map and not a sketch, of a place that is made up. Main streets, river and railway are drawn by hand in the script; it cuts the rest into blocks, plots and houses by itself, always the same way. The main street takes its name from

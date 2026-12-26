@@ -813,12 +813,12 @@ body {
   font-weight: 700;
 }
 
-/* The letters come up from behind the map's top edge, and from behind the line that goes on from it. */
+/* The letters come up from behind the map's top edge, and at the same height beside it. */
 .visit-word {
   clip-path: polygon(-1000px -500px, 2440px -500px, 2440px calc(var(--town-top) * 1px), -1000px calc(var(--town-top) * 1px));
 }
 
-/* The ending's left column, as tall as the map: a row for the address, one for the hours, and the big button. --rolled is as
+/* The ending's left column, as tall as the map: the address level with the map's top, and the hours above the big button. --rolled is as
    for the map. The focus ring still shows around it. */
 .visit {
   position: absolute;
@@ -841,14 +841,13 @@ body {
 
 .visit dl > div {
   display: grid;
-  grid-template: auto 1fr / minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-content: start;
-  padding: 18px 0 30px;
-  border-top: 2px solid var(--ink);
 }
 
 .visit dt {
   grid-column: 1 / -1;
+  margin-bottom: 8px;
   font-size: 17px;
   font-weight: 500;
 }
@@ -859,13 +858,20 @@ body {
 }
 
 .visit .spot dd:first-of-type {
-  font-size: 38px;
+  font-size: 46px;
   font-weight: 700;
   line-height: 1.15;
   text-wrap: balance;
 }
 
+.visit .hours {
+  align-content: end;
+  padding-bottom: 30px;
+}
+
 .visit .hours dd {
+  grid-column: 1 / -1;
+  margin-top: 6px;
   font: 900 calc(var(--fill) * 100cqw) / 0.82 var(--display); /* from edge to edge of the column */
   font-variation-settings: "wdth" 100;
   white-space: nowrap;
@@ -1343,16 +1349,12 @@ body {
   padding: 18px 0 22px;
 }
 
-.is-narrow .visit .spot {
-  border: 0; /* the map ends there */
+.is-narrow .visit .spot dt {
+  grid-column: 1;
 }
 
 .is-narrow .visit dt {
   font-size: 27px;
-}
-
-.is-narrow .visit .spot dt {
-  grid-column: 1;
 }
 
 .is-narrow .visit .spot dd:first-of-type {
