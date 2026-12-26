@@ -167,7 +167,7 @@ the cart's wheel and the small green cabe rawit (`rawit.py`, which runs with `pi
 ## Still open
 
 - Real reviews, prices, address, hours and social accounts (now fillers), and the site's name.
-- The user's verdict on the ticket of an unpaid order. MAMPIR! and the menu look right to them (2026-12-26, on a preview page); that is not a yes to publish.
+- The user's verdict on the ticket of an unpaid order. MAMPIR! and the menu look right to them (2026-12-26, on a preview page), and they said yes to publishing it all with pull request 14.
 
 ## How the user works
 
