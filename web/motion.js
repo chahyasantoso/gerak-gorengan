@@ -3,18 +3,18 @@
 // a grab or a change of direction mid-roll moves the letters too, and nothing can fall out of step.
 import { bungkus } from "./bungkus.js";
 import { clamp, easeTo, kick, mix, oscillate, springTo } from "gerak/moves";
-import { CABE, GEROBAK, INTRO, ITEMS, MAMPIR, PILE, STAGE, STEP, TITLE, TOTAL, WORD } from "./content.js";
+import { CABE, GEROBAK, INTRO, ITEMS, MAMPIR, PILE, STAGE, STEP, TITLE, TOTAL, WIPED, WORD } from "./content.js";
 import { COME, cabe, redEdge } from "./cabe.js";
 import { capit } from "./capit.js";
 import { createHand } from "./hand.js";
 import { cameraAt, gerobak } from "./gerobak.js";
 import { behind, layout, sizeOf } from "./layout.js";
-import { WIPED, mampir } from "./mampir.js";
+import { mampir } from "./mampir.js";
 import { pile } from "./pile.js";
 import { reviews } from "./reviews.js";
-import { stickers } from "./stickers.js";
 import { WMAX, WMIN, advance, fit, lengthOf, spreadLine } from "./type.js";
 import { BLUE, COVERED, OIL, pieceAt, riseOf, smooth, strainerAt, tumble, wokAt } from "./opening.js";
+import { visit } from "./visit.js";
 
 const DEG = 180 / Math.PI;
 const DRIFT = { x: 26, y: 20 }; // how far the pointer draws a piece from its place at most
@@ -306,8 +306,8 @@ export function motion({ engine, node, touch = false }) {
   const { bagEl, ...picking } = heaps;
   const { calmClose, openPanel, ...bag } = bungkus({ engine, node, view, bag: bagEl, hand: panel });
   const ending = during("mampir", MAMPIR - 2, TOTAL);
-  const { all: pushers, calmStickers, stickerRoom, stickerBar, ...sticking } = stickers({ engine, node, page: ending, view, bar, raw });
-  const { calmEnd, coverEnd, ...end } = mampir({ engine, node, page: ending, view, bar, raw, cam, wheel, pushers });
+  const { calmEnd, coverEnd, ...end } = mampir({ engine, node, page: ending, view, bar, raw, cam, wheel });
+  const { calmVisit } = visit({ engine, node, page: ending, view, raw });
 
   let calm = false;
   function go(to, direction) {
@@ -379,10 +379,10 @@ export function motion({ engine, node, touch = false }) {
     calm: (on) => {
       calm = Boolean(on);
       heaps.calmPile(calm);
-      calmClaw?.(calm);
+      calmClaw(calm);
       praise.calmReviews(calm);
       calmClose(calm);
-      calmStickers(calm);
+      calmVisit(calm);
       calmEnd(calm);
     },
     // The stage's height and the room at each side of its middle 1440, in units.
@@ -390,14 +390,10 @@ export function motion({ engine, node, touch = false }) {
     room: (h, s, b = 0) => {
       const to = { h, s, e: Math.min(s, STAGE.spread), b };
       view.run(easeTo, { to, ms: 1 });
-      stickerRoom(to);
-      clawRoom?.(to);
+      clawRoom(to);
     },
     // `open` is how much of `b` is on screen now.
-    bar: (open) => {
-      bar.run(easeTo, { to: { open }, ms: calm ? 1 : 220 });
-      stickerBar(open);
-    },
+    bar: (open) => bar.run(easeTo, { to: { open }, ms: calm ? 1 : 220 }),
     ...chilli,
     ...picking,
     ...claws,
@@ -407,7 +403,6 @@ export function motion({ engine, node, touch = false }) {
       coverEnd(on);
     },
     ...end,
-    ...sticking,
     // The pointer holds piece i at (x, y): stage units, y from the piece's own rest line.
     hold: (i, x, y) => hands[i].hold(x, y),
     drop: (i) => hands[i].drop(),

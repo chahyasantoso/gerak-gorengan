@@ -14,6 +14,8 @@ export function advance(letter, wdth, size = WORD.size) {
   return mix(table[i], table[i + 1], at - i) * size * TIGHT;
 }
 export const lengthOf = (word, widths, size) => word.reduce((sum, c, i) => sum + advance(c, widths[i], size), 0);
+// The font size at which a text that the browser sets itself is as long as its box, as a share of that box's width.
+export const sizeToFill = (text, wdth) => TIGHT / lengthOf([...text], [...text].map(() => wdth), 1);
 
 // The setting that makes `word` exactly `target` long, all letters alike.
 export function fit(word, target, size) {
