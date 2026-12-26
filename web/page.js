@@ -523,6 +523,8 @@ addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: tr
 const gliding = () => performance.now() - scrolledAt < 100; // a finger that lands now only stops the page
 const route = createRoute({ isThere: () => panel.isOpen(), open: () => panel.set(true, started ? undefined : 0), close: () => panel.set(false) });
 let started = false; // the visitor can see the site
+let pickable = true; // the page is at the pile (tendPile)
+let picking = null; // what a pointer has there: { i, id, ..., name once it is off its heap }
 scroll.onChange(() => {
   // Its own share counts from the height seen now, so it would jump a little when a phone's bar comes or goes.
   const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
@@ -531,7 +533,6 @@ scroll.onChange(() => {
   tendMarket();
   stage.classList.toggle("at-pile", v > PILE + 40);
   tendReach();
-  for (const button of tags) button.inert = v > GEROBAK;
 });
 // What is not on screen is out of reach, also for the keyboard. Bungkus covers all but itself.
 function tendReach() {
@@ -541,6 +542,18 @@ function tendReach() {
   end.inert = !open;
   hit.inert = top.inert = open;
   shut.inert = !open;
+  tendPile();
+}
+// Gorengan are picked only where the pile is the scene. Later the same heaps lie in the cart, and there a touch on them is
+// like one beside them: it scrolls.
+function tendPile() {
+  const can = now >= PILE + 40 && now <= GEROBAK;
+  if (can === pickable) return;
+  pickable = can;
+  for (const el of [...heaps, ...tags]) el.inert = !can;
+  if (can) return;
+  pile.classList.remove("can-pick");
+  if (picking) putBack(); // the page left with a piece still held
 }
 const topOf = (v) => (range * farOf(v, slow)) / lengthOf(slow);
 // The menu of another page sent the visitor to a part of the story: the page opens there, and forgets that it was asked to.
@@ -913,11 +926,10 @@ function heapUnder(e) {
     return x >= 0 && x < 110 && y >= 0 && y < 64 && shapes[i]?.[(y * 110 + x) * 4 + 3] > 90;
   });
 }
-let picking = null;
 let droppedAt = -Infinity;
 const onPile = (type, fn) => [pile, prices].forEach((el) => el.addEventListener(type, fn));
 onPile("pointerdown", (e) => {
-  if (e.button !== 0 || picking) return;
+  if (e.button !== 0 || picking || !pickable) return;
   if (e.pointerType === "touch" && gliding()) return;
   const tag = tags.findIndex((button) => button.contains(e.target)); // a tap on a price is a click, below
   if (tag < 0 && !e.target.closest(".heap")) return;
@@ -941,25 +953,31 @@ onPile("pointermove", (e) => {
       else picking.scrolls = true;
     }
     if (picking.name) input.move(picking.name, e.clientX / unit - side, e.clientY / unit);
-  } else if (!picking) pile.classList.toggle("can-pick", e.target.closest(".heap") !== null && heapUnder(e) !== undefined);
+  } else if (!picking && pickable) pile.classList.toggle("can-pick", e.target.closest(".heap") !== null && heapUnder(e) !== undefined);
 });
+// The piece goes back to its heap, and nothing into the bag.
+function putBack() {
+  clearTimeout(picking.wait);
+  const { name, i } = picking;
+  picking = null;
+  if (!name) return;
+  input.back(name, ...heapSeen(i));
+  forget({ name }, 1100);
+}
 const letGo = (e) => {
   if (!picking || e.pointerId !== picking.id) return;
   clearTimeout(picking.wait);
   if (!picking.name && !picking.tag && !picking.scrolls && e.type === "pointerup") pickUp(e);
   const { name, i, look, x0, y0 } = picking;
-  picking = null;
-  if (!name) return; // the finger was scrolling, or tapped a price
+  if (!name) return void (picking = null); // the finger was scrolling, or tapped a price
   droppedAt = e.timeStamp;
   // Carried off and put down on the pile again: it stays there.
   const bag = hit.getBoundingClientRect();
   const inside = e.clientX > bag.left && e.clientX < bag.right && e.clientY > bag.top && e.clientY < bag.bottom;
   const kept = Math.hypot(e.clientX - x0, e.clientY - y0) > 30 && !inside && heapUnder(e) !== undefined;
-  if (e.type === "pointerup" && !kept) toBag({ name, i, look });
-  else {
-    input.back(name, ...heapSeen(i));
-    forget({ name }, 1100);
-  }
+  if (e.type !== "pointerup" || kept) return putBack();
+  picking = null;
+  toBag({ name, i, look });
 };
 onPile("pointerup", letGo);
 onPile("pointercancel", letGo);

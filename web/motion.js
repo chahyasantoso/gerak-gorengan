@@ -297,7 +297,7 @@ export function motion({ engine, node, touch = false }) {
     }),
   );
   const panel = engine.element(node("panel-hand"), { play: 0, pull: 0 });
-  const heaps = pile({ engine, node, page: during("pile", PILE, TOTAL), view, bar, cam, hand: panel, onLand: (at) => raw.current > MAMPIR && end.jump(at) });
+  const heaps = pile({ engine, node, page: during("pile", PILE, TOTAL), view, bar, cam, hand: panel });
   const { wheel } = gerobak({ engine, node, page: onRoad, view, cam });
   const praise = reviews({ engine, node, page: during("reviews", PILE, WIPED), view, raw, cam, wheel });
   const { bagEl, ...picking } = heaps;

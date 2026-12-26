@@ -112,12 +112,13 @@ export function mampir({ engine, node, page, view, bar, raw, cam, wheel, pushers
     cam.run(kick, { speed: { oy: -210 }, stiffness: 420, damping: 13 }, { lane: "hop" });
     wheel.run(kick, { speed: { rotate: -190 }, stiffness: 90, damping: 9 }, { lane: "hop" });
   });
-  const land = (at = engine.time().current) =>
-    calm ||
+  engine.cross(raw, LANDED, (dir) => {
+    if (calm || dir !== "forward") return;
+    const now = engine.time().current;
     word.forEach((el, j) =>
-      el.run(kick, { speed: { y: -400, rotate: (j % 2 ? 1 : -1) * 55 }, stiffness: 250, damping: 12 }, { lane: "land", at: at + (n - 1 - j) * 30 }),
+      el.run(kick, { speed: { y: -400, rotate: (j % 2 ? 1 : -1) * 55 }, stiffness: 250, damping: 12 }, { lane: "land", at: now + (n - 1 - j) * 30 }),
     );
-  engine.cross(raw, LANDED, (dir) => dir === "forward" && land());
+  });
   engine.cross(raw, SIGN[1] - 4, (dir) => dir === "forward" && swing(130));
 
   return {
@@ -141,7 +142,5 @@ export function mampir({ engine, node, page, view, bar, raw, cam, wheel, pushers
       side.run(springTo, { to: { turned: 1 }, stiffness: 210, damping: 13 }, { at: now + 180 });
       setTimeout(half, 172);
     },
-    // A piece lands in the bag here too, and the word jumps.
-    jump: land,
   };
 }

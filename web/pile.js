@@ -20,8 +20,7 @@ const settle = (a, b, v) => {
   return 1 + 2.3 * u * u * u + 1.3 * u * u;
 };
 
-// `onLand(at)` is told when a piece will drop into the bag.
-export function pile({ engine, node, page, view, bar, cam, hand, onLand }) {
+export function pile({ engine, node, page, view, bar, cam, hand }) {
   engine.derive(node("pile"), [page], ({ v }) => ({ opacity: v > PILE ? 1 : 0 }));
   engine.derive(node("field-pile"), [page], ({ v }) => ({ rise: smooth(PILE + 6, PILE + 92, v) }));
 
@@ -156,7 +155,6 @@ export function pile({ engine, node, page, view, bar, cam, hand, onLand }) {
       fill.run(springTo, { to: { n: count }, stiffness: 160, damping: 22 }, { at: calm ? now : land });
       hop(bag, { speed: { scaleY: -1.5, scaleX: 0.9 }, stiffness: 420, damping: 14 }, land);
       word.forEach((el, j) => hop(el, { speed: { y: -340, rotate: (j % 2 ? 1 : -1) * 50 }, stiffness: 260, damping: 12 }, land + j * 28));
-      onLand(land);
     },
     // Let go over the pile: it goes back to its heap.
     back: (name, x, y, k = 1) => {

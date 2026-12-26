@@ -252,7 +252,7 @@ food" template.
 | Buka and Angkat | GORENGAN | lime | A full wok; the strainer lifts the six pieces and tosses them |
 | Menu | the name of each gorengan | one color each | Pieces roll in from the right and shove the old word out |
 | Cabe | SATU GIGIT, SATU CABE. | red | Small green cabe rawit fly in; a bakwan falls and gets bitten |
-| Tumpukan | AMBIL | pink | Six heaps with price tags; pick a piece and it goes in the bag |
+| Tumpukan | AMBIL | pink | Six heaps with price tags; pick a piece and it goes in the bag. Only here: in the cart the same heaps are part of the picture |
 | Gerobak | BIKIN NAGIH | pink, with a strip of pasar malam | The camera backs away until the heaps lie inside a cart; reviews scroll past |
 | Mampir | MAMPIR! | yellow, with a street map | The cart rolls off to the left with yellow behind it, comes in again from the right, small, and parks on the map as its pin; address, sign, buttons, stickers |
 
