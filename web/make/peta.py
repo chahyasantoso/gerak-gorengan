@@ -1,8 +1,9 @@
-# Draws the map of the ending, img/peta.svg: a neighbourhood that does not exist, drawn as a street map is. First the main
+# Draws the map of the ending, img/peta.svg, and the places on it, img/tempat.svg: a neighbourhood that does not exist, drawn as a street map is. First the main
 # streets, the river and the railway, by hand; then every part between them is cut up into blocks by side streets, every block
 # into plots, and every plot gets a house. The cart parks on the main street by itself (mampir.js), so it is not in the picture.
 # Its size, its main street and the cart's place are in TOWN in content.js; keep them the same here. The main street has the name
-# of the shop's address in menu.json: draw the map again when that changes. The names are drawn as shapes, since a picture cannot
+# of the shop's address in menu.json: draw the map again when that changes. The places are a picture of their own, because on the
+# page each one pops up by itself: places.js, also written here, says where each is and which part of the picture it has. The names are drawn as shapes, since a picture cannot
 # use the page's fonts.
 # Needs: pip install fonttools brotli shapely. Run: python web/make/peta.py
 import json
@@ -329,8 +330,9 @@ SIGNS = {  # drawn in a circle of 15 around (0, 0)
 }
 
 
-# A place: its sign, and its name in one or two lines right of it or under it.
+# A place: its sign, and its name in one or two lines right of it or under it. Returns the box around it: left, top, right, bottom.
 def place(text, x, y, sign, color, side, size=24):
+    reach = [x - 17, y - 17, x + 17, y + 17]
     out.append(f'<g transform="translate({x} {y})"><circle r="17" fill="{PAPER}"/><circle r="15" fill="{color}"/><g fill="{PAPER}">{SIGNS[sign]}</g></g>')
     k, d = size / em, []
     lines = text.split("\n")
@@ -338,22 +340,39 @@ def place(text, x, y, sign, color, side, size=24):
         w = wide_of(line, size)
         at = x + 24 if side == "right" else x - w / 2
         base = y + 0.35 * size + (n - (len(lines) - 1) / 2) * size * 1.08 if side != "under" else y + 17 + size * (0.9 + n * 1.08)
+        reach = [min(reach[0], at), min(reach[1], base - size), max(reach[2], at + w), max(reach[3], base + 0.3 * size)]
         for c in line:
             d.append(letter(c, k, at, base))
             at += glyphs[cmap[ord(c)]].width * k
     write(d, k, color, PAPER)
+    edge = 5  # the paper around the letters
+    return [math.floor(reach[0]) - edge, math.floor(reach[1]) - edge, math.ceil(reach[2]) + edge, math.ceil(reach[3]) + edge]
 
 
-for it in PLACES:
-    place(*it)
+# Writes what was drawn since the last time as a picture.
+def save(name):
+    shapes = []
+    for c, ident in used.items():
+        pen = SVGPathPen(glyphs, ntos=lambda v: str(round(v)))
+        glyphs[cmap[ord(c)]].draw(TransformPen(pen, (1, 0, 0, -1, 0, 0)))
+        shapes.append(f'<path id="{ident}" d="{pen.getCommands()}"/>')
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><defs>{"".join(shapes)}</defs>{"".join(out)}</svg>\n'
+    (WEB / "img" / name).write_text(svg, encoding="utf-8")
+    print(name, len(svg), "bytes")
+    out.clear()
+    used.clear()
 
-shapes = []
-for c, name in used.items():
-    pen = SVGPathPen(glyphs, ntos=lambda v: str(round(v)))
-    glyphs[cmap[ord(c)]].draw(TransformPen(pen, (1, 0, 0, -1, 0, 0)))
-    shapes.append(f'<path id="{name}" d="{pen.getCommands()}"/>')
-out.insert(0, f'<defs>{"".join(shapes)}</defs>')
 
-svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{"".join(out)}</svg>\n'
-(WEB / "img/peta.svg").write_text(svg, encoding="utf-8")
-print(len(svg), "bytes,", len(houses) + len(big), "houses")
+save("peta.svg")
+rows = []
+for n, it in enumerate(PLACES):
+    left, top, right, bottom = place(*it)
+    out.append(f'<view id="p{n}" viewBox="{left} {top} {right - left} {bottom - top}"/>')
+    rows.append(f'  {{ id: "p{n}", x: {it[1]}, y: {it[2]}, left: {left - it[1]}, top: {top - it[2]}, w: {right - left}, h: {bottom - top} }}, // {it[0].replace(chr(10), " ")}\n')
+save("tempat.svg")
+(WEB / "places.js").write_text(f"""// Written by make/peta.py. Change it there.
+// The places on the ending's map: where the sign of each stands on it, and the part of img/tempat.svg that shows it (`id`),
+// `left` and `top` counted from that sign.
+export const PLACES = [
+{"".join(rows)}];
+""", encoding="utf-8")

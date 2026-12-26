@@ -5,6 +5,7 @@
 // What the shop itself decides (names, stories, prices, reviews, address, hours) is in menu.json. After a change there, run
 // `node web/make/build.mjs`: it writes menu.js and the plain page in index.html.
 import { MENU } from "./menu.js";
+import { PLACES } from "./places.js";
 
 export const STAGE = { w: 1440, low: 900, spread: 260, left: 40, right: 1400 }; // the words run from `left` to `right`
 export const WORD = { size: 398, top: 118, mid: 260 }; // font size, box top, middle of the capitals
@@ -158,15 +159,12 @@ export const REVIEWS = MENU.reviews.map((r, k) => ({ ...r, paper: PAPERS[k % PAP
 
 // The ending: the word, and the map the cart parks on. On a wide window the map takes `share` of the page's width, at the
 // right. The map's picture is `w` x `h` (make/peta.py draws it): `x` and `street` are where
-// the cart's wheel stands on its main street.
+// the cart's wheel stands on its main street, and what is left of `left` never comes into sight.
 export const VISIT = { word: "MAMPIR!", size: 262, inside: 0.06, field: "#ffd000", ink: "#e5200f" };
-export const TOWN = { w: 4000, h: 1300, street: 1040, x: 1650, share: 0.58 };
-// The accounts, as round stickers: the big word on each, its colours and how it is stuck on, by its `id` in menu.json.
-const STICKERS = {
-  instagram: { word: "IG", field: "#1f2bff", ink: "#ffd000", turn: -11 },
-  tiktok: { word: "TIKTOK", field: "#e5200f", ink: "#c9f20a", turn: 9 },
-};
-export const SOCIALS = MENU.socials.map((it) => ({ ...it, ...STICKERS[it.id] }));
+export const TOWN = { w: 4000, h: 1300, left: 1000, street: 1040, x: 1650, share: 0.58 };
+// The places on it that can come into sight, the nearest to the cart first.
+export const ON_MAP = PLACES.filter((it) => it.x > TOWN.left).sort((a, b) => Math.abs(a.x - TOWN.x) - Math.abs(b.x - TOWN.x));
+export const SOCIALS = MENU.socials;
 
 // Bungkus: the word, and where the bag stands (`up` above the bottom edge).
 export const CLOSE = { text: "BUNGKUS!", size: 262, field: "#c9f20a", ink: "#e5200f", bag: { x: 655, up: 34, scale: 1.3 } };

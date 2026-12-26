@@ -17,27 +17,29 @@ location, keterangan buka, links to socmed, buttons for ordering, existing order
 still pictures only. The user tried it on a preview page the same day and said "Looks right", of the ending and, later, of the new menu.
 
 - **The way in:** `MAMPIR` (2170), `WIPED`, `PARKED` and `TOTAL` in `content.js`. The cart rolls off to the left with yellow behind it, and rolls in from the
-  right, small, to its place. Since the evening of 2026-12-26 all else comes out right behind the leaving cart, since the user found that it "came late": `wake` in `mampir.js` is
-  the yellow's edge, and the map, the left column and the letters go by that place, not by the scroll. It is one and the same cart: `wayAt` in `mampir.js` says where its wheel is and how large it is, and changes sides while it is off the
+  right, small, to its place. Since the evening of 2026-12-26 all else comes in right behind the leaving cart, since the user found that it "came late". It is one and the same cart: `wayAt` in `way.js` says where its wheel is and how large it is, and changes sides while it is off the
   screen; the camera (`cameraAt` in `gerobak.js`) moves cart and heaps by it. In a first version the camera backed away from the cart instead; the user
   missed the slide ("i still like the gerobak being sliden by transition").
+- **How the rest comes in** (the user, of a first version that the cart only uncovered: "every other elements is just... revealed... they dont feel alive
+  with the scroll"): everything goes by the place of the cart's back, in `way.js`. `cleared` says how far something has come up since the cart passed
+  it, `towed` how far something it pulls is still from its place. `mampir.js` moves the map, the word and the sign with them, `visit.js` the column beside the map.
 - **Gorengan are picked only at the pile** (the user, 2026-12-26: "the gorengan pile tap must not be working other than pile section"). `tendPile` in `page.js`
   switches the heaps and prices off (`inert`) outside `PILE + 40` to `GEROBAK`, so a touch on the parked cart only scrolls. A piece that is still held when the page leaves goes back to its heap.
 - **The layout** (same day; the user: the map "looks too wide, like a strip", the text "looks kind of just being there") is two columns under the word: `ending` in `layout.js`
-  has the map, sign and stickers, `.visit` in `styles.css` the left column. The hours fill their column, whatever they are (`sizeToFill` in `type.js`).
+  has the map and the sign, and how wide the left column is; `.visit` in `styles.css` has the column. The hours fill their column, whatever they are (`sizeToFill` in `type.js`).
   The user had the ink lines above the rows taken out, and each label put right above its address or hours.
   For that `metrics.js` also has the digits. On a phone the address has room for one line of about 27 letters: a longer real one needs the map's foot (`bottom` in `layout.js`) higher. The plain page has the same two columns.
 - **The map** is one picture, `web/img/peta.svg`, drawn by `web/make/peta.py` (needs `fonttools`, `brotli` and `shapely`). The user wants it to look like a real
   map and not a sketch, of a place that is made up. Main streets, river and railway are drawn by hand in the script; it cuts the rest into blocks, plots and houses by itself, always the same way. The main street takes its name from
   the address in `menu.json`, so draw the map again when that changes. It has nothing to do with the shop's real address; "Rute" (`routeOf` in `content.js`) asks Google Maps for the way to the address in `menu.json`.
-- **What stands in front** is made in `ending.js`: address, hours, the sign, one big button and the stickers. The button is the bag when something
+- **What stands in front** is made in `ending.js`: address, hours, the sign, the links to the accounts and one big button. The button is the bag when something
   is in it, else the newest running order, else a start at the pile.
 - **The sign** sways by itself (`wind` in `mampir.js`), only while it can be seen. It goes by `hours` in `menu.json`, in `hours.timeZone`, never by the visitor's clock (`hours.js`). It looks again every 15 seconds. It also knows days off and
   closing after midnight.
-- **The stickers** (`stickers.js`) come from `socials` in `menu.json`. Their accounts are fillers ("@namaakun") and their links go to the
-  networks' front pages, until the user gives the real ones: change `account` and `url`, and build. They use the site's own dragging (`draggable` in `page.js`), so a swipe over one scrolls, and a
-  sideways pull or a finger that rests picks it up. The throw is a small move of its own (`slide`), which can be read at any time and always ends on
-  the screen. gerak's newer `createHand` and `drag` were left for the day the whole site moves to that version.
+- **The places on the map** are a picture of their own, `web/img/tempat.svg`, since each pops up by itself. `peta.py` draws it too, and writes `web/places.js`, which says where each is.
+- **The links to the accounts** come from `socials` in `menu.json`. The accounts are fillers ("@namaakun") and the links go to the
+  networks' front pages, until the user gives the real ones: change `account` and `url`, and build. They were stickers that could be thrown; the user
+  had them taken out ("make it normal"), here and in the menu.
 - **Heights:** when a phone's bar hides, the map keeps its top edge and its foot goes along with the screen's (`--more`), so nothing jumps.
 
 **The ticket of an unpaid order** (2026-12-26, also the user's wish) stands above the list in Bungkus: `unpaid.js`. It is a link to the order's page, or to

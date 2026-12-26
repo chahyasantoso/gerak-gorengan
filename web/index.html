@@ -199,11 +199,15 @@
         margin: 5vw calc(-1 * var(--tepi)) 0;
       }
       .polos .kota {
+        display: grid;
+        align-items: start;
+        justify-items: start;
         height: 78vw;
         overflow: hidden;
         background: #f7efdc;
       }
       .polos .kota img {
+        grid-area: 1 / 1; /* the places lie on the map */
         width: 512vw;
         max-width: none;
         margin: -71.4vw 0 0 -161vw;
@@ -266,6 +270,17 @@
         font-size: 22px;
         font-weight: 700;
         line-height: 1.25;
+      }
+      .polos .mampir .jalan {
+        align-items: center;
+        column-gap: 24px;
+      }
+      .polos .jalan a:not(.tombol) {
+        color: inherit;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 44px;
+        text-underline-offset: 4px;
       }
       .polos .jam {
         margin-top: 10px;
@@ -358,6 +373,7 @@
         }
         .polos .mampir .jalan {
           flex-direction: row;
+          align-items: center;
         }
         .polos .jam {
           font-size: max(56px, 7.4vw);
@@ -565,8 +581,8 @@
         for (const file of [
           "vendor/gerak.browser.js", "bungkus.js", "cabe.js", "content.js", "ending.js", "gerobak.js", "hand.js", "hours.js",
           "layout.js", "loading.js", "mampir.js", "menu.js", "metrics.js", "motion.js", "opening.js", "ordering.js",
-          "panel.js", "pile.js", "reviews.js", "route.js", "shared/api.js", "shared/dom.js", "shared/live.js", "shared/phone.js", "shared/running.js", "shared/words.js",
-          "stickers.js", "touch.js", "travel.js", "type.js", "unpaid.js",
+          "panel.js", "pile.js", "places.js", "reviews.js", "route.js", "shared/api.js", "shared/dom.js", "shared/live.js", "shared/phone.js", "shared/running.js", "shared/words.js",
+          "touch.js", "travel.js", "type.js", "unpaid.js", "visit.js", "way.js",
         ])
           ask({ rel: "modulepreload" }, file);
         const foods = ["pisang", "bakwan", "cireng", "tahu", "risoles", "mendoan"];
@@ -841,7 +857,7 @@
 <section class="mampir" style="background:#ffd000">
 <p class="merek">gorengan.</p>
 <h2 class="kata" style="color:#e5200f"><span style="--p:27.47;--l:18.29;--w:107.2">MAMPIR!</span></h2>
-<div class="denah"><div class="kota"><img src="img/peta.svg" width="4000" height="1300" alt="" loading="lazy" decoding="async"></div><div class="gerobak" role="img" aria-label="Gerobak hijau berisi enam tumpukan gorengan">
+<div class="denah"><div class="kota"><img src="img/peta.svg" width="4000" height="1300" alt="" loading="lazy" decoding="async"><img src="img/tempat.svg" width="4000" height="1300" alt="" loading="lazy" decoding="async"></div><div class="gerobak" role="img" aria-label="Gerobak hijau berisi enam tumpukan gorengan">
 <picture style="left:23.28%;top:10.61%;width:53.75%;"><source type="image/avif" srcset="img/cart-inside.avif"><img src="img/cart-inside.webp" width="1032" height="610" alt="" loading="lazy" decoding="async"></picture>
 <picture style="left:28.08%;top:28.76%;width:27.1%;"><source type="image/avif" srcset="img/heap-bakwan.avif"><img src="img/heap-bakwan.webp" width="1100" height="624" alt="" loading="lazy" decoding="async"></picture>
 <picture style="left:40.65%;top:29.58%;width:26.73%;"><source type="image/avif" srcset="img/heap-tahu.avif"><img src="img/heap-tahu.webp" width="1100" height="605" alt="" loading="lazy" decoding="async"></picture>
@@ -853,7 +869,7 @@
 </div></div>
 <div class="alamat">
 <dl><dt>Mangkal di</dt><dd>Jl. Nama Jalan No. 1</dd><dt>Buka setiap hari</dt><dd class="jam">15.00–21.00</dd></dl>
-<p class="jalan"><a class="tombol" href="https://www.google.com/maps/dir/?api=1&amp;destination=Jl.%20Nama%20Jalan%20No.%201">Rute</a> <a class="tombol garis" href="https://www.instagram.com/">Instagram</a> <a class="tombol garis" href="https://www.tiktok.com/">TikTok</a></p>
+<p class="jalan"><a class="tombol" href="https://www.google.com/maps/dir/?api=1&amp;destination=Jl.%20Nama%20Jalan%20No.%201">Rute</a> <a href="https://www.instagram.com/">Instagram</a> <a href="https://www.tiktok.com/">TikTok</a></p>
 </div>
 </section>
 </main>

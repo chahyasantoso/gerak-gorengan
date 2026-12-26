@@ -331,8 +331,8 @@ Where things stand:
 - Mampir on a wide window: the word, and under it two columns. The right one, 58% of the page, is the map, which runs off the page
   at the right and below. The left one is as tall as the map: the address with "Rute" level with the map's top, and at its foot the
   hours and the big button, all from edge to edge of the column. Each label stands right above what it names, with no lines between. The
-  stickers lie over the map's left edge. On a phone: word, map from edge to edge, then the same rows, with the button beside the bag; the stickers lie on
-  the map's lower edge. The sign hangs over the map's top right corner on both.
+  links to the accounts stand across from "Buka setiap hari", under "Rute". On a phone: word, map from edge to edge, then the same rows, with the button beside the bag.
+  The sign hangs over the map's top right corner on both.
 
 Check every scene at **1280 x 592** (chahya's laptop: short and wide) and **406 x 807** (chahya's phone). The short laptop
 is where things get clipped.
@@ -357,7 +357,7 @@ screen: pink stays above and below it, and the roof and wheel stand out of it.
 
 - **Paper is square.** Tags, cards and the bag's label have sharp corners. Tags and the label are tilted 3 to 5 degrees, as
   if stuck on by hand; review cards are straight.
-- **What you press to act is round.** The order button and "+ Ambil gorengan lagi" are pills; the X buttons and the social stickers are circles.
+- **What you press to act is round.** The order button and "+ Ambil gorengan lagi" are pills; the X buttons are circles.
 - **New colors arrive with a round edge**, a very large circle rolling in from the side or rising from below. The oil has a
   wave. Colors never come in as a straight wipe or a fade.
 - Lines are 2 units thick, in ink.
@@ -372,12 +372,13 @@ The scroll drives the story and springs give it weight. Every frame must also lo
 - **Letters go one after another**, about 25 to 45 ms apart, never as one block.
 - **Alive at rest.** Menu pieces, the bitten bakwan and the chillies drift softly after the cursor, a finger or a tilted
   phone. The heaps lie still.
-- **Everything can be touched.** Gorengan can be dragged and poked, chillies spin, the strainer shakes, the open sign swings, the social
-  stickers can be peeled off and thrown. A thrown sticker slides on, bounces off the screen's edges and always ends within reach.
-  What is a link stays one: a tap opens it, a drag does not.
+- **Everything can be touched.** Gorengan can be dragged and poked, chillies spin, the strainer shakes, the open sign swings.
 - **The cart stays the hero of the ending.** It rolls out at the left and in at the right, never two at a time, and brakes with a hop. What
-  it leaves behind is there at once: the map and the rows are rolled out by it, and each letter pops up when the cart has cleared its place. There
-  is never an empty yellow page. It works the same way backwards.
+  comes with it goes by the scroll and has weight. The map hangs at its back like a sheet, a little askew, slides on when the cart lets go and
+  settles; all the while it is looked at from less near, and the places on it pop up one after another. The word, the names and the address
+  pop up letter by letter as the cart clears their place; the hours are pulled in, packed tight, and open up; "Rute" pops out; the big button comes up
+  from below the screen. Nothing is only uncovered or faded in. There is never an empty yellow page. When the cart brakes, hours, button and
+  places jump. It works the same way backwards.
 - **The open sign sways** by itself, a few degrees, slowly and unevenly, as in a light wind. It hangs still with reduced motion, out of sight and under Bungkus.
 - **Into the bag:** a piece flies in an arc and the bag squashes. **Out of the bag:** it jumps up and is gone; it does not fly
   anywhere. A tap on its row makes it jump out, come close and drop back in.
@@ -434,7 +435,7 @@ seller. Short sentences, everyday words.
 - **Open sign.** A board on a string, tilted 3 degrees, teal when open and ink when shut. It turns over by itself when the hour comes.
 - **The ending's buttons.** One ink pill for what this visitor most likely wants: "Buka kantong, 3 potong", else "Bayar pesanan K7P4" or
   "Lihat pesanan K7P4", else "Pesan sekarang" ("Ambil gorengan dulu" while the shop is shut). Beside it "Rute", an outlined pill.
-- **Social stickers.** Round, 150 units (a little larger on a phone), blue and red with a paper edge, tilted: the network's short name in the huge typeface and the account under it in paper. Words, not logos.
+- **Links to the accounts.** Plain underlined words in ink, "Instagram" and "TikTok", red on hover. No stickers, circles or logos: chahya wants them plain.
 - **Menu button.** Three stripes at the top right of every page but the dashboard, with no ground of their own. They take the color of the
   text on the field behind them, ink or paper. They turn into the X that closes the menu. On the story a small red dot with a paper edge stands beside them
   while an order is not paid yet.

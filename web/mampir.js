@@ -1,80 +1,58 @@
-// The ending. The cart rolls off to the left and pulls yellow in behind it, with a map of the neighbourhood on it. All that
-// stands there is uncovered by the cart as it goes: MAMPIR! pops up letter by letter right behind it, then the address, the
-// hours and the buttons. The sign that says whether the shop is open drops down on its string and sways in the wind, and the
-// stickers are slapped on (stickers.js). Then the cart comes in again from the right, now small, along the map's main street
-// to its place: it is the pin on the map. The camera (gerobak.js) moves the cart, and all that lies in it, by `wayAt`.
-import { clamp, easeTo, kick, oscillate, springTo } from "gerak/moves";
-import { MAMPIR, PARKED, STAGE, TOWN, VISIT, WIPED } from "./content.js";
+// The ending. The cart rolls off to the left and pulls yellow in behind it, and a map of the neighbourhood that slides on a
+// little and settles. MAMPIR! pops up letter by letter right behind the cart, and so does all that stands beside the map
+// (visit.js). The places on the map pop up one after another, and the sign that says whether the shop is open drops down on its
+// string and sways in the wind. Then the cart comes in again from the right, now small, along the map's main street to its
+// place: it is the pin on the map. The camera (gerobak.js) moves the cart, and all that lies in it, by `wayAt` (way.js).
+import { clamp, easeTo, kick, mix, oscillate, springTo } from "gerak/moves";
+import { MAMPIR, ON_MAP, PARKED, TOWN, VISIT, WIPED } from "./content.js";
 import { CAPS, layout, visitLine } from "./layout.js";
 import { overshoot, smooth } from "./opening.js";
-import { giveWay } from "./type.js";
+import { cleared, towed, yellow } from "./way.js";
 
 const LANDED = WIPED + 14; // the last letter stands
 const SIGN = [MAMPIR + 48, MAMPIR + 78];
+const SLACK = 34; // how far the map slides on when the cart lets go of it
+const FLIGHT = { pan: 240, zoom: 1.22 }; // from where the map is looked at first: so far to the right of the cart's place, and so near
+const POPS = { from: MAMPIR + 52, each: 6, take: 22 }; // when the places pop up, one after another
 
-const BACK = 720 + 330; // the back of the cart's roof, before it leaves
-const OFF = 0.25; // it is at speed after this share of its way out, and keeps that speed
-const pull = (t) => (t < OFF ? (t * t) / (2 * OFF) : t - OFF / 2) / (1 - OFF / 2);
-const bend = (d) => 2600 * (1 - Math.sqrt(1 - Math.min(1, (d / 2200) ** 2))); // how far the yellow's round edge is back, `d` from its middle
-const edgeAt = (h, s) => -s - 40 - bend(h / 2); // where it stands to cover the screen
-// How far the cart has gone; beyond WIPED it is off the screen, and rolls on.
-const leaving = (v, { h, s, b }) => (BACK - edgeAt(h + b, s)) * pull(Math.max(0, v - MAMPIR) / (WIPED - MAMPIR));
-// The yellow's edge: it hurries in from the right, then stays just behind the cart.
-const wake = (v, room) => BACK - leaving(v, room) + (1500 + room.s - BACK) * (1 - smooth(MAMPIR, MAMPIR + 45, v));
-// Up to where the cart has rolled out what lies on the yellow, a little behind that edge.
-const rolledTo = (v, room) => wake(v, room) + bend((room.h + room.b) / 2) + 60;
+export function mampir({ engine, node, page, view, bar, raw, cam, wheel }) {
+  engine.derive(node("field-mampir"), [page, view], ({ v }, room) => ({ x: yellow(v, room) }));
 
-// Where the cart's wheel is seen, (x, y), and `k`, how many times as big as in the cart's own scene. It changes from its first
-// place to the second while it is off the screen. `roll` is how far it has rolled in all, in its picture's units.
-export function wayAt(v, room) {
-  const { h, s, e } = room;
-  const { cart, town } = layout(h, e);
-  const gone = leaving(Math.min(v, WIPED), room);
-  if (v < WIPED) return { k: 1, x: cart.x - gone, y: cart.foot - 5 * Math.abs(Math.sin(gone / 90)), roll: gone / cart.scale };
-  const { x, foot, scale } = town.cart;
-  const way = 1440 + s - x + 960 * scale + 20; // from outside the screen
-  const left = way * (1 - clamp((v - WIPED) / (PARKED - WIPED), 0, 1)) ** 2; // it slows down all the way
-  return { k: scale / cart.scale, x: x + left, y: foot - 3 * Math.abs(Math.sin(left / 60)), roll: gone / cart.scale + (way - left) / scale };
-}
-
-// `pushers` are the stickers: the word gives way to them, once they are there.
-export function mampir({ engine, node, page, view, bar, raw, cam, wheel, pushers }) {
-  engine.derive(node("field-mampir"), [page, view], ({ v }, room) => ({ x: Math.max(edgeAt(room.h + room.b, room.s), wake(v, room)) }));
-
-  // The cart rolls out the map behind it, then the address, the hours and the buttons. The map's top edge keeps its place
+  // The map hangs at the cart's back like a sheet, a little askew, until it lies in its place. Its top edge keeps its place
   // under the word when a phone's browser opens up below; its foot goes along with the screen's.
-  engine.derive(node("town"), [page, view, bar], ({ v }, room, { open }) => ({
-    more: open - room.b,
-    rolled: Math.max(0, rolledTo(v, room) - layout(room.h, room.e).town.left),
-    opacity: v > MAMPIR ? 1 : 0,
-  }));
-  engine.derive(node("visit"), [page, view], ({ v }, room) => ({ rolled: Math.max(0, rolledTo(v, room) - STAGE.left + room.e) }));
-  engine.derive(node("peta"), [view, bar], ({ h, e }, { open }) => {
-    const { left, top, cart, zoom } = layout(h, e).town;
-    return { x: cart.x - left - zoom * TOWN.x, y: cart.foot + open / 2 - top - zoom * TOWN.street, scale: zoom };
+  engine.derive(node("town"), [page, view, bar], ({ v }, room, { open }) => {
+    const { left, top, bottom } = layout(room.h, room.e).town;
+    const x = towed(v, room, left, (top + bottom) / 2, SLACK);
+    return { more: open - room.b, x, rotate: 5 * smooth(0, 700, x), opacity: v > MAMPIR ? 1 : 0 };
   });
+  // It is looked at from nearer and further along the street at first, and on the way to the cart's place all the while.
+  engine.derive(node("peta"), [page, view, bar], ({ v }, { h, e }, { open }) => {
+    const { left, top, cart, zoom } = layout(h, e).town;
+    const away = (1 - clamp((v - MAMPIR - 20) / (PARKED - MAMPIR - 20), 0, 1)) ** 2;
+    const scale = zoom * mix(1, FLIGHT.zoom, away);
+    return { x: cart.x - left - FLIGHT.pan * away - scale * TOWN.x, y: cart.foot + open / 2 - top - scale * TOWN.street, scale };
+  });
+  const places = ON_MAP.map((it, k) =>
+    engine.derive(node(`place-${it.id}`), [page], ({ v }) => {
+      const up = overshoot((v - POPS.from - k * POPS.each) / POPS.take);
+      return { x: it.x, y: it.y, scale: up, rotate: (k % 2 ? 40 : -40) * (1 - up) };
+    }),
+  );
 
   // Each letter pops up from behind the map's top edge, and at the same height beside it, as soon as the cart has cleared its place.
   const text = [...VISIT.word];
   const n = text.length;
-  const word = text.map((c, j) => {
-    return engine.derive(node(`visit-${j}`), [page, view, ...pushers], ({ v }, room, ...others) => {
+  const word = text.map((c, j) =>
+    engine.derive(node(`visit-${j}`), [page, view], ({ v }, room) => {
       const { h, e } = room;
       const L = visitLine(h, e)[j];
       const { visit, town } = layout(h, e);
       const hidden = town.top + 30 - (visit.mid - (CAPS / 2) * visit.size);
-      const u = clamp((L.x - bend(room.h / 2 - visit.mid) - wake(v, room)) / (e < 0 ? 200 : 330), 0, 1);
+      const u = cleared(v, room, L.x, visit.mid);
       const up = overshoot(u);
-      const pose = { x: L.x, y: hidden * (1 - up), rotate: (j % 2 ? 16 : -16) * (1 - up), wdth: L.wdth, opacity: u > 0 ? 1 : 0 };
-      for (const other of others) {
-        const push = giveWay(L.x + L.w / 2, visit.mid, other.x, other.y, 300, other.opacity);
-        pose.x += push.x;
-        pose.y += push.y;
-        pose.rotate += push.rotate;
-      }
-      return pose;
-    });
-  });
+      return { x: L.x, y: hidden * (1 - up), rotate: (j % 2 ? 16 : -16) * (1 - up), wdth: L.wdth, opacity: u > 0 ? 1 : 0 };
+    }),
+  );
 
   const side = engine.element(node("sign-side"), { turned: 1 }); // 1 seen from the front, 0 from the side
   const sign = engine.derive(node("sign"), [page, view, side], ({ v }, { h, e }, { turned }) => {
@@ -104,11 +82,13 @@ export function mampir({ engine, node, page, view, bar, raw, cam, wheel, pushers
     wind();
   });
 
-  // It brakes: the cart hops, and what is in it with it. Then the word lands, and the sign swings from its fall.
+  // It brakes: the cart hops, and what is in it with it, and the places near it. Before that the word lands, and the sign swings from its fall.
   engine.cross(raw, PARKED, (dir) => {
     if (calm || dir !== "forward") return;
     cam.run(kick, { speed: { oy: -210 }, stiffness: 420, damping: 13 }, { lane: "hop" });
     wheel.run(kick, { speed: { rotate: -190 }, stiffness: 90, damping: 9 }, { lane: "hop" });
+    const now = engine.time().current;
+    places.forEach((el, k) => k < 12 && el.run(kick, { speed: { y: -210, rotate: (k % 2 ? 1 : -1) * 120 }, stiffness: 300, damping: 12 }, { lane: "hop", at: now + k * 28 }));
   });
   engine.cross(raw, LANDED, (dir) => {
     if (calm || dir !== "forward") return;

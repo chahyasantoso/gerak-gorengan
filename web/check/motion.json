@@ -41,8 +41,7 @@
     "pile": {"opacity":1},
     "bite": {"opacity":1},
     "line-1-6": {"wdth":0.2},
-    "hand-cabe": {"position":2000},
-    "hand-sticker-0": {"position":2000}
+    "hand-cabe": {"position":2000}
   },
   "bursts": [
     [
@@ -132,10 +131,6 @@
     ],
     [
       {"sweep":"scroll","from":2130,"to":2405,"ms":2500},
-      {"call":"holdSticker","args":[0,640,520],"after":1500},
-      {"call":"holdSticker","args":[0,760,480],"after":50},
-      {"call":"holdSticker","args":[0,900,440],"after":50},
-      {"call":"dropSticker","args":[0],"after":20},
       {"call":"swing","args":[-190],"after":900},
       {"call":"take","args":["ambil-0",2,560,540,0.14],"after":900},
       {"call":"bag","args":["ambil-0"],"after":80},

@@ -2,9 +2,9 @@
 // drawn in two layers, so that the heaps stand inside it: in front of its back posts, behind the front.
 import { mix } from "gerak/moves";
 import { CART, GEROBAK, HEAPS, WIPED } from "./content.js";
-import { wayAt } from "./mampir.js";
 import { CLOSER, across, growth, layout } from "./layout.js";
 import { smooth } from "./opening.js";
+import { wayAt } from "./way.js";
 
 // The cart's counter, from the pile's bottom edge: below it at first, then up to where the heaps'
 // feet are on the shelf.

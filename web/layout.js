@@ -2,8 +2,8 @@
 // spread at each side of the middle 1440 units (see content.js). On a phone `e` is less than 0: only the
 // middle 780 or so are on screen, and the page is laid out for a tall, narrow screen.
 import { clamp, mix } from "gerak/moves";
-import { CART, CLOSE, FLOAT, FOOD_Y, HEAPS, ITEMS, LINES, PICK_WORD, PRAISE, STAGE, TITLE, TOWN, VISIT, WORD } from "./content.js";
-import { lengthOf, setLine } from "./type.js";
+import { CART, CLOSE, FLOAT, FOOD_Y, HEAPS, ITEMS, LINES, PICK_WORD, PRAISE, SHOP, STAGE, TITLE, TOWN, VISIT, WORD } from "./content.js";
+import { lengthOf, setLine, sizeToFill } from "./type.js";
 
 export const NARROW = { w: 780, low: 1250, shape: 0.9 }; // narrower than `shape` (width / height) is a phone
 const MID = 0.356; // from a letter box's top to the middle of its capitals, as a share of the font size
@@ -23,6 +23,9 @@ const at = (size, mid) => ({ size, mid, top: mid - MID * size });
 // stand out of it above and below.
 const standing = (x, foot, scale) => ({ cart: { x, y: foot - (CART.foot - CART.counter) * scale, scale, foot }, strip: { top: foot - CART.foot * scale + 84, bottom: foot - 76 } });
 
+// What stands beside the map: the hours fill it from edge to edge, whatever they are. `rows` is about how far down each row is.
+const columnFor = ({ width, wdth, ...rest }) => ({ ...rest, width, hours: { width, size: width * sizeToFill(SHOP.times, wdth) } });
+
 // The ending on a wide window: the word, and under it two columns. The map is the right one and runs off the page at the right
 // and below; the left one has the address, the hours and the buttons (.visit in styles.css).
 function ending(h, e) {
@@ -38,8 +41,7 @@ function ending(h, e) {
     visit: at(size, mid),
     town: { zoom: Math.max(0.9, (foot - top) / 1000), left, top, bottom: h, cart: { x: left + 0.45 * wide, foot, scale: (0.56 * wide) / CART.w } },
     sign: { x: right - 176, y: top - 6, scale: 1 },
-    // They lie over the map's edge, and so hold the two columns together.
-    stickers: [{ x: left + 34, y: top + 192 }, { x: left + 60, y: top + 337 }],
+    column: columnFor({ left: STAGE.left - e, width: left - 48 - STAGE.left + e, wdth: 100, rows: { where: top + 50, hours: h - 180, go: h - 74 } }),
   };
 }
 
@@ -94,7 +96,7 @@ function make(h, e) {
     visit: at(visit, 140 + (CAPS * visit) / 2),
     town: { zoom: 1, left: -e, cart: { x: 640, foot: bottom - 118, scale: 0.25 }, top: 176 + CAPS * visit, bottom },
     sign: { x: 940, y: 170 + CAPS * visit, scale: mix(1.15, 1.4, clamp((h - 1300) / 160, 0, 1)) },
-    stickers: [{ x: 838, y: bottom - 114 }, { x: 1004, y: bottom - 80 }],
+    column: columnFor({ left: STAGE.left - e, width: 500, wdth: 74, rows: { where: h - 390, hours: h - 250, go: h - 100 } }),
   };
 }
 let last = {};

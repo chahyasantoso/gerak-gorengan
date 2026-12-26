@@ -133,10 +133,10 @@ ${word("h2", [CLOSE.text], { ink: CLOSE.ink, size: CLOSE.size })}
 <section class="mampir" style="background:${VISIT.field}">
 ${mark}
 ${word("h2", [VISIT.word], { ink: VISIT.ink, size: VISIT.size })}
-<div class="denah"><div class="kota"><img src="img/peta.svg" width="${TOWN.w}" height="${TOWN.h}" alt="" loading="lazy" decoding="async"></div>${cart()}</div>
+<div class="denah"><div class="kota">${["peta", "tempat"].map((name) => `<img src="img/${name}.svg" width="${TOWN.w}" height="${TOWN.h}" alt="" loading="lazy" decoding="async">`).join("")}</div>${cart()}</div>
 <div class="alamat">
 <dl><dt>Mangkal di</dt><dd>${esc(shop.address)}</dd><dt>${esc(when)}</dt><dd class="jam">${esc(times)}</dd></dl>
-<p class="jalan"><a class="tombol" href="${esc(routeOf(shop))}">Rute</a> ${socials.map((it) => `<a class="tombol garis" href="${esc(it.url)}">${esc(it.name)}</a>`).join(" ")}</p>
+<p class="jalan"><a class="tombol" href="${esc(routeOf(shop))}">Rute</a> ${socials.map((it) => `<a href="${esc(it.url)}">${esc(it.name)}</a>`).join(" ")}</p>
 </div>
 </section>
 </main>`;
