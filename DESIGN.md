@@ -254,7 +254,7 @@ food" template.
 | Cabe | SATU GIGIT, SATU CABE. | red | Small green cabe rawit fly in; a bakwan falls and gets bitten |
 | Tumpukan | AMBIL | pink | Six heaps with price tags; pick a piece and it goes in the bag. Only here: in the cart the same heaps are part of the picture |
 | Gerobak | BIKIN NAGIH | pink, with a strip of pasar malam | The camera backs away until the heaps lie inside a cart; reviews scroll past |
-| Mampir | MAMPIR! | yellow, with a street map | The cart rolls off to the left with yellow behind it, comes in again from the right, small, and parks on the map as its pin; address, sign, buttons, stickers |
+| Mampir | MAMPIR! | yellow, with a street map | The cart rolls off to the left and uncovers the word, the map, the address and the buttons right behind it; it comes in again from the right, small, and parks on the map as its pin |
 
 **Bungkus** is no scene but a page of its own over the story, opened by the bag: BUNGKUS! on lime, the bag, the list and the order button.
 
@@ -328,8 +328,11 @@ Where things stand:
 - The bottom right belongs to the floating bag. Keep words and copy clear of it.
 - Bungkus on a wide window: shop details left, bag in the middle, list right. On a phone: word, bag, list, details. The ticket of an
   unpaid order stands above the shop details on a wide window. On a phone it stands above the list, and the details make room for it.
-- Mampir: the word, the map from edge to edge under it, then address and hours, then the two buttons. The stickers lie on
-  the map's lower edge, right of the cart. The sign hangs over the map's top right corner.
+- Mampir on a wide window: the word, and under it two columns. The right one, 58% of the page, is the map, which runs off the page
+  at the right and below. The left one is as tall as the map: a row for the address with "Rute", a row for the hours and
+  the big button, all from edge to edge of the column. An ink line stands above each row, the first level with the map's top. The
+  stickers lie over the map's left edge. On a phone: word, map from edge to edge, then the same rows, with the button beside the bag; the stickers lie on
+  the map's lower edge. The sign hangs over the map's top right corner on both.
 
 Check every scene at **1280 x 592** (chahya's laptop: short and wide) and **406 x 807** (chahya's phone). The short laptop
 is where things get clipped.
@@ -372,8 +375,9 @@ The scroll drives the story and springs give it weight. Every frame must also lo
 - **Everything can be touched.** Gorengan can be dragged and poked, chillies spin, the strainer shakes, the open sign swings, the social
   stickers can be peeled off and thrown. A thrown sticker slides on, bounces off the screen's edges and always ends within reach.
   What is a link stays one: a tap opens it, a drag does not.
-- **The cart stays the hero of the ending.** It rolls out at the left and in at the right, never two at a time, and brakes with a hop. It
-  works the same way backwards.
+- **The cart stays the hero of the ending.** It rolls out at the left and in at the right, never two at a time, and brakes with a hop. What
+  it leaves behind is there at once: the map and the rows are rolled out by it, and each letter pops up when the cart has cleared its place. There
+  is never an empty yellow page. It works the same way backwards.
 - **The open sign sways** by itself, a few degrees, slowly and unevenly, as in a light wind. It hangs still with reduced motion, out of sight and under Bungkus.
 - **Into the bag:** a piece flies in an arc and the bag squashes. **Out of the bag:** it jumps up and is gone; it does not fly
   anywhere. A tap on its row makes it jump out, come close and drop back in.

@@ -16,12 +16,16 @@ the order (`bungkus.js`). The shop's phone number (not shown now), address and h
 location, keterangan buka, links to socmed, buttons for ordering, existing orders?" They approved a sketch of it. Built with simulated tests and
 still pictures only. The user tried it on a preview page the same day and said "Looks right", of the ending and, later, of the new menu.
 
-- **The way in:** `MAMPIR` (2170) to `PARKED` to `TOTAL` in `content.js`. The cart rolls off to the left with yellow behind it, a street opens on the map, and the cart rolls in from the
-  right, small, to its place. It is one and the same cart: `wayAt` in `mampir.js` says where its wheel is and how large it is, and changes sides while it is off the
+- **The way in:** `MAMPIR` (2170), `WIPED`, `PARKED` and `TOTAL` in `content.js`. The cart rolls off to the left with yellow behind it, and rolls in from the
+  right, small, to its place. Since the evening of 2026-12-26 all else comes out right behind the leaving cart, since the user found that it "came late": `wake` in `mampir.js` is
+  the yellow's edge, and the map, the left column and the letters go by that place, not by the scroll. It is one and the same cart: `wayAt` in `mampir.js` says where its wheel is and how large it is, and changes sides while it is off the
   screen; the camera (`cameraAt` in `gerobak.js`) moves cart and heaps by it. In a first version the camera backed away from the cart instead; the user
   missed the slide ("i still like the gerobak being sliden by transition").
 - **Gorengan are picked only at the pile** (the user, 2026-12-26: "the gorengan pile tap must not be working other than pile section"). `tendPile` in `page.js`
   switches the heaps and prices off (`inert`) outside `PILE + 40` to `GEROBAK`, so a touch on the parked cart only scrolls. A piece that is still held when the page leaves goes back to its heap.
+- **The layout** (same day; the user: the map "looks too wide, like a strip", the text "looks kind of just being there") is two columns under the word: `ending` in `layout.js`
+  has the map, sign and stickers, `.visit` in `styles.css` the left column. The hours fill their column, whatever they are (`sizeToFill` in `type.js`).
+  For that `metrics.js` also has the digits. On a phone the address has room for one line of about 27 letters: a longer real one needs the map's foot (`bottom` in `layout.js`) higher. The plain page has the same two columns.
 - **The map** is one picture, `web/img/peta.svg`, drawn by `web/make/peta.py` (needs `fonttools`, `brotli` and `shapely`). The user wants it to look like a real
   map and not a sketch, of a place that is made up. Main streets, river and railway are drawn by hand in the script; it cuts the rest into blocks, plots and houses by itself, always the same way. The main street takes its name from
   the address in `menu.json`, so draw the map again when that changes. It has nothing to do with the shop's real address; "Rute" (`routeOf` in `content.js`) asks Google Maps for the way to the address in `menu.json`.

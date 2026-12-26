@@ -12,7 +12,7 @@ import {
 } from "gerak/dom";
 import { OPEN, SHUT } from "./bungkus.js";
 import { CRUMBS } from "./cabe.js";
-import { BAG, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, MAMPIR, PARKED, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, TOTAL, VISIT, rupiah } from "./content.js";
+import { BAG, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, MAMPIR, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, TOTAL, VISIT, WIPED, rupiah } from "./content.js";
 import { makeTown, makeVisit } from "./ending.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
@@ -373,7 +373,7 @@ function measure() {
   set(mampirWord, L.visit);
   stage.style.setProperty("--town-top", String(L.town.top));
   stage.style.setProperty("--town-tall", String(L.town.bottom - L.town.top));
-  stage.style.setProperty("--street", String((L.town.cart.foot - L.town.top) / (L.town.bottom - L.town.top)));
+  stage.style.setProperty("--town-left", String(L.town.left));
   stage.style.setProperty("--tight", String(L.tight ?? 0));
   HEAPS.forEach((heap, i) => (heaps[i].style.zIndex = rowOf(heap, spread)));
   stage.style.setProperty("--u", String(unit));
@@ -538,7 +538,7 @@ scroll.onChange(() => {
 function tendReach() {
   const open = panel.isOpen();
   pile.inert = prices.inert = open || now < PILE + 40;
-  visit.section.inert = open || now < PARKED;
+  visit.section.inert = open || now < WIPED;
   end.inert = !open;
   hit.inert = top.inert = open;
   shut.inert = !open;

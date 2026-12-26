@@ -218,23 +218,23 @@ stroke([main], WIDE, MAIN)
 
 PLACES = [
     # Seen on a phone,
-    ("Taman Rawit", 1425, 522, "tree", LEAF, "under"),
+    ("Taman Rawit", 1425, 498, "tree", LEAF, "under"),
     ("Masjid", 1640, 462, "moon", TEAL, "right"),
-    ("SDN 3", 1760, 575, "book", PURPLE, "right"),
+    ("SDN 3", 1690, 526, "book", PURPLE, "right"),
     ("Warung\nKopi", 1985, 770, "cup", RED, "under"),
     ("Pangkalan Ojek", 1392, 1092, "dot", BLUE, "right"),
-    ("Laundry", 1600, 1152, "dot", BLUE, "right"),
+    ("Laundry", 1600, 1128, "dot", BLUE, "right"),
     # and also on a wide window:
-    ("Pasar Wajan", 1100, 790, "bag", RED, "under"),
-    ("Bengkel", 1180, 925, "dot", BLUE, "right"),
+    ("Pasar Wajan", 1196, 588, "bag", RED, "under"),
+    ("Bengkel", 1190, 1136, "dot", BLUE, "right"),
     ("SMP 7", 800, 900, "book", PURPLE, "right"),
     ("Toko Kelontong", 830, 1108, "bag", RED, "right"),
-    ("Puskesmas", 2300, 800, "cross", RED, "right"),
+    ("Puskesmas", 2400, 800, "cross", RED, "right"),
     ("Kos Putra", 2390, 930, "dot", BLUE, "right"),
     ("Lapangan Bola", 2620, 846, "tree", LEAF, "under"),
     ("Stasiun Wajan", 2950, 706, "train", BLUE, "right"),
     ("Musala", 3130, 930, "moon", TEAL, "right"),
-    ("Apotek", 2310, 1092, "cross", RED, "right"),
+    ("Apotek", 2400, 1092, "cross", RED, "right"),
     ("Pos Ronda", 2590, 1092, "dot", BLUE, "right"),
     ("Warung Sayur", 3010, 1092, "bag", RED, "right"),
     ("Kelurahan", 560, 760, "dot", BLUE, "right"),
@@ -295,14 +295,14 @@ def flipped(line):
 
 
 street = re.sub(r",?\s*(No\.?|Nomor)\s*\S+.*$", "", json.loads((WEB / "menu.json").read_text(encoding="utf-8"))["shop"]["address"])
-for x in (520, 1130, 2370, 3080, 3760):
+for x in (520, 1215, 2460, 3080, 3760):
     along(street, main, at_x(main, x), 28, INK, MAIN, 6)
-for name, x in [("Jl. Bakwan Raya", 640), ("Jl. Bakwan Raya", 1530), ("Jl. Bakwan Raya", 2330), ("Jl. Bakwan Raya", 3200), ("Jl. Pisang Raja", 700), ("Jl. Pisang Raja", 1500), ("Jl. Pisang Raja", 2800)]:
+for name, x in [("Jl. Bakwan Raya", 640), ("Jl. Bakwan Raya", 1530), ("Jl. Bakwan Raya", 2460), ("Jl. Bakwan Raya", 3200), ("Jl. Pisang Raja", 700), ("Jl. Pisang Raja", 1500), ("Jl. Pisang Raja", 2800)]:
     along(name, second[name], at_x(second[name], x), 23)
 for name, y in [("Jl. Cireng", 860), ("Jl. Cireng", 420), ("Jl. Tahu Isi", 800), ("Jl. Tahu Isi", 460), ("Jl. Risoles", 850), ("Jl. Risoles", 470), ("Jl. Mendoan", 860), ("Jl. Mendoan", 500), ("Jl. Wajan", 850), ("Jl. Wajan", 430)]:
     line = second[name]
     along(name, line, line.project(min((Point(p) for p in line.coords), key=lambda p: abs(p.y - y))), 23)
-along("Kali Minyak", river, river.project(Point(2110, 780)), 25, WET, WATER, 1)
+along("Kali Minyak", river, river.project(Point(2150, 860)), 25, WET, WATER, 1)
 along("Kali Minyak", flipped(river), flipped(river).project(Point(2240, 240)), 25, WET, WATER, 1)
 # Lanes get their names where there is room for them.
 lanes = iter(["Gg. Rawit", "Gg. Tepung", "Gg. Sutil", "Gg. Kresek", "Gg. Serok", "Gg. Cocol", "Gg. Remah", "Gg. Garing", "Gg. Kompor", "Gg. Bumbu", "Gg. Kriuk", "Gg. Sambal", "Gg. Ulek", "Gg. Celemek"] * 3)

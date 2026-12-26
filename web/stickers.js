@@ -8,7 +8,7 @@ import { smooth } from "./opening.js";
 
 export const STICKER = 150; // across, on a wide window
 export const stickerSize = (e) => (e < 0 ? 1.2 : 1);
-const SLAPPED = [MAMPIR + 252, MAMPIR + 264]; // when each is stuck on, one after another
+const SLAPPED = [MAMPIR + 76, MAMPIR + 94]; // when each is stuck on, one after another
 const HOLDS = 3.4; // how much the page holds a sliding one back, per second
 const FASTEST = 5200; // units a second
 const SLIDES = 1500; // ms, by when it lies still

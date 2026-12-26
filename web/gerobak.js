@@ -1,8 +1,8 @@
 // The zoom out. The camera backs away from the pile until it lies on the shelf of a cart. The cart is
 // drawn in two layers, so that the heaps stand inside it: in front of its back posts, behind the front.
 import { mix } from "gerak/moves";
-import { CART, GEROBAK, HEAPS } from "./content.js";
-import { WIPED, wayAt } from "./mampir.js";
+import { CART, GEROBAK, HEAPS, WIPED } from "./content.js";
+import { wayAt } from "./mampir.js";
 import { CLOSER, across, growth, layout } from "./layout.js";
 import { smooth } from "./opening.js";
 

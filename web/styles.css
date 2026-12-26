@@ -680,30 +680,30 @@ body {
   top: 511px;
 }
 
-/* The ending. The map's window: --shut goes from 1 (the line of the main street, --street of its height down) to 0 (open).
+/* The ending. The map's window: --rolled is how much of it, from the left, the cart has not rolled out yet.
    What reaches below the screen while a phone's bar shows is cut off by --more, 0 or less. */
 .town {
   position: absolute;
-  left: calc(var(--s) * -1px);
+  left: calc(var(--town-left) * 1px);
   right: calc(var(--s) * -1px);
   top: calc(var(--town-top) * 1px);
   height: calc((var(--town-tall) + var(--b, 0)) * 1px);
   overflow: hidden;
   background: #f7efdc;
-  clip-path: inset(calc(var(--shut, 1) * var(--street) * var(--town-tall) * 1px) 0 calc((var(--shut, 1) * (1 - var(--street)) * var(--town-tall) - var(--more, 0)) * 1px));
+  clip-path: inset(0 0 calc(var(--more, 0) * -1px) calc(var(--rolled, 9999) * 1px));
   will-change: transform;
 }
 
 /* The map itself, moved by its top left corner. It is cut down to what can come into sight, which is less on a phone: a large
    sheet costs memory. --left and --above are what is cut off there. */
 .peta {
-  --left: 0px;
+  --left: 1000px;
   --above: 0px;
   position: absolute;
   left: var(--left);
   top: var(--above);
-  width: 4000px;
-  height: 1200px;
+  width: 3000px;
+  height: 1300px;
   overflow: hidden;
   transform-origin: calc(var(--left) * -1) calc(var(--above) * -1);
   will-change: transform;
@@ -813,44 +813,61 @@ body {
   font-weight: 700;
 }
 
+/* The letters come up from behind the map's top edge, and from behind the line that goes on from it. */
+.visit-word {
+  clip-path: polygon(-1000px -500px, 2440px -500px, 2440px calc(var(--town-top) * 1px), -1000px calc(var(--town-top) * 1px));
+}
+
+/* The ending's left column, as tall as the map: a row for the address, one for the hours, and the big button. --rolled is as
+   for the map. The focus ring still shows around it. */
 .visit {
   position: absolute;
-  left: var(--edge);
+  left: var(--left);
+  top: calc(var(--town-top) * 1px);
   bottom: 40px;
   z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
+  display: grid;
+  grid-template: 1fr 1fr auto / minmax(0, 1fr);
+  width: calc(var(--town-left) * 1px - 48px - var(--left));
   color: var(--ink);
+  clip-path: inset(0 -8px -8px calc(var(--rolled, 9999) * 1px - 8px));
+  container-type: inline-size;
+  --left: calc(40px - var(--e, 0) * 1px);
 }
 
 .visit dl {
-  display: flex;
-  gap: 36px;
-  margin: 0 28px 0 0;
+  display: contents;
+}
+
+.visit dl > div {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) auto;
+  align-content: start;
+  padding: 18px 0 30px;
+  border-top: 2px solid var(--ink);
 }
 
 .visit dt {
+  grid-column: 1 / -1;
   font-size: 17px;
   font-weight: 500;
 }
 
 .visit dd {
-  width: max-content;
-  max-width: 330px;
-  margin: 4px 0 0;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.25;
+  align-self: end;
+  margin: 0;
 }
 
-.visit .go {
-  width: auto;
-  min-width: 300px;
-  margin: 0;
-  padding: 0 34px;
-  text-align: center;
-  text-decoration: none;
+.visit .spot dd:first-of-type {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.visit .hours dd {
+  font: 900 calc(var(--fill) * 100cqw) / 0.82 var(--display); /* from edge to edge of the column */
+  font-variation-settings: "wdth" 100;
   white-space: nowrap;
 }
 
@@ -859,7 +876,14 @@ body {
   padding: 0 30px;
   border-radius: 34px;
   font-size: 22px;
-  line-height: 64px;
+  line-height: 56px;
+}
+
+.visit .go {
+  margin: 0;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 /* An unpaid order, above the list on a phone; on a wide window across from it, over the shop's details. */
@@ -1299,7 +1323,7 @@ body {
   font-size: calc(34px - 6px * min(1, 2 * var(--tight))); /* on one line, or it reaches the list */
 }
 
-/* On a phone: the address with the way there beside it, the hours, and the big button next to the bag. */
+/* On a phone the same rows stand under the map, and the big button next to the bag. */
 .is-narrow .peta {
   --left: 1140px;
   --above: 100px;
@@ -1308,47 +1332,55 @@ body {
 }
 
 .is-narrow .visit {
+  top: auto;
   bottom: 48px;
+  grid-template-rows: auto;
+  width: auto;
   right: var(--edge);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 24px 20px;
 }
 
-.is-narrow .visit dl {
-  display: contents;
+.is-narrow .visit dl > div {
+  padding: 18px 0 22px;
+}
+
+.is-narrow .visit .spot {
+  border: 0; /* the map ends there */
 }
 
 .is-narrow .visit dt {
   font-size: 27px;
 }
 
-.is-narrow .visit dd {
-  width: auto;
-  max-width: none;
-  margin-top: 6px;
-  font-size: 34px;
+.is-narrow .visit .spot dt {
+  grid-column: 1;
+}
+
+.is-narrow .visit .spot dd:first-of-type {
+  margin-top: 4px;
+  font-size: 40px;
+}
+
+.is-narrow .visit .way {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+}
+
+.is-narrow .visit .hours dd {
+  margin-top: 12px;
+  font-size: 100px;
+  font-variation-settings: "wdth" 74;
 }
 
 .is-narrow .visit .route {
-  grid-area: 1 / 2;
+  margin: 0;
   padding: 0 40px;
   border-radius: 42px;
   font-size: 32px;
   line-height: 78px;
 }
 
-.is-narrow .visit .hours {
-  grid-area: 2 / 1 / auto / span 2;
-}
-
 .is-narrow .visit .go {
-  grid-area: 3 / 1 / auto / span 2;
-  justify-self: start;
   width: 500px;
-  margin-top: 4px;
-  padding: 0;
   font-size: 34px;
   line-height: 104px;
 }

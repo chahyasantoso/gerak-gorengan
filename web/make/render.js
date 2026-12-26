@@ -1,7 +1,7 @@
 // The plain page: the whole site as ordinary HTML, for whoever comes without JavaScript, and what search engines and link
 // previews read. `render` takes index.html and the content of menu.json and returns the new index.html. It only makes
 // strings (no files, no browser), so that a server can call it too. build.mjs calls it here.
-import { ITEMS as DISHES, CART, CHILLIES, CLOSE, HEAPS, LINES, PINK, PRAISE, RED, STAGE, TITLE, TOWN, VISIT, hoursOf, routeOf, rupiah } from "../content.js";
+import { ITEMS as DISHES, CART, CHILLIES, CLOSE, HEAPS, LINES, PINK, PRAISE, RED, STAGE, TITLE, TOWN, VISIT, hoursIn, routeOf, rupiah } from "../content.js";
 import { ADVANCE } from "../metrics.js";
 
 const NARROW = 62; // the letters' width on a phone, as in layout.js
@@ -97,6 +97,7 @@ function review(r, k) {
 }
 
 function page({ shop, socials, items, reviews }) {
+  const { when, times } = hoursIn(shop.hours);
   const chilli = (k) => picture(`rawit-${CHILLIES[k].img}-lit`, [680, 292], { style: `transform:rotate(${CHILLIES[k].turn}deg)` });
   return `<main class="polos" id="polos">
 <section class="buka" style="background:${TITLE.field}">
@@ -132,9 +133,9 @@ ${word("h2", [CLOSE.text], { ink: CLOSE.ink, size: CLOSE.size })}
 <section class="mampir" style="background:${VISIT.field}">
 ${mark}
 ${word("h2", [VISIT.word], { ink: VISIT.ink, size: VISIT.size })}
-<div class="peta"><div class="kota"><img src="img/peta.svg" width="${TOWN.w}" height="${TOWN.h}" alt="" loading="lazy" decoding="async"></div>${cart()}</div>
-<div class="dua">
-<dl><dt>Mangkal di</dt><dd>${esc(shop.address)}</dd><dt>Buka</dt><dd>${esc(hoursOf(shop.hours))}</dd></dl>
+<div class="denah"><div class="kota"><img src="img/peta.svg" width="${TOWN.w}" height="${TOWN.h}" alt="" loading="lazy" decoding="async"></div>${cart()}</div>
+<div class="alamat">
+<dl><dt>Mangkal di</dt><dd>${esc(shop.address)}</dd><dt>${esc(when)}</dt><dd class="jam">${esc(times)}</dd></dl>
 <p class="jalan"><a class="tombol" href="${esc(routeOf(shop))}">Rute</a> ${socials.map((it) => `<a class="tombol garis" href="${esc(it.url)}">${esc(it.name)}</a>`).join(" ")}</p>
 </div>
 </section>

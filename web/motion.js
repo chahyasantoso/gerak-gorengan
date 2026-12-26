@@ -3,12 +3,12 @@
 // a grab or a change of direction mid-roll moves the letters too, and nothing can fall out of step.
 import { bungkus } from "./bungkus.js";
 import { clamp, easeTo, kick, mix, oscillate, springTo } from "gerak/moves";
-import { CABE, GEROBAK, INTRO, ITEMS, MAMPIR, PILE, STAGE, STEP, TITLE, TOTAL, WORD } from "./content.js";
+import { CABE, GEROBAK, INTRO, ITEMS, MAMPIR, PILE, STAGE, STEP, TITLE, TOTAL, WIPED, WORD } from "./content.js";
 import { COME, cabe, redEdge } from "./cabe.js";
 import { createHand } from "./hand.js";
 import { cameraAt, gerobak } from "./gerobak.js";
 import { behind, layout, sizeOf } from "./layout.js";
-import { WIPED, mampir } from "./mampir.js";
+import { mampir } from "./mampir.js";
 import { pile } from "./pile.js";
 import { reviews } from "./reviews.js";
 import { stickers } from "./stickers.js";

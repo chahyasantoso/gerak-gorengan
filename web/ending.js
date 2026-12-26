@@ -4,6 +4,7 @@ import { SHOP, SOCIALS, TOWN, VISIT } from "./content.js";
 import { MENU } from "./menu.js";
 import { signOf } from "./hours.js";
 import { stageOf } from "./shared/words.js";
+import { sizeToFill } from "./type.js";
 
 const LOOK = 15_000; // ms from one look at the clock to the next
 
@@ -51,17 +52,19 @@ export function makeVisit({ make, stage, on }) {
   const state = make("b", "", board);
   const until = make("span", "", board);
 
+  // The left column: a row with a line above it for each fact, and the big button.
   const visit = make("div", "visit", section, "visit");
   const facts = make("dl", "", visit);
   const fact = (className, name, value) => {
-    const box = make("div", className, facts);
-    make("dt", "", box).textContent = name;
-    make("dd", "", box).textContent = value;
+    const row = make("div", className, facts);
+    make("dt", "", row).textContent = name;
+    make("dd", "", row).textContent = value;
+    return row;
   };
-  fact("spot", "Mangkal di", SHOP.address);
-  fact("hours", "Buka", SHOP.hours);
+  const spot = fact("spot", "Mangkal di", SHOP.address);
+  link(make, "more route", make("dd", "way", spot), SHOP.route).textContent = "Rute";
+  fact("hours", SHOP.when, SHOP.times).style.setProperty("--fill", String(sizeToFill(SHOP.times, 100)));
   const go = make("a", "order go", visit);
-  link(make, "more route", visit, SHOP.route).textContent = "Rute";
 
   // The sign goes by the shop's own clock.
   let shown;

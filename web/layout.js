@@ -2,7 +2,7 @@
 // spread at each side of the middle 1440 units (see content.js). On a phone `e` is less than 0: only the
 // middle 780 or so are on screen, and the page is laid out for a tall, narrow screen.
 import { clamp, mix } from "gerak/moves";
-import { CART, CLOSE, FLOAT, FOOD_Y, HEAPS, ITEMS, LINES, PICK_WORD, PRAISE, STAGE, TITLE, VISIT, WORD } from "./content.js";
+import { CART, CLOSE, FLOAT, FOOD_Y, HEAPS, ITEMS, LINES, PICK_WORD, PRAISE, STAGE, TITLE, TOWN, VISIT, WORD } from "./content.js";
 import { lengthOf, setLine } from "./type.js";
 
 export const NARROW = { w: 780, low: 1250, shape: 0.9 }; // narrower than `shape` (width / height) is a phone
@@ -23,12 +23,29 @@ const at = (size, mid) => ({ size, mid, top: mid - MID * size });
 // stand out of it above and below.
 const standing = (x, foot, scale) => ({ cart: { x, y: foot - (CART.foot - CART.counter) * scale, scale, foot }, strip: { top: foot - CART.foot * scale + 84, bottom: foot - 76 } });
 
+// The ending on a wide window: the word, and under it two columns. The map is the right one and runs off the page at the right
+// and below; the left one has the address, the hours and the buttons (.visit in styles.css).
+function ending(h, e) {
+  // MAMPIR! is short: on a very wide window it is a little higher, so that it still reaches both edges.
+  const size = Math.max(VISIT.size, sizeAt(VISIT.word, e, 140));
+  const mid = 108 + (CAPS * size) / 2;
+  const top = 128 + CAPS * size;
+  const right = STAGE.w + e;
+  const left = right - STAGE.left - TOWN.share * roomFor(e);
+  const wide = right - left;
+  const foot = h - 150;
+  return {
+    visit: at(size, mid),
+    town: { zoom: Math.max(0.9, (foot - top) / 1000), left, top, bottom: h, cart: { x: left + 0.45 * wide, foot, scale: (0.56 * wide) / CART.w } },
+    sign: { x: right - 176, y: top - 6, scale: 1 },
+    // They lie over the map's edge, and so hold the two columns together.
+    stickers: [{ x: left + 34, y: top + 192 }, { x: left + 60, y: top + 337 }],
+  };
+}
+
 function make(h, e) {
   if (e >= 0) {
     const word = { size: WORD.size, mid: WORD.mid, top: WORD.top };
-    // MAMPIR! is short: on a very wide window it is a little higher, so that it still reaches both edges.
-    const visit = Math.max(VISIT.size, sizeAt(VISIT.word, e, 140));
-    const under = 108 + CAPS * visit + 20; // where the map starts
     return {
       food: FOOD_Y + (h - 900) * 0.45,
       grow: 1,
@@ -40,10 +57,7 @@ function make(h, e) {
       bite: { x: 735, y: 455 + (h - 900) / 2, scale: 1 },
       bag: { x: CLOSE.bag.x, y: h - CLOSE.bag.up, scale: CLOSE.bag.scale },
       ...standing(720, 862 + (h - 900) * 0.7, 0.405),
-      visit: at(visit, 108 + (CAPS * visit) / 2),
-      town: { zoom: 0.76, cart: { x: 560 - e * 0.35, foot: h - 296, scale: 0.215 }, top: Math.max(under, h - 296 - 780), bottom: h - 222 },
-      sign: { x: 1238 + e * 1.15, y: under - 6, scale: 1 },
-      stickers: [{ x: 880 + e * 0.4, y: h - 262 }, { x: 1046 + e * 0.5, y: h - 284 }],
+      ...ending(h, e),
     };
   }
   const across = 1440 + 2 * e;
@@ -63,7 +77,7 @@ function make(h, e) {
   // There the bag stands well over the word, which is still easy to read, so that it does not get too small.
   const size = clamp((foot - 110 - CAPS * close * (1 - 0.75 * tight)) / 440, 0.42, 1.2);
   const visit = sizeOf(VISIT.word, e);
-  const bottom = h - 404; // the map's foot; under it stand the address, the hours and the buttons
+  const bottom = h - 470; // the map's foot; under it stand the address, the hours and the buttons
   return {
     food,
     grow,
@@ -78,9 +92,9 @@ function make(h, e) {
     bag: { x: 712, y: foot, scale: size },
     ...standing(720, h - 420, Math.min(0.47, ((h - 550) * 0.66) / CART.foot)),
     visit: at(visit, 140 + (CAPS * visit) / 2),
-    town: { zoom: 1, cart: { x: 640, foot: bottom - 130, scale: 0.25 }, top: 176 + CAPS * visit, bottom },
+    town: { zoom: 1, left: -e, cart: { x: 640, foot: bottom - 118, scale: 0.25 }, top: 176 + CAPS * visit, bottom },
     sign: { x: 940, y: 170 + CAPS * visit, scale: mix(1.15, 1.4, clamp((h - 1300) / 160, 0, 1)) },
-    stickers: [{ x: 838, y: bottom - 96 }, { x: 1004, y: bottom - 62 }],
+    stickers: [{ x: 838, y: bottom - 114 }, { x: 1004, y: bottom - 80 }],
   };
 }
 let last = {};
@@ -96,10 +110,12 @@ export function closeLine(h, e) {
   return lines.get(key);
 }
 
-// MAMPIR! across the page.
+// MAMPIR! across the page. A wide M begins a little inside its own box (`inside`), so there it starts that much sooner, to
+// stand right above the column under it.
 export function visitLine(h, e) {
   const key = `visit ${h} ${e}`;
-  if (!lines.has(key)) lines.set(key, setLine(VISIT.word, STAGE.left - e, STAGE.right + e, layout(h, e).visit.size));
+  const { size } = layout(h, e).visit;
+  if (!lines.has(key)) lines.set(key, setLine(VISIT.word, STAGE.left - e - (e < 0 ? 0 : VISIT.inside * size), STAGE.right + e, size));
   return lines.get(key);
 }
 
