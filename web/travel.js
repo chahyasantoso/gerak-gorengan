@@ -2,7 +2,7 @@
 // screen or more, so there each stretch has its own length: the menu a short swipe per gorengan, with a stop at
 // each, the reviews as on any page, and the rest somewhat longer than on a computer.
 // `v` is the site's own measure, in hundredths of a screen; `far` is the page's.
-import { BUNGKUS, INTRO, ITEMS, REVIEWS_AT, STEP, TOTAL } from "./content.js";
+import { INTRO, ITEMS, MAMPIR, REVIEWS_AT, STEP, TOTAL } from "./content.js";
 
 // Where the menu rests, one place for each gorengan: a swipe on a phone never flies past one.
 export const RESTS = ITEMS.map((_, i) => INTRO + i * STEP);
@@ -11,7 +11,7 @@ const STRETCHES = [
   [INTRO, 1.4],
   [RESTS.at(-1), 60 / STEP],
   [REVIEWS_AT, 1.4],
-  [BUNGKUS, 1],
+  [MAMPIR, 1],
   [TOTAL, 1.4],
 ];
 

@@ -113,6 +113,8 @@ describe("the customer", () => {
   const choose = (id, action) => post(`/api/orders/${id}`, { action });
   it("chooses to pay at the cart, once", async () => {
     const id = await placed();
+    const { cancelsAt, times } = await get(`/api/orders/${id}`);
+    expect(cancelsAt - times.waiting).toBe(60 * 60 * 1000);
     expect(await get(`/api/orders/${id}`)).toMatchObject({ atCart: false, may: ["atCart", "cancel"] });
     expect(await (await choose(id, "atCart")).json()).toMatchObject({ atCart: true, status: "waiting", payable: true, may: ["cancel"] });
     expect((await choose(id, "atCart")).status).toBe(409);

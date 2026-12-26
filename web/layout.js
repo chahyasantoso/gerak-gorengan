@@ -2,20 +2,21 @@
 // spread at each side of the middle 1440 units (see content.js). On a phone `e` is less than 0: only the
 // middle 780 or so are on screen, and the page is laid out for a tall, narrow screen.
 import { clamp, mix } from "gerak/moves";
-import { CART, CLOSE, FLOAT, FOOD_Y, HEAPS, ITEMS, LINES, PICK_WORD, PRAISE, STAGE, TITLE, WORD } from "./content.js";
+import { CART, CLOSE, FLOAT, FOOD_Y, HEAPS, ITEMS, LINES, PICK_WORD, PRAISE, STAGE, TITLE, VISIT, WORD } from "./content.js";
 import { lengthOf, setLine } from "./type.js";
 
 export const NARROW = { w: 780, low: 1250, shape: 0.9 }; // narrower than `shape` (width / height) is a phone
 const MID = 0.356; // from a letter box's top to the middle of its capitals, as a share of the font size
-const CAPS = 0.68; // how tall the capitals are
+export const CAPS = 0.68; // how tall the capitals are
 
 const ABOVE = { mendoan: 300, risoles: 262, pisang: 225 }; // how far a piece reaches above its middle
 
 const roomFor = (e) => STAGE.right - STAGE.left + 2 * e;
 // On a phone a word is set tall and condensed, as big as its letters allow.
 const CONDENSED = 62;
-export const sizeOf = (text, e, wide, max = 400) =>
-  e < 0 ? Math.min(max, roomFor(e) / lengthOf([...text], [...text].map(() => CONDENSED), 1)) : wide;
+// How big the word is that fills the page from edge to edge with its letters this wide.
+const sizeAt = (text, e, wdth) => roomFor(e) / lengthOf([...text], [...text].map(() => wdth), 1);
+export const sizeOf = (text, e, wide, max = 400) => (e < 0 ? Math.min(max, sizeAt(text, e, CONDENSED)) : wide);
 const at = (size, mid) => ({ size, mid, top: mid - MID * size });
 
 // The cart with its wheel at `foot`, and the strip of pasar malam behind it: the cart's roof and wheel
@@ -25,6 +26,9 @@ const standing = (x, foot, scale) => ({ cart: { x, y: foot - (CART.foot - CART.c
 function make(h, e) {
   if (e >= 0) {
     const word = { size: WORD.size, mid: WORD.mid, top: WORD.top };
+    // MAMPIR! is short: on a very wide window it is a little higher, so that it still reaches both edges.
+    const visit = Math.max(VISIT.size, sizeAt(VISIT.word, e, 140));
+    const under = 108 + CAPS * visit + 20; // where the map starts
     return {
       food: FOOD_Y + (h - 900) * 0.45,
       grow: 1,
@@ -36,6 +40,10 @@ function make(h, e) {
       bite: { x: 735, y: 455 + (h - 900) / 2, scale: 1 },
       bag: { x: CLOSE.bag.x, y: h - CLOSE.bag.up, scale: CLOSE.bag.scale },
       ...standing(720, 862 + (h - 900) * 0.7, 0.405),
+      visit: at(visit, 108 + (CAPS * visit) / 2),
+      town: { zoom: 0.76, cart: { x: 560 - e * 0.35, foot: h - 296, scale: 0.215 }, top: Math.max(under, h - 296 - 780), bottom: h - 222 },
+      sign: { x: 1238 + e * 1.15, y: under - 6, scale: 1 },
+      stickers: [{ x: 880 + e * 0.4, y: h - 262 }, { x: 1046 + e * 0.5, y: h - 284 }],
     };
   }
   const across = 1440 + 2 * e;
@@ -54,6 +62,8 @@ function make(h, e) {
   const close = sizeOf(CLOSE.text, e, 0, Math.min(400, (foot - 330) / CAPS));
   // There the bag stands well over the word, which is still easy to read, so that it does not get too small.
   const size = clamp((foot - 110 - CAPS * close * (1 - 0.75 * tight)) / 440, 0.42, 1.2);
+  const visit = sizeOf(VISIT.word, e);
+  const bottom = h - 404; // the map's foot; under it stand the address, the hours and the buttons
   return {
     food,
     grow,
@@ -67,6 +77,10 @@ function make(h, e) {
     bite: { x: 735, y: 150 + row * 0.8 * 2 - row * 0.06, scale: 1.12 },
     bag: { x: 712, y: foot, scale: size },
     ...standing(720, h - 420, Math.min(0.47, ((h - 550) * 0.66) / CART.foot)),
+    visit: at(visit, 140 + (CAPS * visit) / 2),
+    town: { zoom: 1, cart: { x: 640, foot: bottom - 130, scale: 0.25 }, top: 176 + CAPS * visit, bottom },
+    sign: { x: 940, y: 170 + CAPS * visit, scale: mix(1.15, 1.4, clamp((h - 1300) / 160, 0, 1)) },
+    stickers: [{ x: 838, y: bottom - 96 }, { x: 1004, y: bottom - 62 }],
   };
 }
 let last = {};
@@ -79,6 +93,13 @@ export function layout(h, e) {
 export function closeLine(h, e) {
   const key = `close ${h} ${e}`;
   if (!lines.has(key)) lines.set(key, setLine(CLOSE.text, STAGE.left - e, STAGE.right + e, layout(h, e).close.size));
+  return lines.get(key);
+}
+
+// MAMPIR! across the page.
+export function visitLine(h, e) {
+  const key = `visit ${h} ${e}`;
+  if (!lines.has(key)) lines.set(key, setLine(VISIT.word, STAGE.left - e, STAGE.right + e, layout(h, e).visit.size));
   return lines.get(key);
 }
 
@@ -108,7 +129,7 @@ export function chilliLine(k, h, e) {
 // The big word behind the cart, letter by letter: { x, w, wdth, top }. One line, or on a phone a row for each word.
 export function praiseSize(h, e) {
   const { word } = PRAISE;
-  if (e >= 0) return Math.min(330, roomFor(e) / lengthOf([...word], [...word].map(() => CONDENSED), 1));
+  if (e >= 0) return Math.min(330, sizeAt(word, e, CONDENSED));
   const { cart } = layout(h, e);
   const top = cart.foot - CART.foot * cart.scale;
   return Math.min(...word.split(" ").map((w) => sizeOf(w, e)), (top - 100) / 2 / 0.76);

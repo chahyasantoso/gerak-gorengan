@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MOST, priced } from "../src/rules/menu.js";
-import { UNANSWERED, UNCOLLECTED, UNDECIDED, act, isLink, moneyOf, newOrder, possible, settled, startOfDay, summary } from "../src/rules/order.js";
+import { UNANSWERED, UNCOLLECTED, UNDECIDED, act, cancelsAt, isLink, moneyOf, newOrder, possible, settled, startOfDay, summary } from "../src/rules/order.js";
 
 const MENU = [
   { id: "pisang", price: 2000 },
@@ -59,6 +59,11 @@ describe("steps", () => {
 });
 
 describe("time", () => {
+  it("is told while an order waits", () => {
+    expect(cancelsAt(order())).toBe(T + UNDECIDED);
+    expect(cancelsAt(order({ atCartAt: T }))).toBe(T + UNANSWERED);
+    expect(cancelsAt(order({ status: "frying" }))).toBe(null);
+  });
   it("cancels an order that nobody answers", () => {
     for (const [changes, patience] of [[{}, UNDECIDED], [{ atCartAt: T + 1 }, UNANSWERED]]) {
       expect(settled(order(changes), T + patience - 1).status).toBe("waiting");

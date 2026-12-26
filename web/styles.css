@@ -431,11 +431,11 @@ body {
 }
 
 /* On the icon only the number of pieces. */
-#stage:not(.has-panel, .at-bungkus) .label > * {
+#stage:not(.has-panel) .label > * {
   display: none;
 }
 
-#stage:not(.has-panel, .at-bungkus) .label::after {
+#stage:not(.has-panel) .label::after {
   content: attr(data-n);
   font: 900 100px / 0.9 var(--display);
 }
@@ -462,16 +462,6 @@ body {
   cursor: pointer;
 }
 
-/* The end as a panel over the page: its lime and word come to the front, and the bag, the list and the buttons
-   over them. */
-.has-panel .ground-floor {
-  z-index: 1;
-}
-
-.has-panel :is(.bags, .end, .shut) {
-  z-index: 2;
-}
-
 .has-panel #field-bungkus {
   pointer-events: auto;
 }
@@ -486,8 +476,7 @@ body {
   touch-action: pinch-zoom;
 }
 
-.has-panel .hit,
-.at-bungkus .hit {
+.has-panel .hit {
   pointer-events: none;
 }
 
@@ -513,16 +502,16 @@ body {
   top: calc(72 * var(--px));
 }
 
-.has-panel:not(.is-stand-in) ~ .nav {
+.has-panel ~ .nav {
   right: calc(96 * var(--px));
 }
 
-.is-narrow.has-panel:not(.is-stand-in) ~ .nav {
+.is-narrow.has-panel ~ .nav {
   right: calc(136 * var(--px));
 }
 
 /* Next to the X a phone has no room for a word: only the three lines stay. */
-.is-narrow.has-panel:not(.is-stand-in) ~ .nav .nav-knob {
+.is-narrow.has-panel ~ .nav .nav-knob {
   gap: 0;
   font-size: 0;
 }
@@ -541,10 +530,6 @@ body {
 
 .has-panel .shut {
   pointer-events: auto;
-}
-
-.is-stand-in .shut {
-  visibility: hidden;
 }
 
 .shut {
@@ -693,7 +678,249 @@ body {
   top: 511px;
 }
 
-/* The end. */
+/* The ending. The map's window: --shut goes from 1 (the line of the main street, --street of its height down) to 0 (open).
+   What reaches below the screen while a phone's bar shows is cut off by --more, 0 or less. */
+.town {
+  position: absolute;
+  left: calc(var(--s) * -1px);
+  right: calc(var(--s) * -1px);
+  top: calc(var(--town-top) * 1px);
+  height: calc((var(--town-tall) + var(--b, 0)) * 1px);
+  overflow: hidden;
+  background: #ff5fa8;
+  clip-path: inset(calc(var(--shut, 1) * var(--street) * var(--town-tall) * 1px) 0 calc((var(--shut, 1) * (1 - var(--street)) * var(--town-tall) - var(--more, 0)) * 1px));
+  will-change: transform;
+}
+
+/* The map itself, moved by its top left corner. It is cut down to what can come into sight, which is less on a phone: a large
+   sheet costs memory. --left and --above are what is cut off there. */
+.peta {
+  --left: 0px;
+  --above: 30px;
+  position: absolute;
+  left: var(--left);
+  top: var(--above);
+  width: 3000px;
+  height: 960px;
+  overflow: hidden;
+  transform-origin: calc(var(--left) * -1) calc(var(--above) * -1);
+  will-change: transform;
+}
+
+.peta img {
+  position: absolute;
+  left: calc(var(--left) * -1);
+  top: calc(var(--above) * -1);
+  max-width: none;
+  user-select: none;
+}
+
+/* Its nail is the point it turns about. */
+.sign::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  width: 2px;
+  height: 46px;
+  background: var(--ink);
+}
+
+.board {
+  position: absolute;
+  top: 44px;
+  translate: -50% 0;
+  margin: 0;
+  padding: 15px 20px 14px;
+  background: #007d6d;
+  color: var(--paper);
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.is-shut .board {
+  background: var(--ink);
+}
+
+.board b {
+  display: block;
+  font: 900 66px / 0.82 var(--display);
+  font-variation-settings: "wdth" 88;
+}
+
+.board span {
+  display: block;
+  margin-top: 8px;
+  font-size: max(17px, 12px / var(--u));
+  font-weight: 700;
+}
+
+.sticker {
+  z-index: 0;
+}
+
+.sticker .picture {
+  position: absolute;
+  inset: -75px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 8px solid var(--paper);
+  border-radius: 50%;
+  text-decoration: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.sticker.is-held .picture {
+  cursor: grabbing;
+}
+
+/* Off the page it throws a shadow, drawn once and only faded. */
+.sticker::before {
+  content: "";
+  position: absolute;
+  inset: -66px -66px -90px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(23, 18, 12, 0.5), rgba(23, 18, 12, 0.36) 78%, transparent);
+  opacity: var(--off, 0);
+}
+
+.sticker b {
+  margin-top: 6px;
+  font: 900 66px / 0.82 var(--display);
+  font-variation-settings: "wdth" 90;
+}
+
+#sticker-1 b {
+  font-size: 48px;
+  font-variation-settings: "wdth" 50;
+}
+
+.sticker .picture span {
+  margin-top: 6px;
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.visit {
+  position: absolute;
+  left: var(--edge);
+  bottom: 40px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  color: var(--ink);
+}
+
+.visit dl {
+  display: flex;
+  gap: 36px;
+  margin: 0 28px 0 0;
+}
+
+.visit dt {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.visit dd {
+  width: max-content;
+  max-width: 330px;
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.visit .go {
+  width: auto;
+  min-width: 300px;
+  margin: 0;
+  padding: 0 34px;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.visit .route {
+  margin: 0;
+  padding: 0 30px;
+  border-radius: 34px;
+  font-size: 22px;
+  line-height: 64px;
+}
+
+/* An unpaid order, above the list on a phone; on a wide window across from it, over the shop's details. */
+.ticket {
+  position: absolute;
+  right: calc(960px + var(--s) * 2px);
+  bottom: 212px;
+  display: flex;
+  align-items: center;
+  width: 400px;
+  border-left: 12px solid #e5200f;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  rotate: -3deg;
+  pointer-events: auto;
+}
+
+.ticket .says {
+  flex: 1;
+  padding: 13px 8px 12px 16px;
+  font-size: max(17px, 12px / var(--u));
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ticket .says > span {
+  display: block;
+}
+
+.ticket .what {
+  margin: 9px 0 8px;
+  white-space: nowrap;
+}
+
+.ticket b {
+  font: 900 40px / 0.82 var(--display);
+  font-variation-settings: "wdth" 80;
+}
+
+.ticket b + b {
+  margin-left: 14px;
+  font-size: 26px;
+}
+
+/* What it says to do is torn off along the dashes. */
+.ticket .act {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  border-left: 3px dashed var(--ink);
+  color: #e5200f;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.ticket:hover .act {
+  background: #e5200f;
+  color: var(--paper);
+}
+
+/* Bungkus. */
 .end {
   color: var(--ink);
 }
@@ -888,7 +1115,7 @@ body {
 }
 
 /* These go along when the browser's bar comes or goes (followBar in page.js). */
-.is-narrow :is(.lead p, .copy, .beside, .receipt, .shop, .rest, .food, .strip, .item:not(.over) > .word) {
+.is-narrow :is(.lead p, .copy, .beside, .receipt, .shop, .visit, .rest, .food, .strip, .item:not(.over) > .word) {
   will-change: transform, translate;
   transition: translate 0.22s ease-in-out;
 }
@@ -900,15 +1127,19 @@ body {
 }
 
 /* On a small laptop a unit is well under a pixel: the smallest type never gets smaller than 12 px there. */
-.stage:not(.is-narrow) :is(.price small, .tag button, .lead .hint, .shop dt, .beside, .review figcaption) {
+.stage:not(.is-narrow) :is(.price small, .tag button, .lead .hint, .shop dt, .visit dt, .sticker span, .beside, .review figcaption) {
   font-size: max(var(--least), 12px / var(--u));
+}
+
+.stage .sticker span {
+  --least: 14px;
 }
 
 .stage :is(.price small, .tag button) {
   --least: 15px;
 }
 
-.stage :is(.lead .hint, .shop dt) {
+.stage :is(.lead .hint, .shop dt, .visit dt) {
   --least: 17px;
 }
 
@@ -1064,4 +1295,95 @@ body {
 .is-narrow .shop dd {
   margin: 6px 0 0;
   font-size: calc(34px - 6px * min(1, 2 * var(--tight))); /* on one line, or it reaches the list */
+}
+
+/* On a phone: the address with the way there beside it, the hours, and the big button next to the bag. */
+.is-narrow .peta {
+  --left: 800px;
+  --above: 90px;
+  width: 1520px;
+  height: 960px;
+}
+
+.is-narrow .visit {
+  bottom: 48px;
+  right: var(--edge);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px 20px;
+}
+
+.is-narrow .visit dl {
+  display: contents;
+}
+
+.is-narrow .visit dt {
+  font-size: 27px;
+}
+
+.is-narrow .visit dd {
+  width: auto;
+  max-width: none;
+  margin-top: 6px;
+  font-size: 34px;
+}
+
+.is-narrow .visit .route {
+  grid-area: 1 / 2;
+  padding: 0 40px;
+  border-radius: 42px;
+  font-size: 32px;
+  line-height: 78px;
+}
+
+.is-narrow .visit .hours {
+  grid-area: 2 / 1 / auto / span 2;
+}
+
+.is-narrow .visit .go {
+  grid-area: 3 / 1 / auto / span 2;
+  justify-self: start;
+  width: 500px;
+  margin-top: 4px;
+  padding: 0;
+  font-size: 34px;
+  line-height: 104px;
+}
+
+/* The ticket takes the room of the shop's details, which the ending has too. */
+.is-narrow .ticket {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  margin-bottom: 14px;
+  rotate: none;
+}
+
+.is-narrow .ticket .says {
+  padding: 14px 10px 12px 22px;
+  font-size: 27px;
+}
+
+.is-narrow .ticket b {
+  font-size: 58px;
+}
+
+.is-narrow .ticket b + b {
+  margin-left: 22px;
+  font-size: 40px;
+}
+
+.is-narrow .ticket .act {
+  padding: 0 30px;
+  font-size: 34px;
+}
+
+.is-narrow.has-ticket .shop {
+  display: none;
+}
+
+.is-narrow.has-ticket .receipt {
+  bottom: 34px;
 }

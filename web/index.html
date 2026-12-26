@@ -65,7 +65,7 @@
         overflow: hidden;
         overflow: clip;
       }
-      .polos :is(.buka, .nagih, .pesan) {
+      .polos :is(.buka, .nagih, .pesan, .mampir) {
         color: #17120c;
       }
       .polos img {
@@ -193,6 +193,26 @@
         width: 96vw;
         aspect-ratio: 1920 / 1536;
       }
+      /* The cart on its map, both placed by where its wheel stands (TOWN in content.js). */
+      .polos .peta {
+        position: relative;
+        margin: 5vw calc(-1 * var(--tepi)) 0;
+      }
+      .polos .kota {
+        height: 78vw;
+        overflow: hidden;
+        background: #ff5fa8;
+      }
+      .polos .kota img {
+        width: 384vw;
+        max-width: none;
+        margin: -43vw 0 0 -97vw;
+      }
+      .polos .peta .gerobak {
+        left: 19.5vw;
+        top: 16vw;
+        width: 61vw;
+      }
       .polos .ulasan {
         display: grid;
         gap: 16px;
@@ -267,6 +287,9 @@
           flex-direction: column;
           align-items: start;
         }
+        .polos .mampir .jalan {
+          flex-direction: row;
+        }
         .polos .makanan {
           width: calc(var(--besar) * 0.34vw);
           margin-top: -8vw;
@@ -294,6 +317,21 @@
           left: 24vw;
           top: -4vw;
           width: 52vw;
+        }
+        .polos .peta {
+          margin-top: 1.5vw;
+        }
+        .polos .kota {
+          height: 21vw;
+        }
+        .polos .kota img {
+          width: 128vw;
+          margin: -19.4vw 0 0 -24vw;
+        }
+        .polos .peta .gerobak {
+          left: 14.4vw;
+          top: -0.5vw;
+          width: 21.2vw;
         }
         .polos .ulasan {
           grid-template-columns: repeat(3, 1fr);
@@ -496,9 +534,10 @@
         const ask = (as, href, more) => document.head.append(Object.assign(document.createElement("link"), { href, ...as, ...more }));
         ask({ rel: "preload", as: "image" }, "img/bakwan-mula.webp", { fetchPriority: "high" });
         for (const file of [
-          "vendor/gerak.browser.js", "bungkus.js", "cabe.js", "content.js", "gerobak.js", "hand.js",
-          "layout.js", "loading.js", "menu.js", "metrics.js", "motion.js", "opening.js", "ordering.js",
-          "panel.js", "pile.js", "reviews.js", "route.js", "shared/api.js", "shared/dom.js", "shared/phone.js", "touch.js", "travel.js", "type.js",
+          "vendor/gerak.browser.js", "bungkus.js", "cabe.js", "content.js", "ending.js", "gerobak.js", "hand.js", "hours.js",
+          "layout.js", "loading.js", "mampir.js", "menu.js", "metrics.js", "motion.js", "opening.js", "ordering.js",
+          "panel.js", "pile.js", "reviews.js", "route.js", "shared/api.js", "shared/dom.js", "shared/live.js", "shared/phone.js", "shared/running.js", "shared/words.js",
+          "stickers.js", "touch.js", "travel.js", "type.js", "unpaid.js",
         ])
           ask({ rel: "modulepreload" }, file);
         const foods = ["pisang", "bakwan", "cireng", "tahu", "risoles", "mendoan"];
@@ -768,7 +807,24 @@
 <li><picture><source type="image/avif" srcset="img/mendoan-1.avif"><img src="img/mendoan-1.webp" width="50" height="42" alt="" loading="lazy" decoding="async"></picture><span>Mendoan</span><span>1.500</span></li></ul>
 <p>Pesan dari sini butuh JavaScript. Tanpa itu, langsung saja ke gerobaknya.</p>
 </div>
+</div>
+</section>
+<section class="mampir" style="background:#ffd000">
+<p class="merek">gorengan.</p>
+<h2 class="kata" style="color:#e5200f"><span style="--p:27.47;--l:18.29;--w:107.2">MAMPIR!</span></h2>
+<div class="peta"><div class="kota"><img src="img/peta.svg" width="3000" height="1300" alt="" loading="lazy" decoding="async"></div><div class="gerobak" role="img" aria-label="Gerobak hijau berisi enam tumpukan gorengan">
+<picture style="left:23.28%;top:10.61%;width:53.75%;"><source type="image/avif" srcset="img/cart-inside.avif"><img src="img/cart-inside.webp" width="1032" height="610" alt="" loading="lazy" decoding="async"></picture>
+<picture style="left:28.08%;top:28.76%;width:27.1%;"><source type="image/avif" srcset="img/heap-bakwan.avif"><img src="img/heap-bakwan.webp" width="1100" height="624" alt="" loading="lazy" decoding="async"></picture>
+<picture style="left:40.65%;top:29.58%;width:26.73%;"><source type="image/avif" srcset="img/heap-tahu.avif"><img src="img/heap-tahu.webp" width="1100" height="605" alt="" loading="lazy" decoding="async"></picture>
+<picture style="left:53.79%;top:29.42%;width:23.43%;"><source type="image/avif" srcset="img/heap-mendoan.avif"><img src="img/heap-mendoan.webp" width="1100" height="703" alt="" loading="lazy" decoding="async"></picture>
+<picture style="left:22.82%;top:31.75%;width:25.27%;"><source type="image/avif" srcset="img/heap-pisang.avif"><img src="img/heap-pisang.webp" width="1100" height="608" alt="" loading="lazy" decoding="async"></picture>
+<picture style="left:35.21%;top:32.37%;width:25.27%;"><source type="image/avif" srcset="img/heap-cireng.avif"><img src="img/heap-cireng.webp" width="1100" height="590" alt="" loading="lazy" decoding="async"></picture>
+<picture style="left:46.92%;top:32.69%;width:25.27%;"><source type="image/avif" srcset="img/heap-risoles.avif"><img src="img/heap-risoles.webp" width="1100" height="576" alt="" loading="lazy" decoding="async"></picture>
+<picture style="left:0%;top:0%;width:100%;"><source type="image/avif" srcset="img/cart-front.avif"><img src="img/cart-front.webp" width="1920" height="1536" alt="" loading="lazy" decoding="async"></picture>
+</div></div>
+<div class="dua">
 <dl><dt>Mangkal di</dt><dd>Jl. Nama Jalan No. 1</dd><dt>Buka</dt><dd>Setiap hari, 15.00⁠–⁠21.00</dd></dl>
+<p class="jalan"><a class="tombol" href="https://www.google.com/maps/dir/?api=1&amp;destination=Jl.%20Nama%20Jalan%20No.%201">Rute</a> <a class="tombol garis" href="https://www.instagram.com/">Instagram</a> <a class="tombol garis" href="https://www.tiktok.com/">TikTok</a></p>
 </div>
 </section>
 </main>

@@ -38,10 +38,13 @@ export function newOrder({ id, desk, items, now }) {
   };
 }
 
+// When an order that waits is cancelled by itself, or null.
+export const cancelsAt = ({ status, createdAt, atCartAt }) => (status === "waiting" ? createdAt + (atCartAt ? UNANSWERED : UNDECIDED) : null);
+
 // The order as it is now: time alone ends one that nobody answers or collects.
 export function settled(order, now) {
-  const patience = order.atCartAt ? UNANSWERED : UNDECIDED;
-  if (order.status === "waiting" && now >= order.createdAt + patience) return step(order, "cancel", order.createdAt + patience);
+  const end = cancelsAt(order);
+  if (end !== null && now >= end) return step(order, "cancel", end);
   if (order.status === "ready" && now >= order.readyAt + UNCOLLECTED) return step(order, "finish", order.readyAt + UNCOLLECTED);
   return order;
 }

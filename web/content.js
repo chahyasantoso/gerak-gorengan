@@ -20,7 +20,8 @@ export const PILED = 1640; // where it is ready to be picked from,
 export const GEROBAK = 1690; // the zoom out to the cart,
 export const REVIEWS_AT = 1875; // where the first review scrolls in under the big word,
 export const REVIEW = 32; // from one review to the next,
-export const BUNGKUS = 2170; // the cart rolling off,
+export const MAMPIR = 2170; // the cart driving off to its place on the map,
+export const PARKED = 2332; // where it stands still,
 export const TOTAL = 2390; // and the page's last rest
 
 // One stop per gorengan, in menu order: the look of each, by its `id` in menu.json. `r` is the rolling radius, `x` where it rests, `turn` its
@@ -154,7 +155,18 @@ export const PRAISE = { word: "BIKIN NAGIH", ink: "#1f2bff" };
 const PAPERS = ["#fffdf4", "#ffd000", "#c9f20a"];
 export const REVIEWS = MENU.reviews.map((r, k) => ({ ...r, paper: PAPERS[k % PAPERS.length] }));
 
-// The end: the word, and where the bag stands (`up` above the bottom edge).
+// The ending: the word, and the map the cart parks on. The map's picture is `w` x `h` (make/peta.py draws it): `street` is where the
+// wheel stands on its main street, `x` the cart's place there, and `drive` how far it comes along that street, from the right.
+export const VISIT = { word: "MAMPIR!", size: 262, field: "#ffd000", ink: "#e5200f" };
+export const TOWN = { w: 3000, h: 1300, street: 818, x: 1150, drive: 860 };
+// The accounts, as round stickers: the big word on each, its colours and how it is stuck on, by its `id` in menu.json.
+const STICKERS = {
+  instagram: { word: "IG", field: "#1f2bff", ink: "#ffd000", turn: -11 },
+  tiktok: { word: "TIKTOK", field: "#e5200f", ink: "#c9f20a", turn: 9 },
+};
+export const SOCIALS = MENU.socials.map((it) => ({ ...it, ...STICKERS[it.id] }));
+
+// Bungkus: the word, and where the bag stands (`up` above the bottom edge).
 export const CLOSE = { text: "BUNGKUS!", size: 262, field: "#c9f20a", ink: "#e5200f", bag: { x: 655, up: 34, scale: 1.3 } };
 
 const DAYS = { Monday: "Senin", Tuesday: "Selasa", Wednesday: "Rabu", Thursday: "Kamis", Friday: "Jumat", Saturday: "Sabtu", Sunday: "Minggu" };
@@ -163,4 +175,7 @@ export function hoursOf({ days, open, close }) {
   const when = days.length === 7 ? "Setiap hari" : days.map((day) => DAYS[day]).join(", ");
   return `${when}, ${open}\u2060\u2013\u2060${close}`;
 }
-export const SHOP = { address: MENU.shop.address, hours: hoursOf(MENU.shop.hours) };
+// The way there from wherever the visitor is, in Google Maps.
+export const routeOf = ({ address, city, region, postalCode }) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([address, city, region, postalCode].filter(Boolean).join(", "))}`;
+export const SHOP = { address: MENU.shop.address, hours: hoursOf(MENU.shop.hours), route: routeOf(MENU.shop) };

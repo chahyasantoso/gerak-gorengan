@@ -1,5 +1,5 @@
 {
-  "follow": ["wheel", "close-2", "cart", "praise-3", "review-1", "bite", "chili-1", "line-0-4", "bag", "heap-tahu", "pick-2", "food-pisang", "food-bakwan", "food-mendoan", "strainer", "title-0", "title-4", "letter-pisang-0", "letter-bakwan-5"],
+  "follow": ["wheel", "close-2", "visit-2", "sign", "sticker-0", "peta", "cart", "praise-3", "review-1", "bite", "chili-1", "line-0-4", "bag", "heap-tahu", "pick-2", "food-pisang", "food-bakwan", "food-mendoan", "strainer", "title-0", "title-4", "letter-pisang-0", "letter-bakwan-5"],
   "jump": 160,
   "bursts": [
     [
@@ -48,10 +48,20 @@
       { "frame": "reviews", "after": 900 },
       { "scroll": 2100, "of": 2390, "ms": 900 },
       { "frame": "last reviews", "after": 900 },
-      { "scroll": 2250, "of": 2390, "ms": 1400 },
-      { "frame": "rolling off", "after": 200 },
-      { "scroll": 2390, "of": 2390, "ms": 1500 },
-      { "frame": "bungkus", "after": 1300 }
+      { "scroll": 2215, "of": 2390, "ms": 900 },
+      { "frame": "yellow comes in", "after": 200 },
+      { "scroll": 2270, "of": 2390, "ms": 900 },
+      { "frame": "the street opens", "after": 200 },
+      { "scroll": 2310, "of": 2390, "ms": 600 },
+      { "frame": "the word pops up", "after": 200 },
+      { "scroll": 2390, "of": 2390, "ms": 900 },
+      { "frame": "mampir", "after": 1500 },
+      { "click": ".board", "after": 100 },
+      { "frame": "the sign swings", "after": 250 },
+      { "click": ".hit", "after": 1500 },
+      { "frame": "bungkus", "after": 2000 },
+      { "click": ".shut", "after": 100 },
+      { "frame": "back on the map", "after": 1200 }
     ],
     [
       { "scroll": 0, "of": 2390, "ms": 3000 },

@@ -3,13 +3,15 @@
 // a grab or a change of direction mid-roll moves the letters too, and nothing can fall out of step.
 import { bungkus } from "./bungkus.js";
 import { clamp, easeTo, kick, mix, oscillate, springTo } from "gerak/moves";
-import { BUNGKUS, CABE, GEROBAK, INTRO, ITEMS, PILE, STAGE, STEP, TITLE, TOTAL, WORD } from "./content.js";
+import { CABE, GEROBAK, INTRO, ITEMS, MAMPIR, PILE, STAGE, STEP, TITLE, TOTAL, WORD } from "./content.js";
 import { COME, cabe, redEdge } from "./cabe.js";
 import { createHand } from "./hand.js";
 import { cameraAt, gerobak } from "./gerobak.js";
 import { behind, layout, sizeOf } from "./layout.js";
+import { WIPED, mampir } from "./mampir.js";
 import { pile } from "./pile.js";
 import { reviews } from "./reviews.js";
+import { stickers } from "./stickers.js";
 import { WMAX, WMIN, advance, fit, lengthOf, spreadLine } from "./type.js";
 import { BLUE, COVERED, OIL, pieceAt, riseOf, smooth, strainerAt, tumble, wokAt } from "./opening.js";
 
@@ -276,9 +278,9 @@ export function motion({ engine, node, touch = false }) {
   const during = (name, from, to) => engine.derive(node(`during-${name}`), [page], ({ v }) => ({ v: clamp(v, from, to) }));
   const show = (name, from, to) => engine.derive(node(name), [page], ({ v }) => ({ opacity: v > from && v < to ? 1 : 0 }));
   show("kitchen", -1, CABE + 100);
-  show("pile", PILE, BUNGKUS + 178); // under the lime from there on
-  const onRoad = during("road", GEROBAK - 2, BUNGKUS + 176);
-  const cam = engine.derive(node("camera"), [onRoad, view, bar], ({ v }, { h, s, e, b }, { open }) => cameraAt(v, h, e, s, b, open));
+  show("mampir", MAMPIR, Infinity);
+  const onRoad = during("road", GEROBAK - 2, TOTAL);
+  const cam = engine.derive(node("camera"), [onRoad, view, bar], ({ v }, { h, e }, { open }) => cameraAt(v, h, e, open));
   const { bakwan, chillies, ...chilli } = cabe({ engine, node, page: during("cabe", COME[0], PILE + 130), view, cam, scroll: page });
   // Each drifts its own way, on a layer inside its own, so nothing that follows the food has to be worked out again.
   const look = engine.element(node("look"), { x: 0, y: 0 });
@@ -295,11 +297,14 @@ export function motion({ engine, node, touch = false }) {
     }),
   );
   const panel = engine.element(node("panel-hand"), { play: 0, pull: 0 });
-  const heaps = pile({ engine, node, page: during("pile", PILE, BUNGKUS + 176), view, bar, cam, hand: panel });
+  const heaps = pile({ engine, node, page: during("pile", PILE, TOTAL), view, bar, cam, hand: panel, onLand: (at) => raw.current > MAMPIR && end.jump(at) });
   const { wheel } = gerobak({ engine, node, page: onRoad, view, cam });
-  const praise = reviews({ engine, node, page: during("reviews", PILE, BUNGKUS + 176), view, raw, cam, wheel });
+  const praise = reviews({ engine, node, page: during("reviews", PILE, WIPED), view, raw, cam, wheel });
   const { bagEl, ...picking } = heaps;
-  const { calmClose, ...bag } = bungkus({ engine, node, page: during("bungkus", BUNGKUS - 2, TOTAL), view, raw, bag: bagEl, hand: panel });
+  const { calmClose, ...bag } = bungkus({ engine, node, view, bag: bagEl, hand: panel });
+  const ending = during("mampir", MAMPIR - 2, TOTAL);
+  const { all: pushers, calmStickers, stickerRoom, stickerBar, ...sticking } = stickers({ engine, node, page: ending, view, bar, raw });
+  const { calmEnd, ...end } = mampir({ engine, node, page: ending, view, bar, raw, cam, wheel, pushers });
 
   let calm = false;
   function go(to, direction) {
@@ -373,15 +378,26 @@ export function motion({ engine, node, touch = false }) {
       heaps.calmPile(calm);
       praise.calmReviews(calm);
       calmClose(calm);
+      calmStickers(calm);
+      calmEnd(calm);
     },
     // The stage's height and the room at each side of its middle 1440, in units.
     // `b` is how much of the screen can still open up below, when a phone's browser hides its bar.
-    room: (h, s, b = 0) => view.run(easeTo, { to: { h, s, e: Math.min(s, STAGE.spread), b }, ms: 1 }),
+    room: (h, s, b = 0) => {
+      const to = { h, s, e: Math.min(s, STAGE.spread), b };
+      view.run(easeTo, { to, ms: 1 });
+      stickerRoom(to);
+    },
     // `open` is how much of `b` is on screen now.
-    bar: (open) => bar.run(easeTo, { to: { open }, ms: calm ? 1 : 220 }),
+    bar: (open) => {
+      bar.run(easeTo, { to: { open }, ms: calm ? 1 : 220 });
+      stickerBar(open);
+    },
     ...chilli,
     ...picking,
     ...bag,
+    ...end,
+    ...sticking,
     // The pointer holds piece i at (x, y): stage units, y from the piece's own rest line.
     hold: (i, x, y) => hands[i].hold(x, y),
     drop: (i) => hands[i].drop(),

@@ -6,7 +6,7 @@ export function record({ where, version }) {
   box.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:9;margin:0;padding:8px 10px;border-radius:8px;background:#000c;color:#fff;font:11px/1.35 monospace;pointer-events:none";
   box.textContent = "Rekam: gulir pelan sampai habis, lalu buka kantong";
   document.body.append(box);
-  const parts = [["buka", 0], ["menu", 340], ["cabe", 1200], ["ambil", 1400], ["gerobak", 1660], ["ulasan", 1880], ["bungkus", 2160]];
+  const parts = [["buka", 0], ["menu", 340], ["cabe", 1200], ["ambil", 1400], ["gerobak", 1660], ["ulasan", 1880], ["mampir", 2160]];
   const all = new Map();
   let usual = 1000 / 60;
   let frames = [];

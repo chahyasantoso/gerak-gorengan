@@ -17,6 +17,16 @@
     "review-4": {"opacity":1},
     "review-5": {"opacity":1},
     "field-pile": {"opacity":1},
+    "mark-bungkus": {"opacity":1},
+    "mampir": {"opacity":1},
+    "town": {"opacity":1},
+    "visit-0": {"opacity":1},
+    "visit-1": {"opacity":1},
+    "visit-2": {"opacity":1},
+    "visit-3": {"opacity":1},
+    "visit-4": {"opacity":1},
+    "visit-5": {"opacity":1},
+    "visit-6": {"opacity":1},
     "buka": {"opacity":1},
     "item-pisang": {"opacity":1},
     "item-bakwan": {"opacity":1},
@@ -31,7 +41,8 @@
     "pile": {"opacity":1},
     "bite": {"opacity":1},
     "line-1-6": {"wdth":0.2},
-    "hand-cabe": {"position":2000}
+    "hand-cabe": {"position":2000},
+    "hand-sticker-0": {"position":2000}
   },
   "bursts": [
     [
@@ -116,8 +127,23 @@
     ],
     [
       {"sweep":"scroll","from":2130,"to":2390,"ms":6000},
-      {"probe":"bag","after":2500},
+      {"probe":"sign","after":6000},
       {"sweep":"scroll","from":2390,"to":2130,"ms":6000,"after":200}
+    ],
+    [
+      {"sweep":"scroll","from":2130,"to":2390,"ms":2500},
+      {"call":"holdSticker","args":[0,700,560],"after":1500},
+      {"call":"holdSticker","args":[0,820,500],"after":50},
+      {"call":"holdSticker","args":[0,960,440],"after":50},
+      {"call":"dropSticker","args":[0],"after":20},
+      {"call":"swing","args":[-190],"after":900},
+      {"call":"take","args":["ambil-0",2,560,540,0.14],"after":900},
+      {"call":"bag","args":["ambil-0"],"after":80},
+      {"call":"openPanel","args":[true],"after":1200},
+      {"probe":"bag","after":1500},
+      {"call":"openPanel","args":[false],"after":200},
+      {"sweep":"scroll","from":2390,"to":1900,"ms":3000,"after":1500},
+      {"probe":"sign","after":6000}
     ]
   ]
 }

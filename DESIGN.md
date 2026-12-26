@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: gorengan.
-description: Street-spanduk colors, huge type that the food knocks around, and one scroll from wok to paper bag.
+description: Street-spanduk colors, huge type that the food knocks around, and one scroll from wok to the cart on its street.
 colors:
   primary: "#17120c"
   on-primary: "#c9f20a"
@@ -221,7 +221,7 @@ components:
 
 # DESIGN.md: gorengan.
 
-How the site in `web/` looks, moves and speaks, as built on 2026-12-24. Read it before you design or change anything a
+How the site in `web/` looks, moves and speaks, as built on 2026-12-24, with the ending of 2026-12-26. Read it before you design or change anything a
 visitor sees. For why the site exists, read `PRODUCT.md`; for how the code works, `docs/handover.md`.
 
 The code is the source of the values. The colors and huge words are in `web/content.js`, the
@@ -254,7 +254,9 @@ food" template.
 | Cabe | SATU GIGIT, SATU CABE. | red | Small green cabe rawit fly in; a bakwan falls and gets bitten |
 | Tumpukan | AMBIL | pink | Six heaps with price tags; pick a piece and it goes in the bag |
 | Gerobak | BIKIN NAGIH | pink, with a strip of pasar malam | The camera backs away until the heaps lie inside a cart; reviews scroll past |
-| Bungkus | BUNGKUS! | lime | The cart rolls off; the bag, the list and the order button |
+| Mampir | MAMPIR! | yellow, with a street map | The cart drives to its place, and the camera backs away until it is the pin on the map; address, sign, buttons, stickers |
+
+**Bungkus** is no scene but a page of its own over the story, opened by the bag: BUNGKUS! on lime, the bag, the list and the order button.
 
 ## Colors
 
@@ -262,10 +264,10 @@ Colors are flat and full strength. A scene has one ground and one color for its 
 
 - **Ink (`primary`, #17120c):** small text on light grounds, buttons, lines. A warm near-black, never pure black.
 - **Paper (#fffdf4):** small text on dark grounds, tags, cards. The bag's disc is the only pure white.
-- **Lime (#c9f20a):** the opening and the end. It is also the text and icons on ink buttons.
-- **Red (#e5200f):** the chillies, the word on lime, and the hover color of ink buttons.
+- **Lime (#c9f20a):** the opening and Bungkus. It is also the text and icons on ink buttons.
+- **Red (#e5200f):** the chillies, the word on lime and yellow, the ticket's edge, and the hover color of ink buttons.
 - **Blue (#1f2bff):** the word on pink, and the first menu page.
-- **Yellow (#ffd000):** the oil, the word on blue and purple, tags and cards.
+- **Yellow (#ffd000):** the oil, the ending, the word on blue and purple, tags and cards.
 - **Pink (#ff5fa8):** the pile and the cart, so that brown food stands out.
 - **Purple, teal, navy, pale pink:** the menu only.
 
@@ -283,6 +285,7 @@ word and against the small text.
 | Mendoan | navy | pink | paper | 5.7 | 15.7 |
 | Cabe | red | paper, then lime | paper | 4.5, 3.6 | 4.5 |
 | Tumpukan, Gerobak | pink | blue | ink | 2.6 | 6.6 |
+| Mampir | yellow | red | ink | 3.1 | 12.7 |
 
 Small text needs 4.5. The huge words may go lower: they are repeated as text for screen readers.
 
@@ -299,7 +302,7 @@ Rules for the huge word:
 - It is always in capitals and always fills the line from the left edge to the right edge. Pick the size, then let the
   width axis fill the line (`setLine` in `web/type.js`). Never letter-space it or scale it sideways to fit.
 - On a wide window it is wide: `display-xl` for the menu and AMBIL, `display-lg` for the Cabe lines, `display-md` for
-  GORENGAN and BUNGKUS!, up to 330 for BIKIN NAGIH.
+  GORENGAN, BUNGKUS! and MAMPIR!, up to 330 for BIKIN NAGIH.
 - On a phone it is tall and condensed: width about 62, as big as the line allows, at most 400. SATU GIGIT, SATU CABE. gets
   one row per word, BIKIN NAGIH gets two.
 - One huge word or phrase per scene. Everything else is small. There is no middle size of heading.
@@ -323,7 +326,10 @@ Where things stand:
 - The food is in the middle, over the lower part of the word.
 - Copy is at the bottom left, on the `edge` margin: the price first, the story under it.
 - The bottom right belongs to the floating bag. Keep words and copy clear of it.
-- Bungkus on a wide window: shop details left, bag in the middle, list right. On a phone: word, bag, list, details.
+- Bungkus on a wide window: shop details left, bag in the middle, list right. On a phone: word, bag, list, details. The ticket of an
+  unpaid order stands above the shop details on a wide window. On a phone it stands above the list, and the details make room for it.
+- Mampir: the word, the map from edge to edge under it, then address and hours, then the two buttons. The stickers lie on
+  the map's lower edge, right of the cart. The sign hangs over the map's top right corner.
 
 Check every scene at **1280 x 592** (chahya's laptop: short and wide) and **406 x 807** (chahya's phone). The short laptop
 is where things get clipped.
@@ -348,7 +354,7 @@ screen: pink stays above and below it, and the roof and wheel stand out of it.
 
 - **Paper is square.** Tags, cards and the bag's label have sharp corners. Tags and the label are tilted 3 to 5 degrees, as
   if stuck on by hand; review cards are straight.
-- **What you press to act is round.** The order button and "+ Ambil gorengan lagi" are pills; the X buttons are circles.
+- **What you press to act is round.** The order button and "+ Ambil gorengan lagi" are pills; the X buttons and the social stickers are circles.
 - **New colors arrive with a round edge**, a very large circle rolling in from the side or rising from below. The oil has a
   wave. Colors never come in as a straight wipe or a fade.
 - Lines are 2 units thick, in ink.
@@ -363,7 +369,11 @@ The scroll drives the story and springs give it weight. Every frame must also lo
 - **Letters go one after another**, about 25 to 45 ms apart, never as one block.
 - **Alive at rest.** Menu pieces, the bitten bakwan and the chillies drift softly after the cursor, a finger or a tilted
   phone. The heaps lie still.
-- **Everything can be touched.** Gorengan can be dragged and poked, chillies spin, the strainer shakes.
+- **Everything can be touched.** Gorengan can be dragged and poked, chillies spin, the strainer shakes, the open sign swings, the social
+  stickers can be peeled off and thrown. A thrown sticker slides on, bounces off the screen's edges and always ends within reach.
+  What is a link stays one: a tap opens it, a drag does not.
+- **The cart stays the hero of the ending.** It is the same cart, from the reviews to the map; only the camera moves. The map is flat, so that
+  the cart is the only real thing on it.
 - **Into the bag:** a piece flies in an arc and the bag squashes. **Out of the bag:** it jumps up and is gone; it does not fly
   anywhere. A tap on its row makes it jump out, come close and drop back in.
 - **Bungkus as a panel** slides in from the right and leaves the same way, by the X, Esc or a push of the finger.
@@ -391,14 +401,15 @@ seller. Short sentences, everyday words.
 - **Buttons say what happens:** "Pesan", "+ Ambil gorengan lagi", "Masuk duluan".
 - **Empty and error states stay in character and offer a way on:** "Kantongnya masih kosong." with "Ambil gorengan dulu";
   "Sinyalnya pelan, ya?" with "Masuk duluan"; "Kompornya tidak mau menyala." with "Coba lagi".
+- **The open sign** says BUKA or TUTUP and what comes next: "sampai 21.00", "buka besok jam 15.00".
 - **Prices** use a dot and no "Rp": 2.000. Times use a dot: 15.00–21.00.
-- **Fillers:** the prices, reviews, address and hours are made up until chahya decides them. Never present
+- **Fillers:** the prices, reviews, address, hours, social accounts and the names on the map are made up until chahya decides them. Never present
   them as real.
 
 ## Components
 
-- **Floating bag.** At the bottom right until Bungkus: a paper bag whose top pokes out of a white disc, with only the number of
-  pieces on its label, 0 when empty. About 70 px wide on the laptop, 65 on the phone. A tap opens Bungkus. At Bungkus it grows,
+- **Floating bag.** At the bottom right on every scene from the pile's way in to the end: a paper bag whose top pokes out of a white disc, with only the number of
+  pieces on its label, 0 when empty. About 70 px wide on the laptop, 65 on the phone. A tap opens Bungkus. There it grows,
   the disc closes, and the label shows pieces and total.
 - **Price tag.** Name small, price in `tag-price`. The whole tag is a button that puts one piece in the bag. Neighbours get
   different papers: paper, yellow or lime.
@@ -406,6 +417,15 @@ seller. Short sentences, everyday words.
   An ink line stands above each row and above the total.
 - **Under the list**, in this order: "+ Ambil gorengan lagi" (outlined pill), the total, "Pesan" (ink pill). The
   ink pill is the one main action. With an empty bag the outlined pill is gone and the ink one says "Ambil gorengan dulu".
+- **Ticket of an unpaid order.** In Bungkus, above the list, also when the bag is empty: a square paper strip with a red edge
+  at its left. "Belum dibayar", the order's code and total, when it cancels itself, and behind a dashed line, like a stub to tear off, "Bayar" in red. It is tilted 3 degrees on a wide
+  window. All of it is one link to that order. Several unpaid
+  orders share one ticket, "2 pesanan", which opens Pesanan. None once "Bayar di gerobak" is chosen. The old order never mixes with the new bag.
+- **Map.** Flat, in the site's own colors: pink ground, paper streets, blocks in blue, teal and purple. The cart is the pin. Names on it are small and few.
+- **Open sign.** A board on a string, tilted 3 degrees, teal when open and ink when shut. It turns over by itself when the hour comes.
+- **The ending's buttons.** One ink pill for what this visitor most likely wants: "Buka kantong, 3 potong", else "Bayar pesanan K7P4" or
+  "Lihat pesanan K7P4", else "Pesan sekarang" ("Ambil gorengan dulu" while the shop is shut). Beside it "Rute", an outlined pill.
+- **Social stickers.** Round, 150 units (a little larger on a phone), blue and red with a paper edge, tilted: the network's short name in the huge typeface and the account under it in paper. Words, not logos.
 - **Menu button.** A square paper label at the top right of every page but the dashboard: three lines and "Menu", or how the newest order
   stands ("Digoreng"). It opens a paper list of three pages in the huge typeface. Beside the panel's X on a phone only the lines stay.
 - **X button.** An ink circle with a lime X, red on hover. 44 units to close the panel (80 on a phone); 28 in the list (44 on
@@ -431,7 +451,7 @@ seller. Short sentences, everyday words.
 Without JavaScript the visitor gets the same shop as one ordinary, still page: `.polos` in `web/index.html`, seen with
 `?polos` after the address. The same rules hold, with these differences:
 
-- One section per scene, in the story's order. The pile and the cart are one section, BIKIN NAGIH.
+- One section per scene, in the story's order. The pile and the cart are one section, BIKIN NAGIH. The prices (BUNGKUS!) come before MAMPIR!, which ends the page.
 - Each section has its ground, the shop's name, the huge word from edge to edge and the food over the word's foot.
 - The buttons are real links from the start: "Harga dan alamat" and "Lihat menunya".
 - You cannot order there. Under the prices it says so, and sends you to the cart.

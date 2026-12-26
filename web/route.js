@@ -1,9 +1,8 @@
-// Bungkus is a page with an address of its own, /bungkus, though it lives in the site's: the bag opens it as a panel, and
-// the scroll brings it at the end. This keeps the address and the browser's back button in step with what is seen.
+// Bungkus is a page with an address of its own, /bungkus, though it lives in the site's: the bag opens it as a panel. This keeps the address and the browser's back button in step with what is seen.
 export const HOME = "/";
 export const BUNGKUS_PAGE = "/bungkus";
 
-// `isThere()` says whether Bungkus is seen, by either way. `open` and `close` move the panel.
+// `isThere()` says whether Bungkus is seen. `open` and `close` move the panel.
 export function createRoute({ isThere, open, close }) {
   const here = () => location.pathname;
   const known = [HOME, BUNGKUS_PAGE].includes(here()); // elsewhere, as in a preview, the address is left alone

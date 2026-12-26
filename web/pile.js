@@ -20,7 +20,8 @@ const settle = (a, b, v) => {
   return 1 + 2.3 * u * u * u + 1.3 * u * u;
 };
 
-export function pile({ engine, node, page, view, bar, cam, hand }) {
+// `onLand(at)` is told when a piece will drop into the bag.
+export function pile({ engine, node, page, view, bar, cam, hand, onLand }) {
   engine.derive(node("pile"), [page], ({ v }) => ({ opacity: v > PILE ? 1 : 0 }));
   engine.derive(node("field-pile"), [page], ({ v }) => ({ rise: smooth(PILE + 6, PILE + 92, v) }));
 
@@ -66,14 +67,12 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
     })),
   );
 
-  const bag = engine.derive(node("bag"), [page, view, hand, bar], ({ v }, { h, s, e, b }, hand, { open }) =>
-    bagAt(bagFloat(h, e, s, open), layout(h, e), v, hand, open, h + b, s),
-  );
+  const bag = engine.derive(node("bag"), [view, hand, bar], ({ h, s, e, b }, hand, { open }) => bagAt(bagFloat(h, e, s, open), layout(h, e), hand, open, h + b, s));
   engine.derive(node("bag-front"), [bag], (b) => ({ ...b }));
   // Its disc stays in the corner: it closes as the bag takes off, and opens again under it.
-  engine.derive(node("disc"), [page, view, hand, bar], ({ v }, { h, s, e }, hand, { open }) => {
+  engine.derive(node("disc"), [view, hand, bar], ({ h, s, e }, hand, { open }) => {
     const { x, y, scale } = bagFloat(h, e, s, open);
-    return { x, y: y - FLOAT.up * scale, scale: scale * (1 - smooth(0, 0.45, leftAt(v, hand))) };
+    return { x, y: y - FLOAT.up * scale, scale: scale * (1 - smooth(0, 0.45, leftAt(hand))) };
   });
   const fill = engine.element(node("fill"), { n: 0 });
 
@@ -157,6 +156,7 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
       fill.run(springTo, { to: { n: count }, stiffness: 160, damping: 22 }, { at: calm ? now : land });
       hop(bag, { speed: { scaleY: -1.5, scaleX: 0.9 }, stiffness: 420, damping: 14 }, land);
       word.forEach((el, j) => hop(el, { speed: { y: -340, rotate: (j % 2 ? 1 : -1) * 50 }, stiffness: 260, damping: 12 }, land + j * 28));
+      onLand(land);
     },
     // Let go over the pile: it goes back to its heap.
     back: (name, x, y, k = 1) => {

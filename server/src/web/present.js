@@ -1,5 +1,5 @@
 // What the pages get to see of an order. Written out field by field, so that nothing new leaks by itself.
-import { codeOf } from "../rules/order.js";
+import { cancelsAt, codeOf } from "../rules/order.js";
 
 export const forCustomer = ({ order, money, open, payable, may }, pretend) => ({
   code: codeOf(order.id),
@@ -9,6 +9,7 @@ export const forCustomer = ({ order, money, open, payable, may }, pretend) => ({
   status: order.status,
   atCart: Boolean(order.atCartAt),
   times: { waiting: order.createdAt, frying: order.acceptedAt, ready: order.readyAt, [order.status === "cancelled" ? "cancelled" : "done"]: order.endedAt },
+  cancelsAt: cancelsAt(order),
   paid: money.paid,
   owed: money.owed,
   payable,
