@@ -12,6 +12,7 @@ import {
 } from "gerak/dom";
 import { OPEN, SHUT } from "./bungkus.js";
 import { CRUMBS } from "./cabe.js";
+import { CLAW_WORKS } from "./capit.js";
 import { BAG, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, MAMPIR, PARKED, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, TOTAL, VISIT, rupiah } from "./content.js";
 import { makeTown, makeVisit } from "./ending.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
@@ -197,7 +198,6 @@ const [x0, y0, x1, y1] = CART.inside;
 const inside = make("div", "point cart", pile, "cart-back");
 make("div", "ground", inside);
 picture("cart-inside", inside, "", null, x1 - x0, y1 - y0, x0 - CART.middle, y0 - CART.counter);
-if (CAPIT) picture("capit-rel", inside, "", null, x1 - x0, 24, x0 - CART.middle, y0 + 28 - CART.counter); // the claw's rail, under the roof
 make("div", "shelf", inside);
 const heaps = HEAPS.map((heap) => {
   const el = make("div", heap.front ? "point heap is-front" : "point heap", pile, `heap-${heap.id}`);
@@ -556,7 +556,8 @@ function tendReach() {
 // Gorengan are picked only where the pile is the scene. Later the same heaps lie in the cart, and there a touch on them is
 // like one beside them: it scrolls.
 function tendPile() {
-  const can = now >= PILE + 40 && now <= GEROBAK && !(CAPIT && panel.isOpen());
+  const [from, to] = CAPIT ? CLAW_WORKS : [PILE + 40, GEROBAK];
+  const can = now >= from && now <= to && !(CAPIT && panel.isOpen());
   if (can === pickable) return;
   pickable = can;
   for (const el of [...heaps, ...tags]) el.inert = !can;
@@ -1021,7 +1022,7 @@ function useCrane() {
       pluck: (i) => input.pluck(i, 1),
       waits: (i, n) => (n ? (tags[i].dataset.waits = n) : delete tags[i].dataset.waits),
       under: (x) => {
-        for (let y = 0; y < lowest(); y += 12) {
+        for (let y = 0; pickable && y < lowest(); y += 12) {
           const i = heapUnder({ clientX: (x + side) * unit, clientY: y * unit });
           if (i !== undefined) return { i, x, y: Math.min(y + 74, lowest()) };
         }

@@ -53,7 +53,7 @@ export function cartNear({ h, e, s }) {
   return { x: middle, same, scale: Math.max(1.1 * same, aside / (WINDOW / 2), (h - machine.deck + 20) / (CART.counter - CART.inside[1])) };
 }
 export const RAIL = CART.inside[3] + 1 - CART.counter; // the top of its body, below the counter
-const SHOWS = CAPIT ? 14 : 6; // over how much scrolling it appears
+export const SHOWS = CAPIT ? 14 : 6; // over how much scrolling it appears
 
 // In the claw machine the heaps stand behind the deck, `lift` higher. While the camera backs away the cart keeps to them:
 // from where the deck is, its counter sinks to where their feet are.
@@ -84,11 +84,11 @@ export function gerobak({ engine, node, page, view, bar, cam }) {
     };
   });
   // The claw machine's deck hides the shelf inside, and the posts at the back are out of sight, until the camera backs away.
-  const back = engine.derive(node("cart-back"), [front, cam], (f, c) => {
+  engine.derive(node("cart-back"), [front, cam], (f, c) => {
     const near = CAPIT ? 1 - smooth(0, 0.25, c.out) : 0;
     return { ...f, y: f.y + RAIL * near * f.scale, scale: f.scale * (1 + 0.35 * near) };
   });
   // The wheel turns as far as the cart has rolled: 232 is its radius in the picture.
   const wheel = engine.derive(node("wheel"), [cam], (c) => ({ rotate: (-c.roll / 232) * (180 / Math.PI) }));
-  return { wheel, cart: front, shelf: back };
+  return { wheel, cart: front };
 }

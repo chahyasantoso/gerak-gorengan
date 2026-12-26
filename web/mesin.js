@@ -12,7 +12,6 @@ const BOX = {
   "capit-kiri": [-160, -30, 10, 230],
   "capit-kanan": [-10, -30, 160, 230],
   "capit-belakang": [-30, -30, 30, 230],
-  "capit-troli": [-90, -30, 90, 64],
   "tuas-kaki": [-72, -62, 72, 34],
   tuas: [-40, -196, 40, 0],
   "tekan-cincin": [-102, -60, 102, 50],
@@ -30,8 +29,7 @@ export function makeMachine({ make, picture, stage }) {
   const box = make("section", "item over", stage, "mesin");
   box.setAttribute("aria-hidden", "true"); // the prices are the buttons for the keyboard and for screen readers
   make("div", "point cord", box, "capit-kabel").style.height = `${CORD}px`;
-  const trolley = make("div", "point", box, "capit-troli");
-  part("capit-troli", trolley);
+  const trolley = make("div", "point", box, "capit-troli"); // out of sight: it says where the claw is
   const claw = make("div", "point", box, "capit");
   part("capit-belakang", claw, "capit-belakang");
   const slots = Array.from({ length: MOST }, (_, k) => {

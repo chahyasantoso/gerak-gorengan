@@ -299,9 +299,9 @@ export function motion({ engine, node, touch = false }) {
     }),
   );
   const panel = engine.element(node("panel-hand"), { play: 0, pull: 0 });
-  const { wheel, cart, shelf } = gerobak({ engine, node, page: onRoad, view, bar, cam });
+  const { wheel, cart } = gerobak({ engine, node, page: onRoad, view, bar, cam });
   const atPile = during("pile", PILE, TOTAL);
-  const { pusher, calmClaw, clawRoom, ...claws } = CAPIT ? capit({ engine, node, page: atPile, view, bar, cam, cart, shelf }) : {};
+  const { pusher, calmClaw, clawRoom, ...claws } = CAPIT ? capit({ engine, node, page: atPile, view, bar, cart }) : {};
   const heaps = pile({ engine, node, page: atPile, view, bar, cam, hand: panel, pusher });
   const praise = reviews({ engine, node, page: during("reviews", PILE, WIPED), view, raw, cam, wheel });
   const { bagEl, ...picking } = heaps;

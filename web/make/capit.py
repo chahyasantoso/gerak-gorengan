@@ -1,4 +1,4 @@
-# The claw machine's parts (capit.js, mesin.js): the claw, its cord, the trolley on its rail, the joystick and the button.
+# The claw machine's parts (capit.js, mesin.js): the claw, its cord, the joystick and the button.
 # Run: python web/make/capit.py -- <folder> [part ...]   (needs the `bpy` and `pillow` packages)
 # One unit here is 100 stage units, and a picture has 2 px for each stage unit. PARTS says what each picture shows: the
 # box around it, in stage units from the part's own origin. mesin.js places the pictures by the same numbers.
@@ -210,20 +210,6 @@ def cord(m):  # three turns; the page repeats it, and stretches it as the claw g
     bpy.context.scene.collection.objects.link(bpy.data.objects.new("coil", curve))
 
 
-def trolley(m):
-    box((1.5, 0.8, 0.42), (0, 0, -0.24), m["yellow"], 0.09)
-    box((1.62, 0.7, 0.07), (0, 0, -0.02), m["steel"], 0.02)
-    lathe([(0.22, -0.44), (0.22, -0.56), (0.0, -0.56)], m["chrome"])
-    for x in (-0.5, 0.5):
-        pin((x, -0.36, 0.08), 0.15, 0.14, m["rubber"])
-        pin((x, -0.42, 0.08), 0.06, 0.10, m["chrome"])
-
-
-def rail(m):
-    box((10.6, 0.3, 0.16), (0, 0, 0), m["steel"], 0.03)
-    box((10.6, 0.12, 0.05), (0, -0.16, 0.0), m["chrome"], 0.02)
-
-
 # The three on the deck are seen a little from above.
 def stick_foot(m):
     lathe([(0.0, 0.06), (0.60, 0.06), (0.66, 0.03), (0.66, -0.02)], m["chrome"], corner=0.03)
@@ -259,8 +245,6 @@ PARTS = {
     "capit-kanan": (lambda m: prong(m, -30), (-10, -30, 160, 230), 0),
     "capit-belakang": (lambda m: prong(m, 90), (-30, -30, 30, 230), 0),
     "capit-kabel": (cord, (-20, -30, 20, 30), 0),
-    "capit-troli": (trolley, (-90, -30, 90, 64), 0),
-    "capit-rel": (rail, (-516, -12, 516, 12), 0),
     "tuas-kaki": (stick_foot, (-72, -62, 72, 34), 24),
     "tuas": (stick, (-40, -196, 40, 0), 24),
     "tekan-cincin": (button_ring, (-102, -60, 102, 50), 24),
