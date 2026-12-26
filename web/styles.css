@@ -678,40 +678,50 @@ body {
   top: 511px;
 }
 
-/* The ending. The map's window: --shut goes from 1 (the line of the main street, --street of its height down) to 0 (open).
-   What reaches below the screen while a phone's bar shows is cut off by --more, 0 or less. */
+/* The ending. The map's window. It is larger than its place at the right, for while it swings into it. What reaches below the screen while a phone's bar shows is cut off by --more, 0 or less. */
 .town {
   position: absolute;
-  left: calc(var(--s) * -1px);
-  right: calc(var(--s) * -1px);
+  left: calc(var(--town-left) * 1px);
+  right: calc(var(--s) * -1px - 160px);
   top: calc(var(--town-top) * 1px);
   height: calc((var(--town-tall) + var(--b, 0)) * 1px);
   overflow: hidden;
   background: #f7efdc;
-  clip-path: inset(calc(var(--shut, 1) * var(--street) * var(--town-tall) * 1px) 0 calc((var(--shut, 1) * (1 - var(--street)) * var(--town-tall) - var(--more, 0)) * 1px));
+  clip-path: inset(0 0 calc(var(--more, 0) * -1px) 0);
+  transform-origin: 0 100%;
   will-change: transform;
 }
 
 /* The map itself, moved by its top left corner. It is cut down to what can come into sight, which is less on a phone: a large
    sheet costs memory. --left and --above are what is cut off there. */
 .peta {
-  --left: 0px;
+  --left: 1000px;
   --above: 0px;
   position: absolute;
   left: var(--left);
   top: var(--above);
-  width: 4000px;
-  height: 1200px;
+  width: 3000px;
+  height: 1300px;
   overflow: hidden;
   transform-origin: calc(var(--left) * -1) calc(var(--above) * -1);
   will-change: transform;
 }
 
-.peta img {
+.peta > img {
   position: absolute;
   left: calc(var(--left) * -1);
   top: calc(var(--above) * -1);
   max-width: none;
+  user-select: none;
+}
+
+/* A place on it, counted from its sign. */
+.place {
+  left: calc(var(--left) * -1);
+  top: calc(var(--above) * -1);
+}
+
+.place img {
   user-select: none;
 }
 
@@ -758,98 +768,92 @@ body {
   font-weight: 700;
 }
 
-.sticker {
-  z-index: 0;
+/* The letters come up from behind the map's top edge, and at the same height beside it. */
+.visit-word {
+  clip-path: polygon(-1000px -500px, 2440px -500px, 2440px calc(var(--town-top) * 1px), -1000px calc(var(--town-top) * 1px));
 }
 
-.sticker .picture {
-  position: absolute;
-  inset: -75px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 8px solid var(--paper);
-  border-radius: 50%;
-  text-decoration: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: manipulation;
-  pointer-events: auto;
-  cursor: grab;
-}
-
-.sticker.is-held .picture {
-  cursor: grabbing;
-}
-
-/* Off the page it throws a shadow, drawn once and only faded. */
-.sticker::before {
-  content: "";
-  position: absolute;
-  inset: -66px -66px -90px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(23, 18, 12, 0.5), rgba(23, 18, 12, 0.36) 78%, transparent);
-  opacity: var(--off, 0);
-}
-
-.sticker b {
-  margin-top: 6px;
-  font: 900 66px / 0.82 var(--display);
-  font-variation-settings: "wdth" 90;
-}
-
-#sticker-1 b {
-  font-size: 48px;
-  font-variation-settings: "wdth" 50;
-}
-
-.sticker .picture span {
-  margin-top: 6px;
-  color: var(--paper);
-  font-size: 14px;
-  font-weight: 700;
-}
-
+/* The ending's left column, as tall as the map: the address level with the map's top, and the hours above the big button. */
 .visit {
   position: absolute;
-  left: var(--edge);
+  left: var(--left);
+  top: calc(var(--town-top) * 1px);
   bottom: 40px;
   z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
+  display: grid;
+  grid-template:
+    "where where" auto
+    "address way" auto
+    ". ." 1fr
+    "when social" auto
+    "times times" auto
+    "go go" auto
+    / minmax(0, 1fr) auto;
+  width: calc(var(--town-left) * 1px - 48px - var(--left));
   color: var(--ink);
+  --left: calc(40px - var(--e, 0) * 1px);
 }
 
-.visit dl {
-  display: flex;
-  gap: 36px;
-  margin: 0 28px 0 0;
+.visit :is(dl, dl > div) {
+  display: contents;
+}
+
+/* What pops up waits behind the lower edge of its slot. */
+.slot {
+  display: inline-block;
+  overflow: hidden;
+  overflow: clip;
+  white-space: nowrap;
+}
+
+.slot > span {
+  display: inline-block;
+  transform-origin: 0 100%;
+  will-change: transform;
 }
 
 .visit dt {
+  grid-area: when;
   font-size: 17px;
   font-weight: 500;
+  line-height: 1.4;
+}
+
+.visit .spot dt {
+  grid-area: where;
 }
 
 .visit dd {
-  width: max-content;
-  max-width: 330px;
-  margin: 4px 0 0;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.25;
+  margin: 0;
 }
 
-.visit .go {
-  width: auto;
-  min-width: 300px;
-  margin: 0;
-  padding: 0 34px;
-  text-align: center;
-  text-decoration: none;
-  white-space: nowrap;
+.visit .way {
+  grid-area: way;
+  align-self: end;
+}
+
+.visit .address {
+  grid-area: address;
+  position: relative;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.visit .hours dd {
+  grid-area: times;
+  margin-bottom: 30px;
+}
+
+/* They come out from under the map's edge. */
+.times {
+  position: relative;
+  display: block;
+  height: 0.69em;
+  margin-top: 12px;
+  font: 900 100px / 0.82 var(--display);
+  clip-path: inset(-0.3em -12px -0.3em -100vw);
 }
 
 .visit .route {
@@ -857,7 +861,47 @@ body {
   padding: 0 30px;
   border-radius: 34px;
   font-size: 22px;
-  line-height: 64px;
+  line-height: 56px;
+}
+
+.social {
+  grid-area: social;
+  align-self: end;
+  display: flex;
+  gap: 24px;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.social a {
+  margin: -14px 0;
+  padding: 14px 0; /* room for a finger */
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.social .slot > span {
+  padding-bottom: 5px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.social a:focus-visible {
+  outline-offset: -10px;
+}
+
+.social a:hover {
+  color: #e5200f;
+}
+
+.visit .go {
+  grid-area: go;
+  margin: 0;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 /* An unpaid order, above the list on a phone; on a wide window across from it, over the shop's details. */
@@ -1132,12 +1176,8 @@ body {
 }
 
 /* On a small laptop a unit is well under a pixel: the smallest type never gets smaller than 12 px there. */
-.stage:not(.is-narrow) :is(.price small, .tag button, .lead .hint, .shop dt, .visit dt, .sticker span, .beside, .review figcaption) {
+.stage:not(.is-narrow) :is(.price small, .tag button, .lead .hint, .shop dt, .visit dt, .beside, .review figcaption) {
   font-size: max(var(--least), 12px / var(--u));
-}
-
-.stage .sticker span {
-  --least: 14px;
 }
 
 .stage :is(.price small, .tag button) {
@@ -1302,7 +1342,7 @@ body {
   font-size: calc(34px - 6px * min(1, 2 * var(--tight))); /* on one line, or it reaches the list */
 }
 
-/* On a phone: the address with the way there beside it, the hours, and the big button next to the bag. */
+/* On a phone the same rows stand under the map, and the big button next to the bag. */
 .is-narrow .peta {
   --left: 1140px;
   --above: 100px;
@@ -1311,47 +1351,56 @@ body {
 }
 
 .is-narrow .visit {
-  bottom: 48px;
+  top: auto;
   right: var(--edge);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 24px 20px;
-}
-
-.is-narrow .visit dl {
-  display: contents;
+  bottom: 48px;
+  grid-template:
+    "where way" auto
+    "address way" auto
+    ". ." 34px
+    "when social" auto
+    "times times" auto
+    "go go" auto
+    / minmax(0, 1fr) auto;
+  width: auto;
 }
 
 .is-narrow .visit dt {
   font-size: 27px;
 }
 
-.is-narrow .visit dd {
-  width: auto;
-  max-width: none;
-  margin-top: 6px;
-  font-size: 34px;
+.is-narrow .visit .address {
+  font-size: 40px;
+}
+
+.is-narrow .visit .way {
+  align-self: center;
+}
+
+.is-narrow .visit .hours dd {
+  margin-bottom: 26px;
+}
+
+.is-narrow .social {
+  gap: 28px;
+  font-size: 29px;
+}
+
+.is-narrow .social a {
+  margin: -24px 0;
+  padding: 24px 0;
 }
 
 .is-narrow .visit .route {
-  grid-area: 1 / 2;
+  margin: 0;
   padding: 0 40px;
   border-radius: 42px;
   font-size: 32px;
   line-height: 78px;
 }
 
-.is-narrow .visit .hours {
-  grid-area: 2 / 1 / auto / span 2;
-}
-
 .is-narrow .visit .go {
-  grid-area: 3 / 1 / auto / span 2;
-  justify-self: start;
   width: 500px;
-  margin-top: 4px;
-  padding: 0;
   font-size: 34px;
   line-height: 104px;
 }

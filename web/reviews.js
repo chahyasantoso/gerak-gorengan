@@ -1,9 +1,8 @@
 // Behind the cart: BIKIN NAGIH, as big as the page, rising from below the screen. Then the customers'
 // words scroll up past it like an ordinary page, one unit for each unit scrolled, while the cart stays.
 import { clamp, kick } from "gerak/moves";
-import { GEROBAK, MAMPIR, PILE, PRAISE, REVIEWS, REVIEWS_AT, REVIEW } from "./content.js";
+import { GEROBAK, MAMPIR, PILE, PRAISE, REVIEWS, REVIEWS_AT, REVIEW, WIPED } from "./content.js";
 import { praiseLine, reviewX } from "./layout.js";
-import { WIPED } from "./mampir.js";
 import { smooth } from "./opening.js";
 
 const letterAt = (j) => GEROBAK + 84 + j * 4; // the word starts up while the camera is still backing away
