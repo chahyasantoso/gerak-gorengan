@@ -2,7 +2,8 @@
 import { Refusal } from "./refusal.js";
 
 const HOUR = 60 * 60 * 1000;
-export const UNANSWERED = 3 * HOUR; // after which an order that nobody confirmed is cancelled
+export const UNDECIDED = 1 * HOUR; // after which an order is cancelled that has no way to pay yet
+export const UNANSWERED = 3 * HOUR; // and one that the seller has not accepted
 export const UNCOLLECTED = 2 * HOUR; // after which an order that is ready counts as finished
 
 // The steps, and the field that keeps when each was taken.
@@ -27,6 +28,7 @@ export function newOrder({ id, desk, items, now }) {
     total: items.reduce((sum, item) => sum + item.count * item.price, 0),
     status: "waiting",
     createdAt: now,
+    atCartAt: null,
     acceptedAt: null,
     readyAt: null,
     endedAt: null,
@@ -36,9 +38,13 @@ export function newOrder({ id, desk, items, now }) {
   };
 }
 
+// When an order that waits is cancelled by itself, or null.
+export const cancelsAt = ({ status, createdAt, atCartAt }) => (status === "waiting" ? createdAt + (atCartAt ? UNANSWERED : UNDECIDED) : null);
+
 // The order as it is now: time alone ends one that nobody answers or collects.
 export function settled(order, now) {
-  if (order.status === "waiting" && now >= order.createdAt + UNANSWERED) return step(order, "cancel", order.createdAt + UNANSWERED);
+  const end = cancelsAt(order);
+  if (end !== null && now >= end) return step(order, "cancel", end);
   if (order.status === "ready" && now >= order.readyAt + UNCOLLECTED) return step(order, "finish", order.readyAt + UNCOLLECTED);
   return order;
 }
@@ -57,8 +63,8 @@ export function moneyOf(order, payments) {
   return { paid: due > 0 && kept >= due, owed: Math.max(0, kept - due) };
 }
 
-// All a seller can do. Each takes the order, its money and the time, and returns the changed order.
-const ACTIONS = {
+// All that each can do. An action takes the order, its money and the time, and returns the changed order.
+const SELLER = {
   accept: (order, money, now) => step(order, "accept", now),
   ready: (order, money, now) => step(order, "ready", now),
   finish: (order, money, now) => step(order, "finish", now),
@@ -73,16 +79,28 @@ const ACTIONS = {
     return { ...order, refunded: order.refunded + money.owed };
   },
 };
+const CUSTOMER = {
+  atCart(order, money, now) {
+    if (order.status !== "waiting" || order.atCartAt) throw new Refusal("conflict", "already chosen");
+    return { ...order, atCartAt: now };
+  },
+  // Until it is in the wok.
+  cancel(order, money, now) {
+    if (order.status !== "waiting") throw new Refusal("conflict", `cancel while ${order.status}`);
+    return step(order, "cancel", now);
+  },
+};
+const ACTIONS = { seller: SELLER, customer: CUSTOMER };
 
-export function act(name, order, payments, now) {
-  if (!Object.hasOwn(ACTIONS, name)) throw new Refusal("invalid", "action");
-  return ACTIONS[name](order, moneyOf(order, payments), now);
+export function act(role, name, order, payments, now) {
+  if (!Object.hasOwn(ACTIONS[role], name)) throw new Refusal("invalid", "action");
+  return ACTIONS[role][name](order, moneyOf(order, payments), now);
 }
 
-export function possible(order, payments, now) {
-  return Object.keys(ACTIONS).filter((name) => {
+export function possible(role, order, payments, now) {
+  return Object.keys(ACTIONS[role]).filter((name) => {
     try {
-      return Boolean(act(name, order, payments, now));
+      return Boolean(act(role, name, order, payments, now));
     } catch {
       return false;
     }

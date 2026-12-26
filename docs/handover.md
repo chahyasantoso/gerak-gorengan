@@ -7,10 +7,37 @@ scene plan, and the unbaked bag, cart and chilli pictures. All of it is in git a
 
 **2026-12-22: the site was restarted in `web/`** with a new, approved direction (flat spanduk colors, huge type the
 gorengan knock around). Built there so far: the wok opening, the menu of six, the chilli section, the
-pile with the paper bag, the zoom out to the cart (`gerobak.js`), and the end with
-the order (`bungkus.js`). The shop's WhatsApp number, address and hours are in `web/menu.json`: fillers, like the prices and reviews (the user decides them later; the number is null). The layout fits any window from 4:3 to ultrawide; narrower than 0.9 (width / height) it uses the phone layout (`layout.js`). Behind the cart stands BIKIN NAGIH, and filler reviews scroll up past it like a normal page (`reviews.js`, `REVIEWS` in `content.js`). A tap on the bag slides the Bungkus section itself in from the right over the whole screen (`panel.js` opens and closes it, `bungkus.js` moves both ways in). The list has one row for each kind: a tap on a row makes its gorengan jump out of the bag, come close and drop back in (`show` in `page.js` and `pile.js`); the X at its end takes one piece out, which jumps out of the bag and is gone (`takeOut`, `leave`). "+ Ambil gorengan lagi" under the rows goes to the pile (the user chose this on 2026-12-24). In the Bungkus section the bag opens nothing. The pasar malam photo (`img/market.webp`) is a full-width strip behind the cart, with the page's pink above and below it (`strip` and `market` in `gerobak.js`, its height in `layout.js`). The cart is drawn in two layers with the heaps between them. The page loads `web/vendor/gerak.browser.js`, gerak's own build (of 2026-12-24, gerak PR 54). To update it, run `npm run build` in gerak and copy `dist/gerak.browser.js` over it. For smoothness on phones, what moves has its own browser layer, shadows and masks are baked into the pictures (`*-lit.webp`, `cart-inside.webp`, `cart-front.webp`), and the cart and market are drawn ahead once the page rests at the pile, too faint to see (`tendMarket` in `page.js`, with gerak's `drawing`). On a phone each stretch has its own scroll length (`travel.js`; `v` in the code stays the same), and in the menu one swipe moves one gorengan: scroll snapping with a stop at each, and one tall stop before and one after the menu so the rest scrolls freely. A swipe over a gorengan always scrolls there; a finger that rests on it for 220 ms picks it up, and the picture follows a finger sooner than a wheel (`touch` in `motion.js`). `?rekam` in the address turns on a recorder of slow frames (`rekam.js`). New gerak findings go in [gerak-feedback.md](gerak-feedback.md), "Round 2".
+pile with the paper bag, the zoom out to the cart (`gerobak.js`), the ending MAMPIR! (`mampir.js`, see below), and Bungkus, the page with
+the order (`bungkus.js`). The shop's phone number (not shown now), address and hours are in `web/menu.json`: fillers, like the prices and reviews (the user decides them later; the number is null). The layout fits any window from 4:3 to ultrawide; narrower than 0.9 (width / height) it uses the phone layout (`layout.js`). Behind the cart stands BIKIN NAGIH, and filler reviews scroll up past it like a normal page (`reviews.js`, `REVIEWS` in `content.js`). A tap on the bag slides Bungkus in from the right over the whole screen (`panel.js` opens and closes it, `bungkus.js` moves it). The list has one row for each kind: a tap on a row makes its gorengan jump out of the bag, come close and drop back in (`show` in `page.js` and `pile.js`); the X at its end takes one piece out, which jumps out of the bag and is gone (`takeOut`, `leave`). "+ Ambil gorengan lagi" under the rows goes to the pile (the user chose this on 2026-12-24). The pasar malam photo (`img/market.webp`) is a full-width strip behind the cart, with the page's pink above and below it (`strip` and `market` in `gerobak.js`, its height in `layout.js`). The cart is drawn in two layers with the heaps between them. The page loads `web/vendor/gerak.browser.js`, gerak's own build (of 2026-12-24, gerak PR 54). To update it, run `npm run build` in gerak and copy `dist/gerak.browser.js` over it. For smoothness on phones, what moves has its own browser layer, shadows and masks are baked into the pictures (`*-lit.webp`, `cart-inside.webp`, `cart-front.webp`), and the cart and market are drawn ahead once the page rests at the pile, too faint to see (`tendMarket` in `page.js`, with gerak's `drawing`). On a phone each stretch has its own scroll length (`travel.js`; `v` in the code stays the same), and in the menu one swipe moves one gorengan: scroll snapping with a stop at each, and one tall stop before and one after the menu so the rest scrolls freely. A swipe over a gorengan always scrolls there; a finger that rests on it for 220 ms picks it up, and the picture follows a finger sooner than a wheel (`touch` in `motion.js`). `?rekam` in the address turns on a recorder of slow frames (`rekam.js`). New gerak findings go in [gerak-feedback.md](gerak-feedback.md), "Round 2".
 
-**The floating bag** (the user chose this version on 2026-12-23). Until the end the bag is an icon at the bottom right (about 70 px wide on a laptop, 65 on a phone) with only the number of pieces on it, 0 when empty, on a white disc that its top pokes out of (`FLOAT` in `content.js`, `bagFloat` in `layout.js`, `disc` in `pile.js`). At Bungkus it grows and the disc closes. On a short phone Bungkus has a tighter list and a lower word, so that the bag fits between them (`tight` in `layout.js`, `--tight` in `styles.css`), and the bag may cover much of the word, which the user finds fine (2026-12-24). The gorengan, the chillies and the bitten bakwan drift softly after the cursor, as the circle in motion5's `yuzu` piece does (same spring), after a swiping finger, and as a phone is tilted or shaken (`lookAt` in `page.js` and `motion.js`, on the `.drift` layers); a tilt only works on https or localhost, and Brave may block it. The menu's price stands above its story at the left, and SATU CABE. ends earlier on a computer, to keep clear of it. A tap on it slides Bungkus in from the right over the whole screen, from anywhere before the end, with an X at its top right (`only` in `bungkus.js`). "Ambil gorengan lagi" goes to the pile without a cut: the page jumps there under the lime, which then slides away (`toPile` in `page.js`; at the end of the page the panel first takes that section's place unseen). The page does not scroll while the panel is open (`panel.js`, `.has-panel` in `styles.css`).
+**The floating bag** (the user chose this version on 2026-12-23). The bag is an icon at the bottom right, to the end of the page (about 70 px wide on a laptop, 65 on a phone) with only the number of pieces on it, 0 when empty, on a white disc that its top pokes out of (`FLOAT` in `content.js`, `bagFloat` in `layout.js`, `disc` in `pile.js`). At Bungkus it grows and the disc closes. On a short phone Bungkus has a tighter list and a lower word, so that the bag fits between them (`tight` in `layout.js`, `--tight` in `styles.css`), and the bag may cover much of the word, which the user finds fine (2026-12-24). The gorengan, the chillies and the bitten bakwan drift softly after the cursor, as the circle in motion5's `yuzu` piece does (same spring), after a swiping finger, and as a phone is tilted or shaken (`lookAt` in `page.js` and `motion.js`, on the `.drift` layers); a tilt only works on https or localhost, and Brave may block it. The menu's price stands above its story at the left, and SATU CABE. ends earlier on a computer, to keep clear of it. A tap on it slides Bungkus in from the right over the whole screen, from anywhere, with an X at its top right. "Ambil gorengan lagi" goes to the pile without a cut: the page jumps there under the lime, which then slides away (`toPile` in `page.js`). The page does not scroll while the panel is open (`panel.js`, `.has-panel` in `styles.css`).
+
+**The ending, MAMPIR!** (2026-12-26). The user's words on the trial: "it needs different ending... rn it is bungkus. maybe something like a map
+location, keterangan buka, links to socmed, buttons for ordering, existing orders?" They approved a sketch of it. Built with simulated tests and
+still pictures only. The user tried it on a preview page the same day and said "Looks right", of the ending and, later, of the new menu.
+
+- **The way in:** `MAMPIR` (2170) to `PARKED` to `TOTAL` in `content.js`. The cart rolls off to the left with yellow behind it, a street opens on the map, and the cart rolls in from the
+  right, small, to its place. It is one and the same cart: `wayAt` in `mampir.js` says where its wheel is and how large it is, and changes sides while it is off the
+  screen; the camera (`cameraAt` in `gerobak.js`) moves cart and heaps by it. In a first version the camera backed away from the cart instead; the user
+  missed the slide ("i still like the gerobak being sliden by transition").
+- **Gorengan are picked only at the pile** (the user, 2026-12-26: "the gorengan pile tap must not be working other than pile section"). `tendPile` in `page.js`
+  switches the heaps and prices off (`inert`) outside `PILE + 40` to `GEROBAK`, so a touch on the parked cart only scrolls. A piece that is still held when the page leaves goes back to its heap.
+- **The map** is one picture, `web/img/peta.svg`, drawn by `web/make/peta.py` (needs `fonttools`, `brotli` and `shapely`). The user wants it to look like a real
+  map and not a sketch, of a place that is made up. Main streets, river and railway are drawn by hand in the script; it cuts the rest into blocks, plots and houses by itself, always the same way. The main street takes its name from
+  the address in `menu.json`, so draw the map again when that changes. It has nothing to do with the shop's real address; "Rute" (`routeOf` in `content.js`) asks Google Maps for the way to the address in `menu.json`.
+- **What stands in front** is made in `ending.js`: address, hours, the sign, one big button and the stickers. The button is the bag when something
+  is in it, else the newest running order, else a start at the pile.
+- **The sign** sways by itself (`wind` in `mampir.js`), only while it can be seen. It goes by `hours` in `menu.json`, in `hours.timeZone`, never by the visitor's clock (`hours.js`). It looks again every 15 seconds. It also knows days off and
+  closing after midnight.
+- **The stickers** (`stickers.js`) come from `socials` in `menu.json`. Their accounts are fillers ("@namaakun") and their links go to the
+  networks' front pages, until the user gives the real ones: change `account` and `url`, and build. They use the site's own dragging (`draggable` in `page.js`), so a swipe over one scrolls, and a
+  sideways pull or a finger that rests picks it up. The throw is a small move of its own (`slide`), which can be read at any time and always ends on
+  the screen. gerak's newer `createHand` and `drag` were left for the day the whole site moves to that version.
+- **Heights:** when a phone's bar hides, the map keeps its top edge and its foot goes along with the screen's (`--more`), so nothing jumps.
+
+**The ticket of an unpaid order** (2026-12-26, also the user's wish) stands above the list in Bungkus: `unpaid.js`. It is a link to the order's page, or to
+Pesanan when there are several. `shared/running.js` is the one place that asks the server how this phone's orders stand; the ticket, the ending's button
+and the menu listen to it. The time it cancels itself comes from the server (`cancelsAt` in `server/src/rules/order.js`), so page and server cannot disagree. No change to the database.
 
 **The loading screen** (2026-12-24, asked for by the user: at first the site showed only once everything was there; since the same day it waits for the opening only). It is written into `web/index.html` itself, with a
 small cut of the Anybody font inside, so that it shows before any other file has come in: SABAR, LAGI DIGORENG, and a pale bakwan that turns
@@ -22,12 +49,12 @@ come with the site (`web/font/`), not from Google. In `index.html` the import ma
 line there.
 
 **Without JavaScript** (2026-12-24, asked for by the user: the site must also work without it, and be as it was with it).
-`web/index.html` holds two pages. `.polos` is the plain page: the whole site as ordinary HTML and CSS, with an order form that
-opens WhatsApp. A small script in the head puts `js` on `<html>` when the browser can run the site proper; only then do the
+`web/index.html` holds two pages. `.polos` is the plain page: the whole site as ordinary HTML and CSS. Since the
+order flow of 2026-12-24 (evening) you cannot order from it: it says so, and shows the menu, prices, address and hours. A small script in the head puts `js` on `<html>` when the browser can run the site proper; only then do the
 loading screen, the modules and the animated site come. The plain page is removed once the site opens. When a script fails,
 the loading screen offers "Lihat menunya" beside "Coba lagi", which shows the plain page. `?polos` in the address shows it too.
 
-**The shop's content is `web/menu.json`**: names, stories, prices (plain numbers), reviews, address, hours. `content.js` has the
+**The shop's content is `web/menu.json`**: names, stories, prices (plain numbers), reviews, address, hours, social accounts. `content.js` has the
 design. After a change in `menu.json`, or to a color or word in `content.js`, run `node web/make/build.mjs`. It writes `menu.js` (what
 the modules read) and the parts of `index.html` between the `isi:` marks; do not edit those by hand. The page itself is made by
 `render(html, menu)` in `web/make/render.js`, which only handles strings, so that a server can call it when a dashboard comes.
@@ -45,13 +72,41 @@ showed the list, the total and the order button cut off. An app's own browser (W
 leaves out the blocks that do not fit. Start Chromium with `--force-gpu-mem-available-mb=56` to see the same thing. So when the panel opens,
 the cart and market that were drawn ahead give their memory back, and what lies under the lime is hidden once it is covered (`slide`,
 `tendMarket` and `cover` in `page.js`, all with `drawing` of gerak's DOM writer, which owns the inline `visibility`: the page hides with the
-class `.is-unseen`); the end's lime is hidden while it waits beside the screen. With 40 MB the list is whole.
+class `.is-unseen`); the lime of Bungkus is hidden while it waits beside the screen. With 40 MB the list is whole.
 After closing, the pile still has holes below about 56 MB. Do not take the list's browser layer away: that flickered on the phone.
 
 **Measuring.** Lighthouse takes the loading screen for the page, so do not go by its LCP. The site marks when it opens itself:
 `performance.getEntriesByName("situs-terbuka")[0].duration`, also under "User Timing" in Lighthouse and DevTools. Run Lighthouse on
 `?polos` for the plain page. On 2026-12-24, simulated phone with a 4x slower processor, until the loading screen was gone: slow 4G
 (1.6 Mbit/s) 16.0 s before and 6.4 s after, 4G (9 Mbit/s) 5.7 s and 3.8 s.
+
+## Ordering, as in an app
+
+Asked for by the user on 2026-12-24 ("like the KFC app"), without WhatsApp for now ("it may come back later").
+
+- **Pages:** the story `/`, the bag `/bungkus`, one order `/p/<id>` and the phone's own orders `/pesanan`.
+- **Bungkus is a page, but lives in the story's document.** The bag and the menu open it as a panel. Since 2026-12-26 the scroll no longer comes by it: the story ends at MAMPIR!.
+  `web/route.js` keeps the address in step with what is seen, and "back" closes the panel. `web/_redirects` serves `/bungkus`.
+- **"Pesan"** (`send` in `page.js`, `web/ordering.js`) makes a random id, saves the order, empties the bag and opens the order's page. A
+  second try after a lost signal sends the same id, so that it stays one order.
+- **There are no accounts.** The phone remembers its bag and its last 20 orders (`web/shared/phone.js`, localStorage). Whoever has
+  the link of an order can see it, pay it and cancel it.
+- **How to pay** is chosen on the order's page. QRIS sends the order to the wok at once; "Bayar di gerobak" waits for the seller's
+  "Terima". Until one of them is chosen the order is not certain: the dashboard keeps it in a closed list, "Belum pasti", without a
+  sound, and it is cancelled after an hour. One that the seller does not answer is cancelled after three hours.
+- **The customer can cancel** until the order is accepted or paid (`possible` in `server/src/rules/order.js`, the one place with these rules).
+- **The menu** (`web/shared/nav.js`, `nav.css`; since 2026-12-26 an almost full-screen sheet, as the user asked) is on every page but the dashboard.
+  Only Pesanan shows a status (`statusOf` in `shared/words.js`), and only while an order is under way: the user wants none at the other links.
+  - It moves with CSS transitions of `transform` and `opacity` only. They can turn round halfway, run beside the page's own work and are allowed by the
+    order pages' security policy. The page behind is not shrunk, because a phone would have to draw much of it again: it gets darker and ink
+    closes in from both sides (`.nav-rest`).
+  - Opening it adds an entry to the browser's history, so that "back" closes it. A link takes that entry out again, or replaces it when it leads to another page.
+  - Parts of the story have an address, `/#ke-ambil` and `/#ke-mampir`, for the links from the order pages. `page.js` goes there before it shows, and
+    takes the end off the address. On the story itself the links jump under the sheet, which then goes up.
+  - The stripes' color follows the field behind them (`underMenu` in `page.js`). A new field needs nothing, unless its text color does not suit the stripes.
+- **Between the pages** the browser's own view transitions run (`web/shared/nav.css`). The pages' scripts have `blocking="render"`:
+  without it Chrome skips the transition.
+- The seller cannot reach a customer now, since there is no WhatsApp message and nobody is asked for a number.
 
 ## The server (orders, order page, dashboard)
 
@@ -60,10 +115,8 @@ Built on 2026-12-24 at the user's wish. Online at https://gorengan.chahya-santos
 database and one Durable Object class for live updates. The user's standing rules for it: security first, readable code, KISS,
 SOLID, DRY, clean architecture.
 
-- **How an order goes:** the site (`web/ordering.js`) makes a random id, puts its link in the WhatsApp message, and saves the order on
-  the side. WhatsApp never waits for the server; without a server the site works as before, with no link. The order's page is `/p/<id>`
-  (`web/order/`). The dashboard is `/contoh`, the open demo with sample orders, and `/dapur`, the seller's own (`web/desk/`). What both
-  screens share is in `web/shared/`.
+- **Its pages:** one order is `/p/<id>` (`web/order/`), the phone's orders are `/pesanan` (`web/pesanan/`). The dashboard is `/contoh`, the open demo with sample orders, and `/dapur`, the seller's own (`web/desk/`). What the
+  pages share is in `web/shared/`.
 - **Layers in `server/src/`,** each knows only those before it: `rules/` (what an order may do; no web, no database), `actions/` (what the
   system does), `connections/` (database, payment, live updates, login), `web/` (addresses, guards, headers). `index.js` puts
   them together.
@@ -82,7 +135,7 @@ SOLID, DRY, clean architecture.
 - **To open the real dashboard** (needs the user's yes): turn on Cloudflare Zero Trust, protect `/dapur` and `/api/dapur` with a self-hosted Access application by
   hostname and path (the Worker's own Access switch breaks WebSockets), fill in `ACCESS_TEAM` and `ACCESS_AUDIENCE`, set the secret `SELLERS`, and change
   `DESK` to `dapur` and `PAYMENT` to `""` or a real company. Then check that the login covers both addresses and leaves the rest
-  open, and that the order link opens from WhatsApp in the browser where the seller is logged in. The site's main page still has inline scripts, so its policy is looser
+  open. The site's main page still has inline scripts, so its policy is looser
   than that of the other two.
 
 ## Run it
@@ -98,7 +151,8 @@ gerak is the user's own library at `C:\Data\dev\gerak`, linked by npm (`"gerak":
 From `web/`: `npx gerak check motion.js check/motion.json`. From the repo root:
 `npx gerak check . web/index.html web/check/page.json --sheet <picture>`. Read the sheet as well as the report. The page check
 needs gerak with [PR 55](https://github.com/chahyasantoso/gerak/pull/55): an older one stops at the loading screen. When the
-timeline changes, the scroll steps in both files change too. `web/make/` has the Blender scripts of the bag, the strainer,
+timeline changes, the scroll steps in both files change too. The module check reports the cart, its heaps and the camera as jumping
+once at the ending: that is the cart changing sides, off the screen. `web/make/` has the Blender scripts of the bag, the strainer,
 the cart's wheel and the small green cabe rawit (`rawit.py`, which runs with `pip install bpy pillow`, no Blender needed).
 
 ## Flow (new pictures)
@@ -112,7 +166,8 @@ the cart's wheel and the small green cabe rawit (`rawit.py`, which runs with `pi
 
 ## Still open
 
-- Real reviews, prices, address, hours and WhatsApp number (now fillers), and the site's name.
+- Real reviews, prices, address, hours and social accounts (now fillers), and the site's name.
+- The user's verdict on the ticket of an unpaid order. MAMPIR! and the menu look right to them (2026-12-26, on a preview page), and they said yes to publishing it all with pull request 14.
 
 ## How the user works
 

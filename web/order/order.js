@@ -1,7 +1,9 @@
 // One order's page, /p/<id>. Whoever has the link sees the order; a seller who is logged in also gets buttons.
 import { call, saidOf } from "/shared/api.js";
 import { keepFresh, oneAtATime } from "/shared/live.js";
-import { STATUS } from "/shared/words.js";
+import { createNav } from "/shared/nav.js";
+import { bag } from "/shared/phone.js";
+import { STATUS, stageOf } from "/shared/words.js";
 import { createScene } from "./scene.js";
 import { writeTicket } from "./ticket.js";
 
@@ -19,16 +21,17 @@ function show(order) {
   const same = JSON.stringify(order) === JSON.stringify(shown);
   if (same) return;
   const first = !shown;
-  if (order.status !== shown?.status) {
-    document.body.dataset.status = order.status;
-    document.title = `${order.code}: ${STATUS[order.status]}. gorengan.`;
-    scene.show(order.status, order.items, first);
+  const stage = stageOf(order);
+  if (first || stage !== stageOf(shown)) {
+    document.body.dataset.status = stage;
+    document.title = `${order.code}: ${STATUS[stage]}. gorengan.`;
+    scene.show(stage, order.items, first);
     if (first) news("");
-    else $("step").textContent = `${STATUS[order.status]}.`; // for screen readers; everyone else sees it
+    else $("step").textContent = `${STATUS[stage]}.`; // for screen readers; everyone else sees it
   }
   shown = order;
   $("demo").hidden = order.desk !== "contoh";
-  writeTicket($("ticket"), order, { act, pay, payContoh, turn });
+  writeTicket($("ticket"), order, { act, choose, pay, payContoh, again, turn });
   // Once the code to pay has run out, the page asks for how things stand.
   clearTimeout(expiry);
   if (order.payment) expiry = setTimeout(refresh, Math.max(1_000, order.payment.expiresAt - Date.now() + 1_000));
@@ -58,7 +61,7 @@ const refresh = oneAtATime(async () => {
 function lost(error) {
   if (document.body.dataset.status !== "lost") scene.show("lost", [], true);
   document.body.dataset.status = "lost";
-  news(error.reason === "unknown" ? "Pesanan ini belum sampai atau linknya keliru. Tanya penjual lewat WhatsApp, ya." : saidOf(error));
+  news(error.reason === "unknown" ? "Pesanan ini tidak ada. Linknya keliru, atau pesanannya sudah lama." : saidOf(error));
 }
 
 async function change(path, body) {
@@ -73,8 +76,15 @@ async function change(path, body) {
   }
 }
 const act = (action) => change(`/api/${shown.desk}/orders/${id}`, { action });
+const choose = (action) => change(`/api/orders/${id}`, { action });
 const pay = () => change(`/api/orders/${id}/pay`, {});
 const payContoh = (reference, amount) => change("/api/bayar-contoh", { reference, amount });
+
+// The same gorengan, back in the bag.
+function again() {
+  bag.add(shown.items);
+  location.assign("/bungkus");
+}
 
 function turn() {
   seller = !seller;
@@ -82,6 +92,7 @@ function turn() {
   refresh();
 }
 
+createNav(document.querySelector(".top"), { behind: document.querySelectorAll("main, .mark") });
 await refresh();
 // On the real desk the login decides, so it is simply asked.
 if (shown?.desk === "dapur") {

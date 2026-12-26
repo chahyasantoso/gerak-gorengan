@@ -9,6 +9,11 @@ export const smooth = (a, b, v) => {
   const u = clamp((v - a) / (b - a), 0, 1);
   return u * u * (3 - 2 * u);
 };
+// Comes up past its place and settles back, for `u` from 0 to 1.
+export const overshoot = (u) => {
+  const left = clamp(u, 0, 1) - 1;
+  return 1 + 2.3 * left ** 3 + 1.3 * left ** 2;
+};
 
 // A smooth path through `stops`, read at any v.
 function path(stops) {

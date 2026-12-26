@@ -65,6 +65,13 @@ body {
   text-decoration: none;
 }
 
+/* The menu's stripes, at the end of the top line (nav.css). */
+.nav {
+  --nav-left: var(--edge);
+  position: relative;
+  margin: -2px 0;
+}
+
 /* A small paper tag, stuck on by hand. */
 .tag {
   padding: 5px 10px 6px;

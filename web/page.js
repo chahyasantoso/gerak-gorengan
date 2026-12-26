@@ -12,15 +12,22 @@ import {
 } from "gerak/dom";
 import { OPEN, SHUT } from "./bungkus.js";
 import { CRUMBS } from "./cabe.js";
-import { BAG, BUNGKUS, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, rupiah } from "./content.js";
+import { BAG, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, MAMPIR, PARKED, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, TOTAL, VISIT, rupiah } from "./content.js";
+import { makeTown, makeVisit } from "./ending.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
 import { allIn, inTurn, leave, pictureReady, pictureUrl } from "./loading.js";
 import { motion } from "./motion.js";
 import { createOrdering } from "./ordering.js";
 import { createPanel } from "./panel.js";
+import { BUNGKUS_PAGE, HOME, createRoute } from "./route.js";
+import { saidOf } from "./shared/api.js";
+import { busy } from "./shared/dom.js";
+import { bag as kept } from "./shared/phone.js";
+import { onRunning } from "./shared/running.js";
 import { QUICK_REST, REST, isPull } from "./touch.js";
 import { advance } from "./type.js";
+import { makeTicket } from "./unpaid.js";
 
 const track = document.getElementById("track");
 const stage = document.getElementById("stage");
@@ -173,13 +180,15 @@ const pick = make("h2", "word", pile);
 pick.style.color = PICK_WORD.ink;
 make("span", "sr", pick).textContent = "Ambil sendiri dari tumpukan";
 letters(pick, PICK_WORD.text, "pick");
-mark(pile, "mark-pile");
 // The big word behind the cart.
 const praise = make("section", "item", pile, "praise");
 const nagih = make("h2", "word", praise);
 nagih.style.color = PRAISE.ink;
 make("span", "sr", nagih).textContent = "Bikin nagih";
 letters(nagih, PRAISE.word, "praise");
+// The ending's yellow, its word and the map come in behind the cart.
+const { word: mampirWord } = makeTown({ make, letters, parent: pile, onLoad: (img, src) => later.push(() => ((img.src = src), pictureReady(img))) });
+mark(pile, "mark-pile");
 // The cart's inside, behind the heaps, and its shadow on the floor.
 const [x0, y0, x1, y1] = CART.inside;
 const inside = make("div", "point cart", pile, "cart-back");
@@ -191,15 +200,6 @@ const heaps = HEAPS.map((heap) => {
   picture(`heap-${heap.id}`, el, "", null, heap.w, heap.w * heap.tall, -heap.w / 2, -heap.w * heap.tall);
   return el;
 });
-
-// The end's lime and its word lie behind the cart. As a panel over the page they come to the front
-// (see .has-panel in styles.css).
-const ground = make("section", "item over ground-floor", stage);
-const lime = make("div", "field is-round", ground, "field-bungkus");
-lime.style.background = CLOSE.field;
-const close = make("div", "word title", ground);
-close.style.color = CLOSE.ink;
-letters(close, CLOSE.text, "close");
 
 // The bakwan of the chilli section falls onto its heap, so it lies above both.
 const bite = make("div", "point", make("div", "plate", stage), "bite");
@@ -243,6 +243,17 @@ REVIEWS.forEach((r, k) => {
   make("figcaption", "", card).textContent = r.name;
 });
 
+// The ending, in front of the cart. What its buttons do is further down.
+const visit = makeVisit({ make, stage, on: { pick: () => toPile(), open: () => openBag(true), turns: (half) => input.turnSign(half) } });
+
+// Bungkus: its lime and its word, over all of the above; then the bag, and over that the rest of it.
+const ground = make("section", "item over ground-floor", stage);
+const lime = make("div", "field is-round", ground, "field-bungkus");
+lime.style.background = CLOSE.field;
+const close = make("div", "word title", ground);
+close.style.color = CLOSE.ink;
+letters(close, CLOSE.text, "close");
+
 // The bag, back to front: its back, the pieces in it, its front with the total. A flying piece is
 // above them all until it drops in.
 const room = make("div", "plate bags", stage, "bags");
@@ -264,7 +275,7 @@ const shut = make("button", "shut", stage, "shut");
 shut.type = "button";
 shut.setAttribute("aria-label", "Tutup");
 shut.inert = true;
-// The end: the shop's details, the list, the button.
+// The rest of Bungkus: the shop's details, the ticket of an unpaid order, the list, the buttons.
 const end = make("section", "item over end", stage, "bungkus");
 make("h2", "sr", end).textContent = "Bungkus";
 mark(end, "mark-bungkus");
@@ -274,11 +285,13 @@ make("dd", "", shop).textContent = SHOP.address;
 make("dt", "", shop).textContent = "Buka";
 make("dd", "", shop).textContent = SHOP.hours;
 const receipt = make("div", "receipt", end, "receipt");
+const tellTicket = makeTicket({ make, parent: receipt, onChange: (shown) => stage.classList.toggle("has-ticket", shown) });
 const rows = make("ul", "", receipt);
 const more = make("a", "more", receipt); // under the list, back to the pile
 more.href = "#pile";
 const sum = make("p", "sum", receipt);
-const order = make("a", "order", receipt);
+const order = make("button", "order", receipt);
+order.type = "button";
 const top = make("a", "home", stage); // over the shop's name, which every section has in its own colour
 top.href = "#buka";
 top.setAttribute("aria-label", "Gorengan, kembali ke atas");
@@ -315,7 +328,6 @@ const set = (word, { size, top }) => {
 };
 function place(inPanel) {
   stage.classList.toggle("has-panel", inPanel);
-  if (!inPanel) stage.classList.remove("is-stand-in");
 }
 // A swipe on a phone stops at each gorengan. A stop taller than the screen can be scrolled freely, so the
 // first reaches back over the whole opening, and the last on to the end of the page.
@@ -358,6 +370,10 @@ function measure() {
   stage.style.setProperty("--strip-bottom", String(L.strip.bottom));
   set(pick, L.pick);
   set(close, L.close);
+  set(mampirWord, L.visit);
+  stage.style.setProperty("--town-top", String(L.town.top));
+  stage.style.setProperty("--town-tall", String(L.town.bottom - L.town.top));
+  stage.style.setProperty("--street", String((L.town.cart.foot - L.town.top) / (L.town.bottom - L.town.top)));
   stage.style.setProperty("--tight", String(L.tight ?? 0));
   HEAPS.forEach((heap, i) => (heaps[i].style.zIndex = rowOf(heap, spread)));
   stage.style.setProperty("--u", String(unit));
@@ -365,6 +381,8 @@ function measure() {
   stage.style.setProperty("--b", String(below));
   stage.style.setProperty("--s", String(side));
   stage.style.setProperty("--e", String(spread));
+  // The menu is as large as on the other pages, so it is no part of the stage.
+  stage.parentElement.style.setProperty("--u", String(unit));
   return true;
 }
 measure();
@@ -372,7 +390,7 @@ measure();
 // shifted, so the page is not laid out again. styles.css and motion.js ease it.
 const MIDDLE = 0.5;
 const followers = [
-  ...[...stage.querySelectorAll(".lead p, .copy, .beside, .receipt, .shop")].map((el) => [el, 1]),
+  ...[...stage.querySelectorAll(".lead p, .copy, .beside, .receipt, .shop, .visit")].map((el) => [el, 1]),
   ...[...stage.querySelectorAll(".item:not(.over) > .word, .rest, .food, .strip")].map((el) => [el, MIDDLE]),
 ];
 function followBar() {
@@ -433,7 +451,7 @@ function drawUnseen(how) {
   for (const [node, seen] of market) if (!seen) dom.drawing(node, how);
 }
 function tendMarket(wait = 200) {
-  if (now < PILE || now > BUNGKUS || panel.isOpen()) {
+  if (now < PILE || now > MAMPIR || panel.isOpen()) {
     clearTimeout(rest);
     drawUnseen("none");
   } else if (now < GEROBAK && unseen === "none") {
@@ -444,6 +462,28 @@ function tendMarket(wait = 200) {
     }, wait);
   }
 }
+// The menu's stripes are written in the color of the small text on the ground under them: that of the topmost one that has
+// reached their corner. The first is always there.
+const SMALL = { paper: true, ink: false }; // whether that is light
+const grounds = new Map([
+  [buka.querySelector(".field"), { light: SMALL.ink, there: true }],
+  ...ITEMS.map((it) => [nodes.get(`field-${it.id}`), { light: !it.text, there: false }]),
+  [nodes.get("field-cabe"), { light: SMALL.paper, there: false }],
+  ...["field-pile", "field-mampir", "field-bungkus"].map((name) => [nodes.get(name), { light: SMALL.ink, there: false }]),
+]);
+let nav = null; // the menu, once it is there
+const tone = () => nav?.classList.toggle("is-light", [...grounds.values()].findLast((its) => its.there).light);
+function underMenu(node, { x, rise }) {
+  const [cx, cy] = [1440 + side - 66, slow ? 72 : 54]; // where the stripes are
+  const tall = height + below;
+  // How far the round edge is behind its foremost point there (see .field in styles.css).
+  const behind = (r, off) => r * (1 - Math.sqrt(1 - Math.min(1, off / 2200) ** 2));
+  const there = rise === undefined ? x + behind(2600, tall / 2 - cy) < cx : tall + 20 - rise * (tall + 330) + behind(2200, cx - 720) < cy;
+  const its = grounds.get(node);
+  if (its.there === there) return;
+  its.there = there;
+  tone();
+}
 const onPage = {
   ...dom,
   write: (node, pose) => {
@@ -452,7 +492,8 @@ const onPage = {
       market.set(node, pose.opacity > 0);
       dom.drawing(node, pose.opacity > 0 ? "auto" : unseen);
     } else if (pose.opacity !== undefined) node.classList.toggle("is-unseen", pose.opacity === 0);
-    // The end's lime and its word wait beside the screen.
+    if (grounds.has(node)) underMenu(node, pose);
+    // The lime of Bungkus and its word wait beside the screen.
     if (node === lime) ground.style.visibility = pose.x < 1500 + side - 1 ? "" : "hidden";
     if (pose.bite !== undefined) node.classList.toggle("is-bitten", pose.bite > 0);
     if (pose.wdth === undefined) return dom.write(node, pose);
@@ -480,39 +521,57 @@ const scroll = scrollValue(engine, { section: track, span: "pin" });
 let scrolledAt = -Infinity;
 addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true });
 const gliding = () => performance.now() - scrolledAt < 100; // a finger that lands now only stops the page
+const route = createRoute({ isThere: () => panel.isOpen(), open: () => panel.set(true, started ? undefined : 0), close: () => panel.set(false) });
+let started = false; // the visitor can see the site
+let pickable = true; // the page is at the pile (tendPile)
+let picking = null; // what a pointer has there: { i, id, ..., name once it is off its heap }
 scroll.onChange(() => {
   // Its own share counts from the height seen now, so it would jump a little when a phone's bar comes or goes.
   const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
   input.scroll(v);
   now = v;
   tendMarket();
-  // The page stands still behind the panel, but its scrollbar can still be dragged: at the end this is no panel.
-  if (panel.isOpen() && v > BUNGKUS) openBag(false);
-  const there = v > PILE + 40;
-  stage.classList.toggle("at-pile", there);
-  pile.inert = prices.inert = !there || panel.isOpen(); // out of the tab order until it is on screen
-  // At the end the bag is on its own page already: there is nothing to open.
-  stage.classList.toggle("at-bungkus", v > BUNGKUS);
-
-  hit.inert = v > BUNGKUS || panel.isOpen();
-  end.inert = v < BUNGKUS + 150 && !panel.isOpen();
-  for (const button of tags) button.inert = v > GEROBAK;
+  stage.classList.toggle("at-pile", v > PILE + 40);
+  tendReach();
 });
+// What is not on screen is out of reach, also for the keyboard. Bungkus covers all but itself.
+function tendReach() {
+  const open = panel.isOpen();
+  pile.inert = prices.inert = open || now < PILE + 40;
+  visit.section.inert = open || now < PARKED;
+  end.inert = !open;
+  hit.inert = top.inert = open;
+  shut.inert = !open;
+  tendPile();
+}
+// Gorengan are picked only where the pile is the scene. Later the same heaps lie in the cart, and there a touch on them is
+// like one beside them: it scrolls.
+function tendPile() {
+  const can = now >= PILE + 40 && now <= GEROBAK;
+  if (can === pickable) return;
+  pickable = can;
+  for (const el of [...heaps, ...tags]) el.inert = !can;
+  if (can) return;
+  pile.classList.remove("can-pick");
+  if (picking) putBack(); // the page left with a piece still held
+}
 const topOf = (v) => (range * farOf(v, slow)) / lengthOf(slow);
+// The menu of another page sent the visitor to a part of the story: the page opens there, and forgets that it was asked to.
+const sent = { "#ke-ambil": PILED, "#ke-mampir": TOTAL }[location.hash];
+if (sent) {
+  history.replaceState(null, "", location.pathname + location.search);
+  scrollTo({ top: topOf(sent), behavior: "instant" });
+}
 const go = (v) => scrollTo({ top: topOf(v), behavior: reducedMotion() ? "auto" : "smooth" });
 const UNCOVER = 1100; // ms
 const toPile = (e) => {
-  e.preventDefault();
+  e?.preventDefault();
   if (Math.abs(now - PILED) <= 60) return openBag(false);
-  const covered = panel.isOpen() || now >= BUNGKUS + 150;
-  if (!covered || reducedMotion()) {
+  if (!panel.isOpen() || reducedMotion()) {
     openBag(false);
     return go(PILED);
   }
-  // Bungkus covers the screen, as a panel or at the end of the page, where the panel takes its place unseen. The page
-  // goes to the pile under it, and then it slides away.
-  stage.classList.toggle("is-stand-in", !panel.isOpen()); // without the panel's X, which the end does not have
-  panel.set(true, 0);
+  // Bungkus covers the screen: the page goes to the pile under it, and then it slides away.
   requestAnimationFrame(() => {
     scrollTo({ top: topOf(PILED), behavior: "instant" });
     requestAnimationFrame(() => requestAnimationFrame(() => panel.set(false, UNCOVER)));
@@ -522,12 +581,20 @@ top.addEventListener("click", (e) => {
   e.preventDefault();
   go(0);
 });
-more.addEventListener("click", (e) => more.target || toPile(e));
-order.addEventListener("click", (e) => {
-  if (!inBag.length) return toPile(e);
-  ordering.place(bagItems());
-  setTimeout(tell); // once the link has been followed
-});
+more.addEventListener("click", toPile);
+order.addEventListener("click", (e) => (inBag.length ? busy(order, send) : toPile(e)));
+// The bag becomes an order, and the page of that order takes over.
+async function send() {
+  order.textContent = "Sebentar...";
+  try {
+    const page = await placeOrder(bagItems());
+    kept.empty();
+    location.assign(page);
+  } catch (error) {
+    order.textContent = "Belum terkirim. Coba lagi";
+    news.textContent = saidOf(error);
+  }
+}
 
 // Drag a piece, or tap it. The point it was picked up by stays under the pointer. `restY` is where
 // the motion module counts the piece's y from. On a phone a finger that rests on the piece picks it up; where
@@ -576,10 +643,16 @@ function draggable(food, restY, on, pulls = () => false) {
   const keep = (e) => held?.free && e.cancelable && e.preventDefault(); // the page stays where it is
   picture.addEventListener("touchmove", keep, { passive: false });
   picture.addEventListener("contextmenu", (e) => held && e.preventDefault());
+  let droppedAt = -Infinity;
+  // A link that was dragged is not opened.
+  picture.addEventListener("click", (e) => e.timeStamp - droppedAt < 80 && e.preventDefault());
   const end = (e) => {
     clearTimeout(wait);
     if (!held) return;
-    if (held.moved || held.rested) on.drop();
+    if (held.moved || held.rested) {
+      droppedAt = e.timeStamp;
+      on.drop();
+    }
     if (held.moved || held.scrolls) {
       // It was dragged, or the page was.
     } else if (e.type === "pointerup") on.poke(Math.max(-1, Math.min(1, -held.dx / 200)));
@@ -621,6 +694,21 @@ strainer.addEventListener("touchmove", (e) => grips.forEach((grip) => grip.keep(
 strainer.addEventListener("contextmenu", (e) => foodUnder(e) !== undefined && e.preventDefault());
 strainer.addEventListener("click", (e) => foodUnder(e) === undefined && input.shake());
 draggable(bite, () => 0, { hold: input.holdBite, drop: input.dropBite, poke: input.pokeBite });
+visit.stickers.forEach((el, k) =>
+  draggable(el, () => 0, { hold: (x, y) => input.holdSticker(k, x, y), drop: () => input.dropSticker(k), poke: () => input.pressSticker(k) }, () => true),
+);
+// The sign swings away from a tap, and along with a finger or the cursor that brushes past it.
+let brushed = null;
+visit.sign.addEventListener("pointerenter", ({ clientX }) => (brushed = clientX));
+visit.sign.addEventListener("pointermove", ({ clientX }) => {
+  if (brushed === null || Math.abs(clientX - brushed) < 16) return;
+  input.swing(clientX > brushed ? -190 : 190);
+  brushed = null;
+});
+visit.sign.addEventListener("click", ({ clientX }) => {
+  const box = visit.sign.getBoundingClientRect();
+  input.swing(clientX < box.left + box.width / 2 ? -150 : 150);
+});
 // The food is alive: it drifts softly after the cursor wherever that is, after a finger while it swipes, and as a phone is
 // tilted or shaken. A browser tells of the last only on https (or localhost), and some never do.
 const lookAt = (x, y, quick) => now < PILE + 96 && input.lookAt(Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y)), quick);
@@ -645,15 +733,10 @@ chillies.forEach((el, k) =>
 // Picking. What is in the bag, oldest first: { name, i }.
 const inBag = [];
 let made = 0;
-const ordering = createOrdering(() => tell());
+const placeOrder = createOrdering();
 const bagItems = () => Object.fromEntries(ITEMS.map(({ id }, i) => [id, inBag.filter((p) => p.i === i).length]).filter(([, n]) => n));
 const priceOf = (i) => ITEMS[i].price;
-// Under the list: back to the pile, or once the bag was ordered, the order's page.
-function tellMore(ordered) {
-  more.textContent = ordered ? `Lihat pesanan ${ordered.code}` : "+ Ambil gorengan lagi";
-  more.href = ordered?.href ?? "#pile";
-  more.target = ordered ? "_blank" : "";
-}
+more.textContent = "+ Ambil gorengan lagi";
 function tell(message = "") {
   const total = inBag.reduce((sum, p) => sum + priceOf(p.i), 0);
   label.replaceChildren();
@@ -686,22 +769,11 @@ function tell(message = "") {
   make("span", "", sum).textContent = kinds.length ? "Total" : "Kantongnya masih kosong.";
   if (kinds.length) make("b", "", sum).textContent = rupiah(total);
   more.hidden = !kinds.length;
-  order.textContent = kinds.length ? "Pesan lewat WhatsApp" : "Ambil gorengan dulu";
-  const page = kinds.length ? ordering.pageOf(bagItems()) : null;
-  tellMore(page?.sent ? page : null);
-  if (kinds.length) {
-    const words = ["Halo, saya mau pesan gorengan:", ...kinds.map((k) => `${k.n} ${k.it.label.toLowerCase()}`), `Total ${rupiah(total)}`];
-    if (page) words.push(`Lihat pesanan: ${page.href}`);
-    order.href = `https://wa.me/${SHOP.phone ?? ""}?text=${encodeURIComponent(words.join("\n"))}`;
-    order.target = "_blank";
-    order.rel = "noopener";
-  } else {
-    order.href = "#pile";
-    order.removeAttribute("target");
-  }
+  order.textContent = kinds.length ? "Pesan" : "Ambil gorengan dulu";
+  visit.tell({ pieces: inBag.length });
+  kept.keep(bagItems());
   if (message) news.textContent = `${message} ${inBag.length} potong, ${rupiah(total)} rupiah.`;
 }
-tell();
 
 // Where a heap is seen now: its middle, and its size (1 at the pile, small in the cart).
 function heapSeen(i) {
@@ -752,6 +824,20 @@ function dig(p) {
   if (above) room.insertBefore(nodes.get(p.name), nodes.get(above.name));
   input.nest(p.name, p.i, inBag.length - 1 - at);
 }
+// Puts in the bag what the phone remembers, without a show: when the page opens, or is come back to from an order.
+function refill() {
+  const items = kept.items();
+  if (made && JSON.stringify(items) === JSON.stringify(bagItems())) return;
+  for (const p of inBag.splice(0)) if (!p.buried) forget(p, 0);
+  ITEMS.forEach(({ id }, i) => {
+    for (let n = items[id] ?? 0; n > 0; n--) inBag.push({ i, look: `${id}-${1 + (n % 3)}`, buried: true });
+  });
+  input.filled(inBag.length);
+  inBag.slice(-9).forEach(dig);
+  tell();
+}
+refill();
+addEventListener("pageshow", ({ persisted }) => persisted && refill());
 const lastOf = (i) => inBag.findLast((p) => p.i === i);
 // A tap on a line of the list: the last piece of that kind jumps out of the bag, comes close, and drops back in.
 const SHOWN = 1250; // ms
@@ -788,10 +874,13 @@ function takeOut(i) {
   // The list is written anew: the keyboard stays on the same line, or on what is left.
   (rows.querySelector(`[data-kind="${i}"]`) ?? rows.querySelector(".out") ?? order).focus({ preventScroll: true });
 }
-function openBag(to) {
-  if (to === panel.isOpen() || (to && now > BUNGKUS)) return;
-  if (to) scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
-  panel.set(to);
+function openBag(to, ms) {
+  if (to === panel.isOpen()) return;
+  if (to) {
+    scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
+    route.push();
+  }
+  panel.set(to, ms);
 }
 let covering = 0;
 // All that lies under the lime when the panel is open.
@@ -806,13 +895,10 @@ function slide(open, ms) {
   if (open) covering = setTimeout(cover, (ms ?? OPEN) * 0.44, true);
   else {
     cover(false);
+    route.leave();
   }
   tendMarket(1500 + (ms ?? SHUT));
-  end.inert = !open && now < BUNGKUS + 150;
-  pile.inert = prices.inert = open || now < PILE + 40;
-  hit.inert = open || now > BUNGKUS;
-  top.inert = open;
-  shut.inert = !open;
+  tendReach();
   (open ? shut : hit).focus({ preventScroll: true });
 }
 hit.addEventListener("click", () => openBag(true));
@@ -840,11 +926,10 @@ function heapUnder(e) {
     return x >= 0 && x < 110 && y >= 0 && y < 64 && shapes[i]?.[(y * 110 + x) * 4 + 3] > 90;
   });
 }
-let picking = null;
 let droppedAt = -Infinity;
 const onPile = (type, fn) => [pile, prices].forEach((el) => el.addEventListener(type, fn));
 onPile("pointerdown", (e) => {
-  if (e.button !== 0 || picking) return;
+  if (e.button !== 0 || picking || !pickable) return;
   if (e.pointerType === "touch" && gliding()) return;
   const tag = tags.findIndex((button) => button.contains(e.target)); // a tap on a price is a click, below
   if (tag < 0 && !e.target.closest(".heap")) return;
@@ -868,25 +953,31 @@ onPile("pointermove", (e) => {
       else picking.scrolls = true;
     }
     if (picking.name) input.move(picking.name, e.clientX / unit - side, e.clientY / unit);
-  } else if (!picking) pile.classList.toggle("can-pick", e.target.closest(".heap") !== null && heapUnder(e) !== undefined);
+  } else if (!picking && pickable) pile.classList.toggle("can-pick", e.target.closest(".heap") !== null && heapUnder(e) !== undefined);
 });
+// The piece goes back to its heap, and nothing into the bag.
+function putBack() {
+  clearTimeout(picking.wait);
+  const { name, i } = picking;
+  picking = null;
+  if (!name) return;
+  input.back(name, ...heapSeen(i));
+  forget({ name }, 1100);
+}
 const letGo = (e) => {
   if (!picking || e.pointerId !== picking.id) return;
   clearTimeout(picking.wait);
   if (!picking.name && !picking.tag && !picking.scrolls && e.type === "pointerup") pickUp(e);
   const { name, i, look, x0, y0 } = picking;
-  picking = null;
-  if (!name) return; // the finger was scrolling, or tapped a price
+  if (!name) return void (picking = null); // the finger was scrolling, or tapped a price
   droppedAt = e.timeStamp;
   // Carried off and put down on the pile again: it stays there.
   const bag = hit.getBoundingClientRect();
   const inside = e.clientX > bag.left && e.clientX < bag.right && e.clientY > bag.top && e.clientY < bag.bottom;
   const kept = Math.hypot(e.clientX - x0, e.clientY - y0) > 30 && !inside && heapUnder(e) !== undefined;
-  if (e.type === "pointerup" && !kept) toBag({ name, i, look });
-  else {
-    input.back(name, ...heapSeen(i));
-    forget({ name }, 1100);
-  }
+  if (e.type !== "pointerup" || kept) return putBack();
+  picking = null;
+  toBag({ name, i, look });
 };
 onPile("pointerup", letGo);
 onPile("pointercancel", letGo);
@@ -903,34 +994,64 @@ tags.forEach((button, i) =>
   }),
 );
 
-const everyLetter = TITLE.word + ITEMS.map((it) => it.word).join("") + LINES.map((l) => l.text).join("") + PICK_WORD.text + CLOSE.text;
+const everyLetter = TITLE.word + ITEMS.map((it) => it.word).join("") + LINES.map((l) => l.text).join("") + PICK_WORD.text + CLOSE.text + VISIT.word;
 // What is only seen later: the pieces that are picked from the heaps, which the list shows too.
 for (const { id } of HEAPS) for (const n of [1, 2, 3]) load(new Image(), `${id}-${n}`);
 const fonts = [document.fonts.load('900 100px "Anybody"', everyLetter), document.fonts.load('500 20px "Schibsted Grotesk"')];
 first.push(...fonts.map((font) => font.catch(() => {})));
 // A page that is loaded again, or come back to, may open anywhere, and the browser has most files already: it waits for all.
-const anew = performance.getEntriesByType("navigation")[0]?.type === "navigate";
+const anew = performance.getEntriesByType("navigation")[0]?.type === "navigate" && !sent;
 const opened = allIn(anew ? first : [...first, ...later.map((start) => start())]);
 opened.then(() => (anew ? inTurn(later) : Promise.all(first))).then(readShapes);
 
 // The bakwan of the loading screen becomes the one in the wok, which is not shown until then.
 const fried = foods[ITEMS.findIndex((it) => it.id === "bakwan")];
 function wokSpot() {
-  if (now > 20) return undefined;
+  if (now > 20 || panel.isOpen()) return undefined;
   fried.firstChild.style.visibility = "hidden";
   const box = fried.getBoundingClientRect(); // a point: its centre
   const { a } = new DOMMatrix(getComputedStyle(fried).transform);
   const { w } = ITEMS.find((it) => it.id === "bakwan");
   return { x: box.left, y: box.top, rotate: parseFloat(fried.style.getPropertyValue("--turn")) || 0, width: w * a * unit };
 }
+// The menu comes once the site is there.
+async function addNav() {
+  const { createNav } = await import("./shared/nav.js");
+  nav = createNav(stage.parentElement, {
+    behind: [stage],
+    dot: true,
+    // These are all this page. The menu still covers it, so it goes there at once, unseen.
+    here: {
+      [HOME]: () => jump(0),
+      "/#ke-ambil": () => jump(PILED),
+      "/#ke-mampir": () => jump(TOTAL),
+      [BUNGKUS_PAGE]: () => (openBag(true, 0), settled()),
+    },
+  });
+  tone();
+}
+const settled = () => new Promise((resolve) => setTimeout(resolve, slow || reducedMotion() ? 60 : 420)); // a wheel's scroll eases
+function jump(v) {
+  if (panel.isOpen()) panel.set(false, 0);
+  scrollTo({ top: topOf(v), behavior: "instant" });
+  return settled();
+}
 ready(
-  opened.then(() =>
-    leave({
+  opened.then(() => {
+    route.start();
+    return leave({
       engine,
       wokSpot,
       onOpen: () => {
         performance.measure("situs-terbuka", { start: 0 }); // how long the visitor waited for the site itself
         document.getElementById("polos").remove();
+        started = true;
+        addNav();
+        visit.tend();
+        onRunning((orders) => {
+          tellTicket(orders);
+          visit.tell({ order: orders[0] ?? null });
+        });
         input.enter();
       },
       onLand: () => {
@@ -938,8 +1059,8 @@ ready(
         input.light();
         if (now < 20) input.shake();
       },
-    }),
-  ),
+    });
+  }),
 );
 
 const rekam = new URLSearchParams(location.search).get("rekam");

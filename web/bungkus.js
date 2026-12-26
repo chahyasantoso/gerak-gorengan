@@ -1,69 +1,49 @@
-// The end. The cart rolls off to the left and pulls the last review away with it; lime follows. The bag
-// comes to the middle, next to the list of what is in it and the button that sends the order.
-// There is one such page, and two ways to it: the scroll brings it at the end, and a tap on the bag, anywhere
-// before that, slides it in from the right over the whole screen, with an X that closes it. Then time drives it, not the scroll: `play` goes from 0 (closed) to 1, and a finger pushes it back
-// out by `pull`. Open, it looks just like the page at the end, so that one can stand in for the other.
-import { clamp, easeTo, kick, mix, springTo } from "gerak/moves";
-import { BUNGKUS, CLOSE } from "./content.js";
-import { behind, closeLine, layout } from "./layout.js";
-import { smooth } from "./opening.js";
+// Bungkus: a page over the page. A tap on the bag, anywhere, slides it in from the right over the whole screen, with an X
+// that closes it. The bag comes out of its corner to the middle, next to the list of what is in it and the button that sends
+// the order. Time drives it, not the scroll: `play` goes from 0 (closed) to 1, and a finger pushes it back out by `pull`.
+import { easeTo, kick, mix, springTo } from "gerak/moves";
+import { CLOSE } from "./content.js";
+import { closeLine, layout } from "./layout.js";
+import { overshoot, smooth } from "./opening.js";
 
-const BACK = 720 + 330; // the back of the cart's roof as it stands
 export const OPEN = 950; // ms
 export const SHUT = 560;
 const STEP = 0.62; // the share of `play` at which the bag has arrived
 
-// How far the cart has rolled, in stage units; `h` is the height to cover, `s` the room at each side.
-export const rollAt = (v, h, s) => Math.max(1290 + 1.4 * s, BACK - behind(h, s)) * smooth(BUNGKUS, BUNGKUS + 170, v);
-// The left edge of the lime: it hurries in from the right, then stays just behind the cart.
-export function limeAt(v, h, s) {
-  return BACK - rollAt(v, h, s) + (1500 + s - BACK) * (1 - smooth(BUNGKUS, BUNGKUS + 62, v));
-}
-// How far the bag has come from its corner to the middle.
-export const packed = (v) => smooth(BUNGKUS + 70, BUNGKUS + 172, v);
-// Open as a panel: where its lime's round edge stands to cover the screen, and how far it goes to be out of it.
+// Where the lime's round edge stands to cover the screen, and how far it goes to be out of it.
 const edgeAt = (h, s) => -s - 40 - 2600 * (1 - Math.sqrt(1 - Math.min(1, (h / 4400) ** 2)));
 const wide = (h, s) => 1500 + s - edgeAt(h, s);
 // Shutting, the list and the bag leave at once and the lime takes its time.
 const slowing = (u) => 1 - (1 - u) * (1 - u);
 
-// The lime's left edge, whichever way it came.
-const edge = (v, h, s, { play, pull }) =>
-  play > 0 ? mix(1500 + s, edgeAt(h, s), smooth(0, 0.42, play)) + pull * wide(h, s) : limeAt(v, h, s);
+// The lime's left edge.
+const edge = (h, s, { play, pull }) => mix(1500 + s, edgeAt(h, s), smooth(0, 0.42, play)) + pull * wide(h, s);
 
 // `hand` is the panel's: { play, pull }.
-export function bungkus({ engine, node, page, view, raw, bag, hand }) {
-  engine.derive(node("field-bungkus"), [page, view, hand], ({ v }, { h, s, b }, hand) => ({ x: edge(v, h + b, s, hand) }));
-  engine.derive(node("mark-bungkus"), [page, view, hand], ({ v }, { h, s, b }, hand) => ({ opacity: 1 - smooth(-30 - s, 40 - s, edge(v, h + b, s, hand)) }));
+export function bungkus({ engine, node, view, bag, hand }) {
+  engine.derive(node("field-bungkus"), [view, hand], ({ h, s, b }, hand) => ({ x: edge(h + b, s, hand) }));
+  engine.derive(node("mark-bungkus"), [view, hand], ({ h, s, b }, hand) => ({ opacity: 1 - smooth(-30 - s, 40 - s, edge(h + b, s, hand)) }));
 
   const text = [...CLOSE.text];
   const n = text.length;
-  const word = text.map((c, j) => {
+  const word = text.map((c, j) =>
     // From the right, as the lime uncovers their places.
-    const at = BUNGKUS + 84 + (n - 1 - j) * 8;
-    return engine.derive(node(`close-${j}`), [page, view, hand], ({ v }, { h, s, e, b }, { play, pull }) => {
+    engine.derive(node(`close-${j}`), [view, hand], ({ h, s, e, b }, { play, pull }) => {
       const L = closeLine(h, e)[j];
-      const u = clamp(play > 0 ? (play - 0.3 - (n - 1 - j) * 0.03) / 0.29 : (v - at) / 54, 0, 1) - 1;
-      const up = 1 + 2.3 * u * u * u + 1.3 * u * u;
+      const up = overshoot((play - 0.3 - (n - 1 - j) * 0.03) / 0.29);
       return { x: L.x + pull * wide(h + b, s), y: (h + b - 60) * (1 - up), rotate: (j % 2 ? 22 : -22) * (1 - up), wdth: L.wdth };
-    });
-  });
+    }),
+  );
 
-  const come = (name, from, at, start) =>
-    engine.derive(node(name), [page, view, hand], ({ v }, { h, s, b }, { play, pull }) => {
-      const u = play > 0 ? smooth(start, start + 0.3, play) : smooth(at, at + 34, v);
-      return { x: from * (1 - u) + pull * wide(h + b, s), opacity: u };
-    });
-  come("receipt", 90, BUNGKUS + 140, 0.5);
-  come("shop", -90, BUNGKUS + 150, 0.55);
-
-  // The panel's own button, the X, rolls in.
-  const only = (name, from, turn, start) =>
+  // The list and the shop's details come in from the sides, the X rolls in.
+  const come = (name, from, start, pose) =>
     engine.derive(node(name), [view, hand], ({ h, s, b }, { play, pull }) => {
-      const u = smooth(start, start + 0.28, play);
-      return { x: from * (1 - u) + pull * wide(h + b, s), rotate: turn * (1 - u), shown: u };
+      const u = smooth(start, start + 0.29, play);
+      return { x: from * (1 - u) + pull * wide(h + b, s), ...pose(u) };
     });
-  only("shut", 150, 270, 0.5);
+  come("receipt", 90, 0.5, (u) => ({ opacity: u }));
+  come("shop", -90, 0.55, (u) => ({ opacity: u }));
+  come("shut", 150, 0.5, (u) => ({ rotate: 270 * (1 - u), shown: u }));
 
   // The bag is set down: it squashes, and the word jumps.
   let calm = false;
@@ -73,7 +53,6 @@ export function bungkus({ engine, node, page, view, raw, bag, hand }) {
       el.run(kick, { speed: { y: -420, rotate: (j % 2 ? 1 : -1) * 60 }, stiffness: 250, damping: 12 }, { lane: "land", at: now + 30 + Math.abs(j - 3) * 32 }),
     );
   };
-  engine.cross(raw, BUNGKUS + 168, (dir) => dir === "forward" && !calm && land(engine.time().current + 120));
   return {
     calmClose: (on) => {
       calm = on;
@@ -93,18 +72,17 @@ export function bungkus({ engine, node, page, view, raw, bag, hand }) {
 }
 
 // How far the bag has left its corner, 0 to 1.
-export const leftAt = (v, { play }) => (play > 0 ? smooth(0.14, STEP, play) : packed(v));
+export const leftAt = ({ play }) => smooth(0.14, STEP, play);
 
-// Where the bag stands and how big it is: `corner` is its pose until the end, `L` the layout with its
-// place at the end. `more` is how much a phone's browser has opened up below, `h` the height to cover.
-export function bagAt(corner, L, v, hand, more, h, s) {
-  const open = hand.play > 0;
-  const end = L.bag;
-  const m = leftAt(v, hand);
-  const size = mix(corner.scale, end.scale, m);
+// Where the bag stands and how big it is: `corner` is its pose while Bungkus is closed, `L` the layout with its place in
+// it. `more` is how much a phone's browser has opened up below, `h` the height to cover.
+export function bagAt(corner, L, hand, more, h, s) {
+  const open = L.bag;
+  const m = leftAt(hand);
+  const size = mix(corner.scale, open.scale, m);
   return {
-    x: mix(corner.x, end.x, m) + (open ? hand.pull * m * wide(h, s) : 0),
-    y: mix(corner.y, end.y + more / 2, m) - (open ? 0 : 90 * Math.sin(Math.PI * m)),
+    x: mix(corner.x, open.x, m) + hand.pull * m * wide(h, s),
+    y: mix(corner.y, open.y + more / 2, m),
     rotate: -9 * Math.sin(Math.PI * m),
     scaleX: size,
     scaleY: size,

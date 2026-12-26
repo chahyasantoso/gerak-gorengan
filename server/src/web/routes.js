@@ -25,9 +25,6 @@ export function createRoutes({ orders, payments, live, login, limits, assets }) 
   }
 
   const table = [
-    // The site asks this before it puts an order's link in the WhatsApp message.
-    ["GET", "/api/ready", () => json({ ready: true })],
-
     [
       "POST",
       "/api/orders",
@@ -39,6 +36,14 @@ export function createRoutes({ orders, payments, live, login, limits, assets }) 
       },
     ],
     ["GET", "/api/orders/:id", async ({ params }) => json(forCustomer(await orders.see(params.id), pretend))],
+    [
+      "POST",
+      "/api/orders/:id",
+      async ({ request, params }) => {
+        const { action } = await jsonOf(request);
+        return json(forCustomer(await orders.changeAsCustomer(params.id, action), pretend));
+      },
+    ],
     ["POST", "/api/orders/:id/pay", async ({ request, params }) => json(forCustomer(await orders.pay(params.id, orderPage(request, params.id)), pretend))],
     [
       "GET",
@@ -77,7 +82,7 @@ export function createRoutes({ orders, payments, live, login, limits, assets }) 
       "/api/:desk(dapur|contoh)/orders/:id",
       atDesk(async ({ request, desk, who, params }) => {
         const { action } = await jsonOf(request);
-        return json(forSeller(await orders.change(params.id, desk, action, who), pretend));
+        return json(forSeller(await orders.changeAsSeller(params.id, desk, action, who), pretend));
       }),
     ],
     [
@@ -90,6 +95,7 @@ export function createRoutes({ orders, payments, live, login, limits, assets }) 
     ],
 
     ["GET", "/p/:id", ({ request }) => page(assets, "/order/", request)],
+    ["GET", "/pesanan", ({ request }) => page(assets, "/pesanan/", request)],
     ["GET", "/contoh", ({ request }) => page(assets, "/desk/", request)],
     [
       "GET",

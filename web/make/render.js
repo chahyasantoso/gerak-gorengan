@@ -1,7 +1,7 @@
 // The plain page: the whole site as ordinary HTML, for whoever comes without JavaScript, and what search engines and link
 // previews read. `render` takes index.html and the content of menu.json and returns the new index.html. It only makes
 // strings (no files, no browser), so that a server can call it too. build.mjs calls it here.
-import { ITEMS as DISHES, CART, CHILLIES, CLOSE, HEAPS, LINES, PINK, PRAISE, RED, STAGE, TITLE, hoursOf, rupiah } from "../content.js";
+import { ITEMS as DISHES, CART, CHILLIES, CLOSE, HEAPS, LINES, PINK, PRAISE, RED, STAGE, TITLE, TOWN, VISIT, hoursOf, routeOf, rupiah } from "../content.js";
 import { ADVANCE } from "../metrics.js";
 
 const NARROW = 62; // the letters' width on a phone, as in layout.js
@@ -96,15 +96,14 @@ function review(r, k) {
   return `<figure style="background:${paper}"><div role="img" aria-label="Lima bintang">★★★★★</div><blockquote>“${esc(r.quote)}”</blockquote><figcaption>${esc(r.name)}</figcaption></figure>`;
 }
 
-function page({ shop, items, reviews }) {
+function page({ shop, socials, items, reviews }) {
   const chilli = (k) => picture(`rawit-${CHILLIES[k].img}-lit`, [680, 292], { style: `transform:rotate(${CHILLIES[k].turn}deg)` });
-  const order = ["Halo, saya mau pesan gorengan:", ...items.map((it) => `${it.label}: `)].join("\n");
   return `<main class="polos" id="polos">
 <section class="buka" style="background:${TITLE.field}">
 ${mark}
 ${word("h1", [TITLE.word], { ink: TITLE.ink, size: TITLE.size, label: "Gorengan" })}
 <p class="kabar">Digoreng sedikit-sedikit, dari sore sampai habis.</p>
-<p class="jalan"><a class="tombol" href="#pesan">Pesan lewat WhatsApp</a> <a class="tombol garis" href="#${items[0].id}">Lihat menunya</a></p>
+<p class="jalan"><a class="tombol" href="#pesan">Harga dan alamat</a> <a class="tombol garis" href="#${items[0].id}">Lihat menunya</a></p>
 ${wok()}
 </section>
 ${DISHES.map((look) => dish(items.find((it) => it.id === look.id), look)).join("\n")}
@@ -124,13 +123,19 @@ ${word("h2", [PRAISE.word], { ink: PRAISE.ink })}
 ${mark}
 ${word("h2", [CLOSE.text], { ink: CLOSE.ink, size: CLOSE.size })}
 <div class="dua">
-<form action="https://wa.me/${shop.phone ?? ""}" method="get">
+<div>
 <ul>${items.map((it) => `<li>${picture(`${it.id}-1`, [50, 42])}<span>${esc(it.label)}</span><span>${rupiah(it.price)}</span></li>`).join("\n")}</ul>
-<label for="tulis">Mau berapa? Tulis jumlahnya, yang lain biarkan kosong.</label>
-<textarea id="tulis" name="text" rows="${items.length + 1}">${esc(order)}</textarea>
-<button class="tombol">Pesan lewat WhatsApp</button>
-</form>
+<p>Pesan dari sini butuh JavaScript. Tanpa itu, langsung saja ke gerobaknya.</p>
+</div>
+</div>
+</section>
+<section class="mampir" style="background:${VISIT.field}">
+${mark}
+${word("h2", [VISIT.word], { ink: VISIT.ink, size: VISIT.size })}
+<div class="peta"><div class="kota"><img src="img/peta.svg" width="${TOWN.w}" height="${TOWN.h}" alt="" loading="lazy" decoding="async"></div>${cart()}</div>
+<div class="dua">
 <dl><dt>Mangkal di</dt><dd>${esc(shop.address)}</dd><dt>Buka</dt><dd>${esc(hoursOf(shop.hours))}</dd></dl>
+<p class="jalan"><a class="tombol" href="${esc(routeOf(shop))}">Rute</a> ${socials.map((it) => `<a class="tombol garis" href="${esc(it.url)}">${esc(it.name)}</a>`).join(" ")}</p>
 </div>
 </section>
 </main>`;

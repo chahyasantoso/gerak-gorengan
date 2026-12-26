@@ -109,6 +109,33 @@ describe("a payment", () => {
   });
 });
 
+describe("the customer", () => {
+  const choose = (id, action) => post(`/api/orders/${id}`, { action });
+  it("chooses to pay at the cart, once", async () => {
+    const id = await placed();
+    const { cancelsAt, times } = await get(`/api/orders/${id}`);
+    expect(cancelsAt - times.waiting).toBe(60 * 60 * 1000);
+    expect(await get(`/api/orders/${id}`)).toMatchObject({ atCart: false, may: ["atCart", "cancel"] });
+    expect(await (await choose(id, "atCart")).json()).toMatchObject({ atCart: true, status: "waiting", payable: true, may: ["cancel"] });
+    expect((await choose(id, "atCart")).status).toBe(409);
+    expect(await eventsOf(id)).toEqual(["customer place", "customer atCart"]);
+  });
+  it("cancels until it is fried", async () => {
+    const [early, late] = [await placed(), await placed()];
+    expect(await (await choose(early, "cancel")).json()).toMatchObject({ status: "cancelled", may: [] });
+    await post(`/api/contoh/orders/${late}`, { action: "accept" });
+    expect((await choose(late, "cancel")).status).toBe(409);
+    expect(await get(`/api/orders/${late}`)).toMatchObject({ status: "frying", may: [] });
+  });
+  it("cannot do what only the seller may", async () => {
+    const id = await placed();
+    for (const action of ["accept", "ready", "finish", "paid", "refunded", "constructor", null]) expect((await choose(id, action)).status).toBe(400);
+    expect((await post(`/api/orders/${id}`, { action: "cancel" }, { origin: "https://evil.test" })).status).toBe(403);
+    expect((await choose(newId(), "cancel")).status).toBe(404);
+    expect(await eventsOf(id)).toEqual(["customer place"]);
+  });
+});
+
 describe("the demo dashboard", () => {
   it("has sample orders and the visitor's own", async () => {
     const id = await placed();
@@ -172,7 +199,7 @@ describe("the doors", () => {
     expect(codes.filter((c) => c === 429).length).toBeGreaterThan(0);
   });
   it("send strict headers with the pages", async () => {
-    for (const path of ["/contoh", "/p/K7P4CCCCCCCCCCCC"]) {
+    for (const path of ["/contoh", "/pesanan", "/p/K7P4CCCCCCCCCCCC"]) {
       const { status, headers } = await call(path);
       expect(status).toBe(200);
       expect(headers.get("content-security-policy")).toContain("default-src 'none'; script-src 'self'");

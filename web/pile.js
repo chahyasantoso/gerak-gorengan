@@ -66,14 +66,12 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
     })),
   );
 
-  const bag = engine.derive(node("bag"), [page, view, hand, bar], ({ v }, { h, s, e, b }, hand, { open }) =>
-    bagAt(bagFloat(h, e, s, open), layout(h, e), v, hand, open, h + b, s),
-  );
+  const bag = engine.derive(node("bag"), [view, hand, bar], ({ h, s, e, b }, hand, { open }) => bagAt(bagFloat(h, e, s, open), layout(h, e), hand, open, h + b, s));
   engine.derive(node("bag-front"), [bag], (b) => ({ ...b }));
   // Its disc stays in the corner: it closes as the bag takes off, and opens again under it.
-  engine.derive(node("disc"), [page, view, hand, bar], ({ v }, { h, s, e }, hand, { open }) => {
+  engine.derive(node("disc"), [view, hand, bar], ({ h, s, e }, hand, { open }) => {
     const { x, y, scale } = bagFloat(h, e, s, open);
-    return { x, y: y - FLOAT.up * scale, scale: scale * (1 - smooth(0, 0.45, leftAt(v, hand))) };
+    return { x, y: y - FLOAT.up * scale, scale: scale * (1 - smooth(0, 0.45, leftAt(hand))) };
   });
   const fill = engine.element(node("fill"), { n: 0 });
 
@@ -179,6 +177,11 @@ export function pile({ engine, node, page, view, bar, cam, hand }) {
       gone.hand.run(easeTo, { to: { pop: 1 }, ms: calm ? 1 : 760, ease: ease.linear });
       fill.run(springTo, { to: { n: count }, stiffness: 160, damping: 22 });
       hop(bag, { speed: { scaleY: 1.2, scaleX: -0.7 }, stiffness: 420, damping: 14 });
+    },
+    // So many pieces are in it from the start, without a show; `nest` draws those that can be seen.
+    filled: (n) => {
+      count = n;
+      fill.run(easeTo, { to: { n }, ms: 1 });
     },
     // A piece that lay too deep to be drawn, `deep` from the top, now that there is less on it.
     nest: (name, i, deep) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MOST, priced } from "../src/rules/menu.js";
-import { UNANSWERED, UNCOLLECTED, act, isLink, moneyOf, newOrder, possible, settled, startOfDay, summary } from "../src/rules/order.js";
+import { UNANSWERED, UNCOLLECTED, UNDECIDED, act, cancelsAt, isLink, moneyOf, newOrder, possible, settled, startOfDay, summary } from "../src/rules/order.js";
 
 const MENU = [
   { id: "pisang", price: 2000 },
@@ -39,29 +39,36 @@ describe("links", () => {
 
 describe("steps", () => {
   it("go from waiting to done", () => {
-    const walked = ["accept", "ready", "finish"].reduce((o, name, k) => act(name, o, [], T + k), order());
+    const walked = ["accept", "ready", "finish"].reduce((o, name, k) => act("seller", name, o, [], T + k), order());
     expect(walked).toMatchObject({ status: "done", acceptedAt: T, readyAt: T + 1, endedAt: T + 2 });
   });
   it("cannot be skipped or taken back", () => {
-    expect(() => act("ready", order(), [], T)).toThrow("ready while waiting");
-    expect(() => act("accept", order({ status: "done" }), [], T)).toThrow();
-    expect(() => act("cancel", order({ status: "done" }), [], T)).toThrow();
+    expect(() => act("seller", "ready", order(), [], T)).toThrow("ready while waiting");
+    expect(() => act("seller", "accept", order({ status: "done" }), [], T)).toThrow();
+    expect(() => act("seller", "cancel", order({ status: "done" }), [], T)).toThrow();
   });
   it("do not include anything else", () => {
-    expect(() => act("toString", order(), [], T)).toThrow("action");
-    expect(() => act(undefined, order(), [], T)).toThrow("action");
+    expect(() => act("seller", "toString", order(), [], T)).toThrow("action");
+    expect(() => act("seller", undefined, order(), [], T)).toThrow("action");
   });
   it("are offered only when possible", () => {
-    expect(possible(order(), [], T)).toEqual(["accept", "cancel", "paid"]);
-    expect(possible(order({ status: "frying" }), paid(8500), T)).toEqual(["ready", "cancel"]);
-    expect(possible(order({ status: "cancelled" }), paid(8500), T)).toEqual(["refunded"]);
+    expect(possible("seller", order(), [], T)).toEqual(["accept", "cancel", "paid"]);
+    expect(possible("seller", order({ status: "frying" }), paid(8500), T)).toEqual(["ready", "cancel"]);
+    expect(possible("seller", order({ status: "cancelled" }), paid(8500), T)).toEqual(["refunded"]);
   });
 });
 
 describe("time", () => {
+  it("is told while an order waits", () => {
+    expect(cancelsAt(order())).toBe(T + UNDECIDED);
+    expect(cancelsAt(order({ atCartAt: T }))).toBe(T + UNANSWERED);
+    expect(cancelsAt(order({ status: "frying" }))).toBe(null);
+  });
   it("cancels an order that nobody answers", () => {
-    expect(settled(order(), T + UNANSWERED - 1).status).toBe("waiting");
-    expect(settled(order(), T + UNANSWERED)).toMatchObject({ status: "cancelled", endedAt: T + UNANSWERED });
+    for (const [changes, patience] of [[{}, UNDECIDED], [{ atCartAt: T + 1 }, UNANSWERED]]) {
+      expect(settled(order(changes), T + patience - 1).status).toBe("waiting");
+      expect(settled(order(changes), T + patience)).toMatchObject({ status: "cancelled", endedAt: T + patience });
+    }
   });
   it("finishes an order that is ready", () => {
     expect(settled(order({ status: "ready", readyAt: T }), T + UNCOLLECTED)).toMatchObject({ status: "done", endedAt: T + UNCOLLECTED });
@@ -76,17 +83,17 @@ describe("money", () => {
   it("is paid by QRIS or by hand", () => {
     expect(moneyOf(order(), [])).toEqual({ paid: false, owed: 0 });
     expect(moneyOf(order(), paid(8500))).toEqual({ paid: true, owed: 0 });
-    expect(act("paid", order(), [], T)).toMatchObject({ status: "frying", cashAt: T });
+    expect(act("seller", "paid", order(), [], T)).toMatchObject({ status: "frying", cashAt: T });
   });
   it("cannot be paid by hand twice", () => {
-    expect(() => act("paid", order({ status: "ready", cashAt: T }), [], T)).toThrow("nothing to pay");
+    expect(() => act("seller", "paid", order({ status: "ready", cashAt: T }), [], T)).toThrow("nothing to pay");
   });
   it("is owed back for a cancelled order, until it is given back", () => {
     const cancelled = order({ status: "cancelled" });
     expect(moneyOf(cancelled, paid(8500))).toEqual({ paid: false, owed: 8500 });
-    const back = act("refunded", cancelled, paid(8500), T);
+    const back = act("seller", "refunded", cancelled, paid(8500), T);
     expect(moneyOf(back, paid(8500)).owed).toBe(0);
-    expect(() => act("refunded", back, paid(8500), T)).toThrow("nothing to give back");
+    expect(() => act("seller", "refunded", back, paid(8500), T)).toThrow("nothing to give back");
   });
   it("is owed back when it came twice", () => {
     expect(moneyOf(order({ status: "frying", cashAt: T }), paid(8500))).toEqual({ paid: true, owed: 8500 });

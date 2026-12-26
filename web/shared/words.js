@@ -1,10 +1,22 @@
-// How an order is told, the same on the order page and the dashboard.
+// How an order is told, the same on every page.
 import { ITEMS } from "../content.js";
 
 const DISH = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
 export const labelOf = (id) => DISH[id]?.label ?? id;
 
-export const STATUS = { waiting: "Belum pasti", frying: "Digoreng", ready: "Siap diambil", done: "Selesai", cancelled: "Batal" };
+// Where an order stands for whoever looks at it: one that waits has no way to pay yet, or waits for the seller.
+export const stageOf = ({ status, atCart }) => (status === "waiting" && !atCart ? "choosing" : status);
+export const isRunning = ({ status }) => ["waiting", "frying", "ready"].includes(status);
+
+export const STATUS = { choosing: "Belum dibayar", waiting: "Menunggu", frying: "Digoreng", ready: "Siap diambil", done: "Selesai", cancelled: "Batal" };
+
+// How the orders under way stand, in a few words. One that is not paid yet comes first: it still needs something.
+export function statusOf(orders) {
+  const unpaid = orders.filter((order) => stageOf(order) === "choosing");
+  if (unpaid.length > 1) return `${unpaid.length} belum dibayar`;
+  const order = unpaid[0] ?? orders[0];
+  return order ? `${order.code} ${STATUS[stageOf(order)].toLowerCase()}` : "";
+}
 
 // What a seller can do, in the order of the buttons. The first that is possible is the main one; `sure` asks once more.
 export const ACTIONS = [

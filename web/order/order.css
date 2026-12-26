@@ -4,7 +4,7 @@ body {
   background: var(--lime);
 }
 
-body:is([data-status="waiting"], [data-status="cancelled"], [data-status="lost"]) {
+body:is([data-status="choosing"], [data-status="waiting"], [data-status="cancelled"], [data-status="lost"]) {
   color: var(--paper);
 }
 
@@ -20,6 +20,7 @@ body:is([data-status="waiting"], [data-status="cancelled"], [data-status="lost"]
   margin: 10px var(--edge) 0;
 }
 
+[data-status="choosing"] .word,
 [data-status="waiting"] .word {
   color: var(--yellow);
 }
@@ -157,6 +158,10 @@ body:is([data-status="waiting"], [data-status="cancelled"], [data-status="lost"]
   margin-top: 16px;
 }
 
+.pay + .steps {
+  margin-top: 24px;
+}
+
 .pay p {
   margin: 10px 0 0;
 }
@@ -189,10 +194,29 @@ body:is([data-status="waiting"], [data-status="cancelled"], [data-status="lost"]
 }
 
 /* On a dark ground the ink button turns to paper. */
-:is([data-status="waiting"], [data-status="cancelled"]) .pay > .pill {
+:is([data-status="choosing"], [data-status="waiting"], [data-status="cancelled"]) .pay > .pill {
   border-color: var(--paper);
   background: var(--paper);
   color: var(--ink);
+}
+
+/* The two ways to pay, each with what comes of it. */
+.pay > .way {
+  margin-top: 10px;
+  padding: 10px 20px 12px;
+  border-radius: 34px;
+}
+
+.way small {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+[data-status="choosing"] .pay > .quiet {
+  background: none;
+  color: var(--paper);
 }
 
 .seller h2 {
@@ -201,6 +225,7 @@ body:is([data-status="waiting"], [data-status="cancelled"], [data-status="lost"]
 }
 
 .ticket > .plain {
+  display: block;
   margin-top: 14px;
 }
 

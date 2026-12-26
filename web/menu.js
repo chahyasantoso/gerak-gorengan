@@ -4,7 +4,7 @@ export const MENU = {
     "real": false,
     "url": null,
     "title": "Gorengan. Digoreng sedikit-sedikit, dari sore sampai habis",
-    "description": "Pisang goreng, bakwan, cireng, tahu isi, risoles dan mendoan, digoreng sedikit-sedikit dari sore sampai habis. Cabe rawitnya gratis. Pesan lewat WhatsApp."
+    "description": "Pisang goreng, bakwan, cireng, tahu isi, risoles dan mendoan, digoreng sedikit-sedikit dari sore sampai habis. Cabe rawitnya gratis. Pesan dari sini, ambil di gerobak."
   },
   "shop": {
     "name": "gorengan.",
@@ -24,9 +24,24 @@ export const MENU = {
         "Sunday"
       ],
       "open": "15.00",
-      "close": "21.00"
+      "close": "21.00",
+      "timeZone": "Asia/Jakarta"
     }
   },
+  "socials": [
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "account": "@namaakun",
+      "url": "https://www.instagram.com/"
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "account": "@namaakun",
+      "url": "https://www.tiktok.com/"
+    }
+  ],
   "items": [
     {
       "id": "pisang",

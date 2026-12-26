@@ -29,11 +29,12 @@ describe("time", () => {
     const { orders, time } = shop();
     const [left, collected] = ["LEFT222222222222", "CARR222222222222"];
     for (const id of [left, collected]) await orders.place({ id, items: { pisang: 1 } });
-    await orders.change(collected, "dapur", "accept", "seller");
-    await orders.change(collected, "dapur", "ready", "seller");
-    time.now += 3 * HOUR;
+    await orders.changeAsSeller(collected, "dapur", "accept", "seller");
+    await orders.changeAsSeller(collected, "dapur", "ready", "seller");
+    time.now += 1 * HOUR;
     expect((await orders.see(left)).order.status).toBe("cancelled");
-    await expect(orders.change(left, "dapur", "accept", "seller")).rejects.toThrow("accept while cancelled");
+    await expect(orders.changeAsSeller(left, "dapur", "accept", "seller")).rejects.toThrow("accept while cancelled");
+    time.now += 1 * HOUR;
     expect([await row(left), await row(collected)]).toEqual(["waiting", "ready"]);
     await orders.tidy();
     expect([await row(left), await row(collected)]).toEqual(["cancelled", "done"]);
@@ -51,7 +52,7 @@ describe("time", () => {
     const { orders, time } = shop({ desk: "contoh" });
     const sample = async () => (await orders.list("contoh")).orders.find(({ order }) => order.id.startsWith("K7P4")).order;
     const first = await sample();
-    await orders.change(first.id, "contoh", "accept", "contoh");
+    await orders.changeAsSeller(first.id, "contoh", "accept", "contoh");
     expect((await sample()).status).toBe("frying");
     time.now += 2 * HOUR;
     expect(await sample()).toMatchObject({ status: "waiting", createdAt: first.createdAt + 2 * HOUR });
