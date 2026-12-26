@@ -24,11 +24,19 @@ export function oneAtATime(ask) {
   };
 }
 
-export function keepFresh(path, refresh) {
+// Does `work` every `ms`, until the signal ends it.
+export function every(ms, work, signal) {
+  const ticking = setInterval(work, ms);
+  signal?.addEventListener("abort", () => clearInterval(ticking));
+}
+
+// `signal` ends it, for a page that is closed while its document stays.
+export function keepFresh(path, refresh, signal) {
   let line = null;
   let tries = 0;
   let asked = 0;
   let deadline = null;
+  let retry = null;
 
   const ask = () => {
     asked = Date.now();
@@ -48,19 +56,25 @@ export function keepFresh(path, refresh) {
     };
     line.onclose = () => {
       clearTimeout(deadline);
-      setTimeout(connect, WAITS[Math.min(tries++, WAITS.length - 1)]);
+      if (!signal?.aborted) retry = setTimeout(connect, WAITS[Math.min(tries++, WAITS.length - 1)]);
     };
   }
 
-  setInterval(() => {
+  const ping = () => {
     if (!isOpen()) return;
     line.send("ping");
     clearTimeout(deadline);
     deadline = setTimeout(() => line.close(), SILENT);
-  }, PING);
-  setInterval(() => {
+  };
+  const askWhenDue = () => {
     if (!document.hidden && Date.now() - asked >= (isOpen() ? SLOWLY : ASK)) ask();
-  }, 1_000);
-  document.addEventListener("visibilitychange", () => document.hidden || ask());
+  };
+  every(PING, ping, signal);
+  every(1_000, askWhenDue, signal);
+  document.addEventListener("visibilitychange", () => document.hidden || ask(), { signal });
+  signal?.addEventListener("abort", () => {
+    clearTimeout(retry);
+    line.close();
+  });
   connect();
 }

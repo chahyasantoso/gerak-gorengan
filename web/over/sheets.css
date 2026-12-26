@@ -1,0 +1,51 @@
+/* The order pages over the page that is open (sheets.js). What is in them has its styles in over/page.css. */
+.sheet {
+  --round: 90px; /* how far the leading edge bulges while it slides */
+  --tint: #c9f20a;
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+}
+
+.sheet.is-waiting {
+  visibility: hidden;
+}
+
+/* The round edge is a sheet of its own that is only squeezed. */
+.sheet-edge {
+  position: absolute;
+  right: calc(100% - 1px);
+  top: -8%;
+  bottom: -8%;
+  width: var(--round);
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  background: var(--tint);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+}
+
+.sheet-room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--tint);
+  scrollbar-color: rgba(23, 18, 12, 0.55) transparent;
+}
+
+/* Always a little to scroll, so that no wheel or finger gets through to the page below. */
+.sheet-page {
+  min-height: calc(100% + 1px);
+}
+
+/* With a mouse and keys: the page below stands still, and keeps its scrollbar's room, so that nothing shifts. */
+:root {
+  scrollbar-gutter: stable;
+}
+
+@media (hover: hover) {
+  .has-sheet {
+    overflow: hidden;
+    background: var(--sheet-tint);
+  }
+}

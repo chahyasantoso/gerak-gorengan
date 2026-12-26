@@ -1,14 +1,13 @@
-/* The customer's order page. Its ground, word and small text go by the order's status. */
-body {
-  overflow-x: hidden;
-  background: var(--lime);
+/* One order's page. Its ground, word and small text go by the order's status. */
+.page {
+  overflow-x: clip;
 }
 
-body:is([data-status="choosing"], [data-status="waiting"], [data-status="cancelled"], [data-status="lost"]) {
+.page:is([data-status="choosing"], [data-status="waiting"], [data-status="cancelled"], [data-status="lost"]) {
   color: var(--paper);
 }
 
-#grounds div {
+.grounds div {
   position: fixed;
   inset: 0;
   height: 100lvh;
@@ -34,47 +33,19 @@ body:is([data-status="choosing"], [data-status="waiting"], [data-status="cancell
   color: var(--pink);
 }
 
+.word:focus {
+  outline: none; /* it only takes the keyboard on from a button that is gone */
+}
+
 /* The food lies over the word's foot. */
 .scene {
-  position: relative;
   z-index: 1;
   width: min(86vw, 380px);
   margin: -5vw auto 0;
 }
 
-.scene img {
-  position: absolute;
-  display: block;
-  pointer-events: none;
-}
-
-.pan {
-  aspect-ratio: 2000 / 970;
-}
-
-.bag {
+.scene:is(.bag, .fallen) {
   width: min(56vw, 250px);
-  aspect-ratio: 1120 / 1220;
-}
-
-.scene .back,
-.scene .front {
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: auto;
-}
-
-/* gerak moves the box, the picture in it is centred on it. */
-.food {
-  position: absolute;
-}
-
-.food img {
-  width: var(--w);
-  height: auto;
-  translate: -50% -50%;
-  rotate: var(--turn);
 }
 
 .ticket {
@@ -255,8 +226,12 @@ body:is([data-status="choosing"], [data-status="waiting"], [data-status="cancell
     margin-top: -34px;
   }
 
-  .scene.bag {
+  .scene:is(.bag, .fallen) {
     width: min(34vw, 64vh, 420px);
+  }
+
+  .scene.fallen {
+    width: min(30vw, 54vh, 380px);
   }
 
   .ticket {

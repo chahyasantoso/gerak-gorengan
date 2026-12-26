@@ -7,8 +7,9 @@ import { SHUT } from "./bungkus.js";
 const SCROLLS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
 
 // `parts` are what a finger can push it by. `on.slide(open, ms)` and `on.push(share)` move it;
-// `on.place(open)` puts its things in their places, before it slides in and after it has slid out.
-export function createPanel({ shut, parts, on }) {
+// `on.place(open)` puts its things in their places, before it slides in and after it has slid out. `on.leave()` is the visitor
+// who closes it. `isTop()`: nothing lies over it, so the keys and the wheel are its own.
+export function createPanel({ shut, parts, isTop, on }) {
   let open = false;
   let leaving = 0;
   const set = (to, ms = to ? undefined : SHUT) => {
@@ -20,14 +21,14 @@ export function createPanel({ shut, parts, on }) {
     else leaving = setTimeout(() => on.place(false), ms + 60);
     on.slide(to, ms);
   };
-  shut.addEventListener("click", () => set(false));
+  shut.addEventListener("click", on.leave);
   addEventListener("keydown", (e) => {
-    if (!open || document.querySelector(".nav.is-open")) return; // the menu over it takes the keys
-    if (e.key === "Escape") set(false);
+    if (!open || e.defaultPrevented || !isTop()) return;
+    if (e.key === "Escape") on.leave();
     // Space still presses a button.
     else if (SCROLLS.has(e.key) && !(e.key === " " && e.target.closest?.("button"))) e.preventDefault();
   });
-  addEventListener("wheel", (e) => open && !e.ctrlKey && e.preventDefault(), { passive: false });
+  addEventListener("wheel", (e) => open && isTop() && !e.ctrlKey && e.preventDefault(), { passive: false });
 
   let push = null;
   let pushedAt = 0;
@@ -48,7 +49,7 @@ export function createPanel({ shut, parts, on }) {
     push = null;
     if (!pushed) return;
     pushedAt = e.timeStamp;
-    if (by > 0.22) set(false);
+    if (by > 0.22) on.leave();
     else on.push(0);
   };
   for (const part of parts) {

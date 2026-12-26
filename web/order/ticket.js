@@ -1,8 +1,8 @@
 // The written part of the order page: code, steps, list, payment, what the customer can do, and the seller's buttons.
-import { rupiah } from "/content.js";
-import { actionButtons, sureButton } from "/shared/actions.js";
-import { busy, button, make } from "/shared/dom.js";
-import { isRunning, labelOf, stageOf, timeOf } from "/shared/words.js";
+import { rupiah } from "../content.js";
+import { actionButtons, sureButton } from "../shared/actions.js";
+import { busy, button, make } from "../shared/dom.js";
+import { isRunning, labelOf, stageOf, timeOf } from "../shared/words.js";
 import { drawQr } from "./qr.js";
 
 const SAYS = {

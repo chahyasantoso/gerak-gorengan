@@ -1,0 +1,49 @@
+/* The pictures of an order (food.js). The page gives `.scene` its width; all else is a share of it. */
+.scene {
+  position: relative;
+  container-type: inline-size;
+}
+
+.scene img {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.pan {
+  aspect-ratio: 2000 / 970;
+}
+
+.bag,
+.fallen {
+  aspect-ratio: 1120 / 1220;
+}
+
+.holder {
+  position: absolute;
+  inset: 0;
+}
+
+.holder > img {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+
+/* On its side, its mouth to the left. */
+.fallen .holder {
+  transform: translate(12%, 0) rotate(-106deg);
+}
+
+/* gerak moves the box, the picture in it is centred on it. */
+.piece {
+  position: absolute;
+}
+
+.piece img {
+  width: calc(var(--wide) * 1cqw);
+  height: auto;
+  translate: -50% -50%;
+  rotate: var(--turn);
+}

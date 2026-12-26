@@ -1,4 +1,4 @@
-// The orders of this phone that are under way, newest first, as the server tells them. The menu button, the end of the story
+// The orders of this phone that are under way, newest first, as the server tells them. The menu, the end of the story
 // and Bungkus all show something of them, so one place asks for all.
 import { call } from "./api.js";
 import { oneAtATime } from "./live.js";
@@ -47,4 +47,9 @@ export function onRunning(tell) {
   listeners.push(tell);
   if (asked) tell(running);
   watch();
+}
+
+// Asks again now: an order was just made, or one of the order pages closed.
+export function askRunning() {
+  if (watching) ask();
 }

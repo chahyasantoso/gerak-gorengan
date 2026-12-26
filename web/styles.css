@@ -488,17 +488,15 @@ body {
   height: 44px;
 }
 
-/* The menu's stripes (shared/nav.css) stand across from the shop's name, in the color of the small text under them (page.js).
-   They make room for the panel's X, but not while they are an X themselves: then that one lies under the menu. */
+/* The menu's stripes (nav.css) stand across from the shop's name, in the color of the small text under them (page.js). Only the
+   story has them: Bungkus and the order pages have an X there. */
 .nav {
   --px: calc(var(--u) * 1px);
-  --nav-left: calc(40 * var(--px));
   --nav-mark: calc(22 * var(--px));
   position: absolute;
   right: calc(40 * var(--px));
   top: calc(54 * var(--px) - 24px);
   color: var(--ink);
-  transition: right 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 .nav.is-light {
@@ -510,12 +508,12 @@ body {
   top: calc(72 * var(--px) - 24px);
 }
 
-.has-panel ~ .nav:not(.is-open) {
-  right: calc(100 * var(--px));
+:is(.has-panel, .sheets:not(:empty)) ~ .nav:not(.is-open) {
+  pointer-events: none;
 }
 
-.is-narrow.has-panel ~ .nav:not(.is-open) {
-  right: calc(142 * var(--px));
+:is(.has-panel, .sheets:not(:empty)) ~ .nav:not(.is-open) .nav-knob {
+  visibility: hidden;
 }
 
 /* The panel's X, at its top right; seen only while it is open. Not `visibility`: the X
