@@ -45,13 +45,14 @@ export function makeMachine({ make, picture, stage }) {
   part("capit-badan", claw);
 
   const deck = make("div", "deck", box, "meja");
-  make("p", "deck-says", deck).innerHTML = "Ketuk gorengannya, nanti dicapit.<br>Mau setir sendiri juga boleh.";
-  make("p", "deck-says is-last", deck).innerHTML = "Sudah cukup?<br>Ketuk kantongnya.";
-  const joystick = make("div", "point", deck);
+  const controls = make("div", "controls", deck, "kendali");
+  make("p", "deck-says", controls).innerHTML = "Ketuk gorengannya, nanti dicapit.<br>Mau setir sendiri juga boleh.";
+  make("p", "deck-says is-last", controls).innerHTML = "Sudah cukup?<br>Ketuk kantongnya.";
+  const joystick = make("div", "point", controls);
   part("tuas-kaki", joystick);
   part("tuas", make("div", "point", joystick, "tuas"));
   const stick = make("div", "stick", joystick);
-  const button = make("div", "point", deck);
+  const button = make("div", "point", controls);
   part("tekan-cincin", button);
   const cap = make("div", "point", button, "tekan");
   part("tekan", cap);
@@ -62,9 +63,11 @@ export function makeMachine({ make, picture, stage }) {
     slots,
     stick,
     push,
-    // The window has got another shape: `machine` is its layout.
-    fit: ({ deck: tall, stick, button: at }) => {
+    // The window has got another shape: `machine` is its layout, `near` the cart that the deck is part of.
+    fit: ({ deck: tall, stick, button: at }, near) => {
       stage.style.setProperty("--deck", String(tall));
+      stage.style.setProperty("--plank", String(near.scale));
+      stage.style.setProperty("--plank-x", String(near.x));
       for (const [el, p] of [[joystick, stick], [button, at]]) el.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.k})`;
     },
   };

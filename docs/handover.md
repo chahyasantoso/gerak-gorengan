@@ -49,7 +49,8 @@ The joystick and the red button do the same by hand, and with a mouse the idle c
   is tapped, the claw grabs once: more taps join in until it lets go (asked for by the user), and three pieces at most are seen in it. When the page
   leaves the pile or Bungkus opens, what was still asked for flies into the bag at once, so no tap is lost.
 - The deck is the gerobak's own body, cut from `cart-front` by `make/meja.py`. The user did not want the row of lights that was there first.
-- The claw hangs under the cart's roof: as the camera backs away, it is seen that the cart was the machine all along.
+- The deck turns out to be the cart, so the gorengan always stand on something (the user saw them float in between): the cart comes in with its rail and slats right on the
+  deck's (`cartNear`, `--plank`), its posts and roof still out of sight, and `footInMachine` in `gerobak.js` keeps its counter at the heaps' feet. The claw hangs from the rail under its roof.
 - With reduced motion the claw stays still and a tapped piece is in the bag at once.
 
 **The loading screen** (2026-12-24, asked for by the user: at first the site showed only once everything was there; since the same day it waits for the opening only). It is written into `web/index.html` itself, with a

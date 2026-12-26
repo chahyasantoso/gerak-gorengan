@@ -3,9 +3,9 @@
 import pathlib
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
-LEFT, TOP, RIGHT, BOTTOM = 1053, 781, 1424, 1178  # ten slats, clear of the wheel and its shadow
+LEFT, TOP, RIGHT, BOTTOM = 1053, 774, 1424, 1178  # ten slats, clear of the wheel and its shadow; also in styles.css
 SLAT = 37
 LIGHT = 1.45  # the cart stands in the night market, the pile in daylight
 
@@ -21,4 +21,7 @@ wide *= trend.mean(0) / trend
 tile = wide[:, SLAT:].copy()
 fade = np.linspace(0, 1, SLAT)[None, :, None]
 tile[:, -SLAT:] = tile[:, -SLAT:] * (1 - fade) + wide[:, :SLAT] * fade
-Image.fromarray(np.clip(tile * LIGHT, 0, 255).astype(np.uint8)).save(folder / "meja.webp", quality=90, method=6)
+deck = Image.fromarray(np.clip(tile * LIGHT, 0, 255).astype(np.uint8))
+# It is seen from close by.
+deck = deck.resize((deck.width * 2, deck.height * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 90, 1))
+deck.save(folder / "meja.webp", quality=90, method=6)

@@ -221,6 +221,8 @@ const together = (x, out) => 720 + (x - 720) * mix(1, CLOSER, out);
 export const rowOf = (heap, e) => (e < 0 ? STACK[heap.id].row : Number(heap.front));
 // In the claw machine they stand closer, further to the left and over the deck, until the camera backs away.
 const beside = (x, e, { share }) => (x + e) * share - e;
+// How far the heaps have come from where they stand at the pile to where they stand in the cart.
+export const standAt = (e, out) => (e < 0 ? clamp(out / 0.7, 0, 1) : out);
 const inMachine = (p, h, e, out) => {
   const M = layout(h, e).machine;
   return { x: mix(beside(p.x, e, M), p.x, out), y: p.y - M.lift * (1 - out), k: p.k * mix(M.k, 1, out) };
@@ -231,7 +233,7 @@ export function heapAt(heap, h, e, b = 0, out = 0) {
   if (e >= 0) return CAPIT ? inMachine(wide, h, e, out) : wide;
   const s = CAPIT ? { ...STACK[heap.id], up: STACK_UP[heap.id] } : STACK[heap.id];
   const share = (1440 + 2 * e) / NARROW.w;
-  const m = clamp(out / 0.7, 0, 1);
+  const m = standAt(e, out);
   const stacked = { x: 720 + (s.x - 720) * share, y: h + b * 0.8 - s.up * clamp((h - 560) / 1000, 0.6, 1.1), k: (s.w * share) / heap.w };
   const p = CAPIT ? inMachine(stacked, h, e, 0) : stacked;
   return { x: mix(p.x, wide.x, m), y: mix(p.y, wide.y, m), k: mix(p.k, 1, m) };

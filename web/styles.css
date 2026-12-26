@@ -438,20 +438,27 @@ body {
   right: calc(var(--s) * -1px - 2px);
   top: calc((var(--h) - var(--deck)) * 1px);
   height: calc((var(--deck) + var(--b, 0) + 160) * 1px);
-  background: #4c5306 url("img/meja.webp") 50% 0 / 445px 476px repeat-x;
+  background: #4c5306 url("img/meja.webp") repeat-x;
+  background-position-x: calc((var(--s) + 2 + var(--plank-x) + 92 * var(--plank)) * 1px); /* slat on slat with the cart's */
+  background-size: calc(371px * var(--plank)) auto;
   color: var(--paper);
   will-change: transform;
 }
 
-.deck > .point {
+.controls {
+  position: absolute;
+  inset: 0;
+}
+
+.controls > .point {
   left: calc(var(--s) * 1px + 2px);
   top: calc((var(--deck) - var(--h)) * 1px);
 }
 
 .deck-says {
   position: absolute;
-  left: calc(var(--s) * 1px + 2px + var(--edge) + 400px);
-  top: 66px;
+  left: calc((var(--s) - var(--e)) * 1px + 442px);
+  top: 86px;
   margin: 0;
   font-size: 23px;
   font-weight: 500;

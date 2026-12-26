@@ -15,6 +15,7 @@ import { CRUMBS } from "./cabe.js";
 import { BAG, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, MAMPIR, PARKED, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, TOTAL, VISIT, rupiah } from "./content.js";
 import { makeTown, makeVisit } from "./ending.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
+import { cartNear } from "./gerobak.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
 import { allIn, inTurn, leave, pictureReady, pictureUrl } from "./loading.js";
 import { makeMachine, runMachine } from "./mesin.js";
@@ -382,7 +383,7 @@ function measure() {
   stage.style.setProperty("--street", String((L.town.cart.foot - L.town.top) / (L.town.bottom - L.town.top)));
   stage.style.setProperty("--tight", String(L.tight ?? 0));
   HEAPS.forEach((heap, i) => (heaps[i].style.zIndex = rowOf(heap, spread)));
-  machine?.fit(L.machine);
+  machine?.fit(L.machine, cartNear({ h: height, e: spread, s: side }));
   stage.style.setProperty("--u", String(unit));
   stage.style.setProperty("--h", String(height));
   stage.style.setProperty("--b", String(below));
