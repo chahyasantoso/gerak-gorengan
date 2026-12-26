@@ -1,6 +1,7 @@
-// The site's side: what the sign at the end says, and the ticket of an order that is not paid yet.
+// The site's side: what the sign at the end says, the ticket of an order that is not paid yet, and the menu's status.
 import { describe, expect, it } from "vitest";
 import { signOf } from "../../web/hours.js";
+import { statusOf } from "../../web/shared/words.js";
 import { ticketOf } from "../../web/unpaid.js";
 
 const DAILY = { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], open: "15.00", close: "21.00", timeZone: "Asia/Jakarta" };
@@ -44,4 +45,16 @@ describe("the ticket", () => {
     expect(ticketOf([])).toBe(null);
     expect(ticketOf([order("K7P4", { atCart: true }), order("M2XQ", { status: "frying" })])).toBe(null);
   });
+});
+
+describe("the menu's status", () => {
+  const order = (code, changes) => ({ code, status: "waiting", atCart: false, ...changes });
+  it.each([
+    ["", []],
+    ["K7P4 belum dibayar", [order("K7P4")]],
+    ["2 belum dibayar", [order("K7P4"), order("M2XQ")]],
+    ["M2XQ belum dibayar", [order("K7P4", { status: "frying" }), order("M2XQ")]],
+    ["K7P4 menunggu", [order("K7P4", { atCart: true })]],
+    ["K7P4 siap diambil", [order("K7P4", { status: "ready" }), order("M2XQ", { status: "frying" })]],
+  ])("says %j", (says, orders) => expect(statusOf(orders)).toBe(says));
 });

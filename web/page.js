@@ -12,7 +12,7 @@ import {
 } from "gerak/dom";
 import { OPEN, SHUT } from "./bungkus.js";
 import { CRUMBS } from "./cabe.js";
-import { BAG, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, MAMPIR, PARKED, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, VISIT, rupiah } from "./content.js";
+import { BAG, CART, CHILLIES, CLOSE, GEROBAK, HEAPS, ITEMS, LINES, MAMPIR, PARKED, PICK_WORD, PILE, PILED, PINK, PRAISE, RED, REVIEWS, SHOP, STAGE, TITLE, TOTAL, VISIT, rupiah } from "./content.js";
 import { makeTown, makeVisit } from "./ending.js";
 import { RESTS, farOf, lengthOf, placeOf } from "./travel.js";
 import { NARROW, layout, lineSize, praiseSize, reviewWidth, rowOf } from "./layout.js";
@@ -462,6 +462,28 @@ function tendMarket(wait = 200) {
     }, wait);
   }
 }
+// The menu's stripes are written in the color of the small text on the ground under them: that of the topmost one that has
+// reached their corner. The first is always there.
+const SMALL = { paper: true, ink: false }; // whether that is light
+const grounds = new Map([
+  [buka.querySelector(".field"), { light: SMALL.ink, there: true }],
+  ...ITEMS.map((it) => [nodes.get(`field-${it.id}`), { light: !it.text, there: false }]),
+  [nodes.get("field-cabe"), { light: SMALL.paper, there: false }],
+  ...["field-pile", "field-mampir", "field-bungkus"].map((name) => [nodes.get(name), { light: SMALL.ink, there: false }]),
+]);
+let nav = null; // the menu, once it is there
+const tone = () => nav?.classList.toggle("is-light", [...grounds.values()].findLast((its) => its.there).light);
+function underMenu(node, { x, rise }) {
+  const [cx, cy] = [1440 + side - 66, slow ? 72 : 54]; // where the stripes are
+  const tall = height + below;
+  // How far the round edge is behind its foremost point there (see .field in styles.css).
+  const behind = (r, off) => r * (1 - Math.sqrt(1 - Math.min(1, off / 2200) ** 2));
+  const there = rise === undefined ? x + behind(2600, tall / 2 - cy) < cx : tall + 20 - rise * (tall + 330) + behind(2200, cx - 720) < cy;
+  const its = grounds.get(node);
+  if (its.there === there) return;
+  its.there = there;
+  tone();
+}
 const onPage = {
   ...dom,
   write: (node, pose) => {
@@ -470,6 +492,7 @@ const onPage = {
       market.set(node, pose.opacity > 0);
       dom.drawing(node, pose.opacity > 0 ? "auto" : unseen);
     } else if (pose.opacity !== undefined) node.classList.toggle("is-unseen", pose.opacity === 0);
+    if (grounds.has(node)) underMenu(node, pose);
     // The lime of Bungkus and its word wait beside the screen.
     if (node === lime) ground.style.visibility = pose.x < 1500 + side - 1 ? "" : "hidden";
     if (pose.bite !== undefined) node.classList.toggle("is-bitten", pose.bite > 0);
@@ -520,6 +543,12 @@ function tendReach() {
   shut.inert = !open;
 }
 const topOf = (v) => (range * farOf(v, slow)) / lengthOf(slow);
+// The menu of another page sent the visitor to a part of the story: the page opens there, and forgets that it was asked to.
+const sent = { "#ke-ambil": PILED, "#ke-mampir": TOTAL }[location.hash];
+if (sent) {
+  history.replaceState(null, "", location.pathname + location.search);
+  scrollTo({ top: topOf(sent), behavior: "instant" });
+}
 const go = (v) => scrollTo({ top: topOf(v), behavior: reducedMotion() ? "auto" : "smooth" });
 const UNCOVER = 1100; // ms
 const toPile = (e) => {
@@ -832,13 +861,13 @@ function takeOut(i) {
   // The list is written anew: the keyboard stays on the same line, or on what is left.
   (rows.querySelector(`[data-kind="${i}"]`) ?? rows.querySelector(".out") ?? order).focus({ preventScroll: true });
 }
-function openBag(to) {
+function openBag(to, ms) {
   if (to === panel.isOpen()) return;
   if (to) {
     scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
     route.push();
   }
-  panel.set(to);
+  panel.set(to, ms);
 }
 let covering = 0;
 // All that lies under the lime when the panel is open.
@@ -953,7 +982,7 @@ for (const { id } of HEAPS) for (const n of [1, 2, 3]) load(new Image(), `${id}-
 const fonts = [document.fonts.load('900 100px "Anybody"', everyLetter), document.fonts.load('500 20px "Schibsted Grotesk"')];
 first.push(...fonts.map((font) => font.catch(() => {})));
 // A page that is loaded again, or come back to, may open anywhere, and the browser has most files already: it waits for all.
-const anew = performance.getEntriesByType("navigation")[0]?.type === "navigate";
+const anew = performance.getEntriesByType("navigation")[0]?.type === "navigate" && !sent;
 const opened = allIn(anew ? first : [...first, ...later.map((start) => start())]);
 opened.then(() => (anew ? inTurn(later) : Promise.all(first))).then(readShapes);
 
@@ -970,15 +999,24 @@ function wokSpot() {
 // The menu comes once the site is there.
 async function addNav() {
   const { createNav } = await import("./shared/nav.js");
-  createNav(stage.parentElement).addEventListener("click", (e) => {
-    const { pathname } = e.target.closest("a") ?? {};
-    if (pathname !== HOME && pathname !== BUNGKUS_PAGE) return;
-    e.preventDefault(); // both are this page
-    if (pathname === HOME) {
-      openBag(false);
-      go(0);
-    } else openBag(true);
+  nav = createNav(stage.parentElement, {
+    behind: [stage],
+    dot: true,
+    // These are all this page. The menu still covers it, so it goes there at once, unseen.
+    here: {
+      [HOME]: () => jump(0),
+      "/#ke-ambil": () => jump(PILED),
+      "/#ke-mampir": () => jump(TOTAL),
+      [BUNGKUS_PAGE]: () => (openBag(true, 0), settled()),
+    },
   });
+  tone();
+}
+const settled = () => new Promise((resolve) => setTimeout(resolve, slow || reducedMotion() ? 60 : 420)); // a wheel's scroll eases
+function jump(v) {
+  if (panel.isOpen()) panel.set(false, 0);
+  scrollTo({ top: topOf(v), behavior: "instant" });
+  return settled();
 }
 ready(
   opened.then(() => {

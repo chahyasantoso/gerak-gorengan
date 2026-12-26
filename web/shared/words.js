@@ -10,6 +10,14 @@ export const isRunning = ({ status }) => ["waiting", "frying", "ready"].includes
 
 export const STATUS = { choosing: "Belum dibayar", waiting: "Menunggu", frying: "Digoreng", ready: "Siap diambil", done: "Selesai", cancelled: "Batal" };
 
+// How the orders under way stand, in a few words. One that is not paid yet comes first: it still needs something.
+export function statusOf(orders) {
+  const unpaid = orders.filter((order) => stageOf(order) === "choosing");
+  if (unpaid.length > 1) return `${unpaid.length} belum dibayar`;
+  const order = unpaid[0] ?? orders[0];
+  return order ? `${order.code} ${STATUS[stageOf(order)].toLowerCase()}` : "";
+}
+
 // What a seller can do, in the order of the buttons. The first that is possible is the main one; `sure` asks once more.
 export const ACTIONS = [
   { name: "refunded", text: "Uangnya sudah dikembalikan" },

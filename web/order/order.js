@@ -92,7 +92,7 @@ function turn() {
   refresh();
 }
 
-createNav(document.querySelector(".top"), { status: false });
+createNav(document.querySelector(".top"), { behind: document.querySelectorAll("main, .mark") });
 await refresh();
 // On the real desk the login decides, so it is simply asked.
 if (shown?.desk === "dapur") {

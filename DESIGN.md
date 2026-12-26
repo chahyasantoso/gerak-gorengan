@@ -431,8 +431,15 @@ seller. Short sentences, everyday words.
 - **The ending's buttons.** One ink pill for what this visitor most likely wants: "Buka kantong, 3 potong", else "Bayar pesanan K7P4" or
   "Lihat pesanan K7P4", else "Pesan sekarang" ("Ambil gorengan dulu" while the shop is shut). Beside it "Rute", an outlined pill.
 - **Social stickers.** Round, 150 units (a little larger on a phone), blue and red with a paper edge, tilted: the network's short name in the huge typeface and the account under it in paper. Words, not logos.
-- **Menu button.** A square paper label at the top right of every page but the dashboard: three lines and "Menu", or how the newest order
-  stands ("Digoreng"). It opens a paper list of three pages in the huge typeface. Beside the panel's X on a phone only the lines stay.
+- **Menu button.** Three stripes at the top right of every page but the dashboard, with no ground of their own. They take the color of the
+  text on the field behind them, ink or paper. They turn into the X that closes the menu. On the story a small red dot with a paper edge stands beside them
+  while an order is not paid yet.
+- **Menu.** An almost full-screen yellow sheet. A strip of the page stays in sight at the bottom, darker and with ink at both sides; a tap there
+  closes it. Four ink words at the left, as large as the window allows: AMBIL, BUNGKUS, PESANAN, MAMPIR; the page you are on is red. The
+  shop's name stays at the top left and leads to the start, so there is no link for that. Only PESANAN can have a status, a small
+  red label under it ("K7P4 belum dibayar"), and only while an order is under way. At the bottom the hours, the address and the social accounts.
+- **How the menu moves.** The sheet falls from the top with a round lower edge that flattens as it lands. The words swing up one by one, each from
+  behind its own line. Closing is the same way back in about half the time. With reduced motion it is simply there.
 - **X button.** An ink circle with a lime X, red on hover. 44 units to close the panel (80 on a phone); 28 in the list (44 on
   a phone), where what a finger can hit is larger than what is seen.
 - **Review card.** Five ink stars, the quote, the name. Cards come up left and right of the cart in turn, on paper, yellow and
@@ -503,7 +510,7 @@ Same colors, type, voice and shapes, with these differences:
 - Don't use gradients, tints, glass or outlines on the grounds and words. The map's tones stay on the map.
 - Don't bring in a third typeface or a middle heading size.
 - Don't put the food or small copy in boxes. Only tags, reviews and the bag's label are paper.
-- Don't add a header, a menu bar or a footer. The shop's name, the menu button and the bag are the only fixed things.
+- Don't add a header, a menu bar or a footer. The shop's name, the menu's three stripes and the bag are the only fixed things.
 - Don't let the pasar malam photo fill the screen.
 
 ### Known gaps

@@ -35,7 +35,7 @@ still pictures only; the user has not judged it on the phone yet.
 
 **The ticket of an unpaid order** (2026-12-26, also the user's wish) stands above the list in Bungkus: `unpaid.js`. It is a link to the order's page, or to
 Pesanan when there are several. `shared/running.js` is the one place that asks the server how this phone's orders stand; the ticket, the ending's button
-and the menu button listen to it. The time it cancels itself comes from the server (`cancelsAt` in `server/src/rules/order.js`), so page and server cannot disagree. No change to the database.
+and the menu listen to it. The time it cancels itself comes from the server (`cancelsAt` in `server/src/rules/order.js`), so page and server cannot disagree. No change to the database.
 
 **The loading screen** (2026-12-24, asked for by the user: at first the site showed only once everything was there; since the same day it waits for the opening only). It is written into `web/index.html` itself, with a
 small cut of the Anybody font inside, so that it shows before any other file has come in: SABAR, LAGI DIGORENG, and a pale bakwan that turns
@@ -93,7 +93,15 @@ Asked for by the user on 2026-12-24 ("like the KFC app"), without WhatsApp for n
   "Terima". Until one of them is chosen the order is not certain: the dashboard keeps it in a closed list, "Belum pasti", without a
   sound, and it is cancelled after an hour. One that the seller does not answer is cancelled after three hours.
 - **The customer can cancel** until the order is accepted or paid (`possible` in `server/src/rules/order.js`, the one place with these rules).
-- **The menu** (`web/shared/nav.js`) shows how the phone's newest order stands. It is on every page but the dashboard.
+- **The menu** (`web/shared/nav.js`, `nav.css`; since 2026-12-26 an almost full-screen sheet, as the user asked) is on every page but the dashboard.
+  Only Pesanan shows a status (`statusOf` in `shared/words.js`), and only while an order is under way: the user wants none at the other links.
+  - It moves with CSS transitions of `transform` and `opacity` only. They can turn round halfway, run beside the page's own work and are allowed by the
+    order pages' security policy. The page behind is not shrunk, because a phone would have to draw much of it again: it gets darker and ink
+    closes in from both sides (`.nav-rest`).
+  - Opening it adds an entry to the browser's history, so that "back" closes it. A link takes that entry out again, or replaces it when it leads to another page.
+  - Parts of the story have an address, `/#ke-ambil` and `/#ke-mampir`, for the links from the order pages. `page.js` goes there before it shows, and
+    takes the end off the address. On the story itself the links jump under the sheet, which then goes up.
+  - The stripes' color follows the field behind them (`underMenu` in `page.js`). A new field needs nothing, unless its text color does not suit the stripes.
 - **Between the pages** the browser's own view transitions run (`web/shared/nav.css`). The pages' scripts have `blocking="render"`:
   without it Chrome skips the transition.
 - The seller cannot reach a customer now, since there is no WhatsApp message and nobody is asked for a number.

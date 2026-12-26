@@ -64,7 +64,7 @@ const fit = () => fitWord($("word"), innerWidth < 800 ? 130 : innerHeight * 0.24
 addEventListener("resize", fit);
 document.fonts.load('900 20px "Anybody"').then(fit);
 fit();
-createNav(document.querySelector(".top"), { status: false });
+createNav(document.querySelector(".top"), { behind: document.querySelectorAll("main, .mark") });
 await refresh();
 setInterval(() => !document.hidden && [...known.values()].some(isRunning) && refresh(), ASK);
 document.addEventListener("visibilitychange", () => document.hidden || refresh());

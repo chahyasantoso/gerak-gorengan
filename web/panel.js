@@ -22,7 +22,7 @@ export function createPanel({ shut, parts, on }) {
   };
   shut.addEventListener("click", () => set(false));
   addEventListener("keydown", (e) => {
-    if (!open || document.querySelector(":popover-open")) return; // the menu over it takes the keys
+    if (!open || document.querySelector(".nav.is-open")) return; // the menu over it takes the keys
     if (e.key === "Escape") set(false);
     // Space still presses a button.
     else if (SCROLLS.has(e.key) && !(e.key === " " && e.target.closest?.("button"))) e.preventDefault();
