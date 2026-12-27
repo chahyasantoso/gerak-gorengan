@@ -78,6 +78,10 @@ function waits(name, begin) {
   later.push(job);
   all.push(job);
 }
+// The styles draw these two themselves. Loaded here as well, so that who is on the way to the claw machine can wait for them.
+for (const name of ["capit-kabel", "meja"]) {
+  waits(name, () => pictureReady(Object.assign(new Image(), { src: fileUrl(`img/${name}.webp`) })));
+}
 function picture(src, parent, className, name, w, h, x = 0, y = 0) {
   const img = make("img", className, parent, name);
   load(img, src);
