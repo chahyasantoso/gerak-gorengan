@@ -608,10 +608,10 @@ img:not([src]) {
    story has them: Bungkus and the order pages have an X there. */
 .nav {
   --px: calc(var(--u) * 1px);
-  --nav-mark: calc(22 * var(--px));
+  --nav-mark: max(15px, calc(22 * var(--px)));
   position: absolute;
   right: calc(40 * var(--px));
-  top: calc(54 * var(--px) - 24px);
+  top: max(4px, calc(54 * var(--px) - 24px));
   color: var(--ink);
 }
 

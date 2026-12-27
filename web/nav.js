@@ -1,5 +1,5 @@
 // The story's menu: three stripes at the top right that turn into an X, and a yellow sheet with huge words that drops in from the
-// top. The page under it stands still. When a word is chosen, a round color pushes the menu out and takes over (wipe.js).
+// top. The page under it still scrolls, but takes no taps. When a word is chosen, a round color pushes the menu out and takes over (wipe.js).
 // What moves is in nav.css, as transitions: they run beside the page's own work, and turn round halfway when somebody
 // changes their mind. Bungkus and the order pages have no menu, only an X.
 import { SHOP, SOCIALS } from "./content.js";
@@ -33,6 +33,7 @@ export function createNav(parent, { travel, on }) {
   sheet.id = "nav-sheet";
   knob.setAttribute("aria-controls", sheet.id);
   make("div", "nav-field", sheet);
+  const roll = make("div", "nav-roll", sheet); // scrolls when the window is too short for all of it
 
   const link = (className, into, href, text) => {
     const el = make("a", className, into);
@@ -45,14 +46,14 @@ export function createNav(parent, { travel, on }) {
     });
     return el;
   };
-  const home = link("nav-mark", sheet, HOME, "gorengan.");
-  const list = make("ul", "", sheet);
+  const home = link("nav-mark", roll, HOME, "gorengan.");
+  const list = make("ul", "", roll);
   const links = LINKS.map(([href, name]) => link("", make("li", "", list), href, name));
   const status = make("small", "", links[LINKS.findIndex(([href]) => href === ORDERS_PAGE)]);
   status.hidden = true;
 
   // The foot: whether the shop is open, where it stands, and its accounts.
-  const foot = make("div", "nav-foot", sheet);
+  const foot = make("div", "nav-foot", roll);
   const shop = make("div", "", foot);
   const sign = make("p", "nav-sign", shop);
   const state = make("b", "", sign);
@@ -88,6 +89,7 @@ export function createNav(parent, { travel, on }) {
     foot.classList.toggle("is-shut", !is.open);
     state.textContent = is.word;
     until.textContent = is.line;
+    roll.scrollTop = 0;
     set(true);
     on.open();
     // The browser's back button closes it, and leaves the page's scroll as it is.
@@ -133,10 +135,11 @@ export function createNav(parent, { travel, on }) {
     }
   }
 
-  // --- while it is open the page stands still, and the keyboard stays here
+  // --- while it is open the keyboard stays here; on the way to what was chosen the page stands still
 
   const stops = [knob, home, ...links, ...social.children];
   addEventListener("keydown", (e) => {
+    if (going && SCROLLS.has(e.key)) e.preventDefault();
     if (!open) return;
     if (e.key === "Escape") shut();
     else if (e.key === "Tab") {
@@ -145,9 +148,8 @@ export function createNav(parent, { travel, on }) {
       if (document.activeElement !== from && stops.includes(document.activeElement)) return;
       e.preventDefault();
       to.focus();
-    } else if (SCROLLS.has(e.key) && !(e.key === " " && e.target.closest?.("button"))) e.preventDefault();
+    }
   });
-  addEventListener("wheel", (e) => open && !e.ctrlKey && e.preventDefault(), { passive: false });
 
   // --- the orders of this phone
 

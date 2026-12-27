@@ -384,7 +384,7 @@ The scroll drives the story and springs give it weight. Every frame must also lo
   anywhere. A tap on its row makes it jump out, come close and drop back in.
 - **What comes, pushes.** Pesanan, the order page and Bungkus slide in from the right and push the page that is there out to the left, edge
   to edge and at the same speed (the user's wish, 2026-12-26). Going, they pull it back. Only the menu
-  hangs over a page that stands still.
+  hangs over a page that stays where it is.
 - **From the menu, a color carries the visitor.** The color of the place that was chosen rises from below with a round edge, as the red drop does at
   the end of the loading screen, and pushes the menu out at the top. Behind it the place changes. Then the color goes on up, or it stays as the
   ground of Pesanan, whose word and receipts come up from below. The user asked for the site's own transition here (2026-12-27).
@@ -450,8 +450,8 @@ seller. Short sentences, everyday words.
   text on the field behind them, ink or paper. They turn into the X that closes the menu. A small red dot with a paper edge stands beside them
   while an order is not paid yet. Bungkus, Pesanan and the order page have no menu, only the X button.
 - **Menu.** A yellow sheet that hangs from the top, only as tall as what is in it, with round corners below. On a phone it is as wide as the screen; on a
-  wider window it is a card of at most 440 px at the right. The page behind stands still and gets darker; a tap there closes it. Three ink words, as
-  wide as the sheet allows: AMBIL, PESANAN, MAMPIR. The word under the cursor, and the one that was tapped, gets a red marker from the left edge. The
+  wider window it is a card of at most 440 px at the right. The page behind gets darker and still scrolls (the user's wish); a tap there closes the menu. Three ink words, as
+  wide as the sheet allows: AMBIL, PESANAN, MAMPIR. In a very short window they stay at least 56 px and the menu itself scrolls, under its X. The word under the cursor, and the one that was tapped, gets a red marker from the left edge. The
   shop's name stays at the top left and leads to the start, so there is no link for that. Only PESANAN can have a status, a small
   red label under it ("K7P4 belum dibayar"), and only while an order is under way.
 - **The menu's foot.** An ink block: BUKA in lime or TUTUP in pink, in the huge typeface, until when or from when, and the address. At its right

@@ -139,6 +139,8 @@ Asked for by the user on 2026-12-24 ("like the KFC app"), without WhatsApp for n
   Pesanan, Mampir. Only Pesanan shows a status (`statusOf` in `shared/words.js`), and only while an order is under way: the user wants none at the other links.
   - It moves with CSS transitions of `transform` and `opacity` only. They can turn round halfway and run beside the page's own work.
   - Opening it adds an entry to the browser's history, so that "back" closes it. A link takes that entry out again.
+  - While it is open the page behind scrolls as always but takes no taps (`inert`). In a very short window `.nav-roll` scrolls first. From a tap in it until
+    the visitor is there nothing scrolls.
   - After a tap (`follow`) `travel` in `page.js` takes over: `web/wipe.js` lets the color rise, which pushes the menu out, and changes what lies behind it.
     `PLACES` says where each link leads and on which color. The scene jumps there without easing (`cut`) to a little before the place, and goes the last bit
     by itself. The menu's step in the history goes only once all is covered, so that "back" meanwhile does not leave the site.

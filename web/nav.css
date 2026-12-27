@@ -59,6 +59,21 @@
   color: var(--nav-ink);
 }
 
+/* What scrolls by under the X does not run into it. */
+.nav-knob::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #ffd000;
+  opacity: 0;
+}
+
+.is-open .nav-knob::before {
+  opacity: 1;
+  transition: opacity 0.2s 0.4s;
+}
+
 .is-open .nav-knob i:nth-child(1) {
   transform: rotate(45deg);
 }
@@ -97,7 +112,6 @@
   background: rgba(23, 18, 12, 0.5);
   opacity: 0;
   pointer-events: none;
-  touch-action: pinch-zoom;
   transition: opacity 0.4s;
 }
 
@@ -116,7 +130,6 @@
   visibility: hidden;
   color: var(--nav-ink);
   pointer-events: none;
-  touch-action: pinch-zoom;
   transform: translateY(calc(-100% - 30px));
   transition: transform 0.38s cubic-bezier(0.6, 0, 0.7, 0.4), visibility 0s 0.38s;
 }
@@ -143,6 +156,16 @@
   inset: -80px 0 0;
   border-radius: 0 0 var(--nav-round) var(--nav-round);
   background: #ffd000;
+}
+
+.nav-roll {
+  position: relative;
+  max-height: 100vh;
+  max-height: 100svh;
+  overflow: hidden auto;
+  border-radius: 0 0 var(--nav-round) var(--nav-round);
+  scrollbar-width: thin;
+  scrollbar-color: var(--nav-ink) transparent;
 }
 
 /* What was chosen has taken over: nothing of the menu is to be seen, or to be seen moving. */
@@ -210,11 +233,11 @@
   --n: 2;
 }
 
-/* As large as the window has room for three of them. */
+/* As large as the window has room for three of them, but never small: then the menu scrolls. */
 .nav-sheet li span {
   display: block;
-  font: 900 min(var(--nav-wide) * 0.226, 15.5vh)/0.8 "Anybody", "Arial Black", sans-serif;
-  font-size: min(var(--nav-wide) * 0.226, 15.5svh);
+  font: 900 min(var(--nav-wide) * 0.226, max(56px, 15.5vh))/0.8 "Anybody", "Arial Black", sans-serif;
+  font-size: min(var(--nav-wide) * 0.226, max(56px, 15.5svh));
   font-variation-settings: "wdth" 62;
   text-transform: uppercase;
   white-space: nowrap;
