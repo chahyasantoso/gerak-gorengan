@@ -94,8 +94,8 @@ export function createRoutes({ orders, payments, live, login, limits, assets }) 
       }),
     ],
 
-    ["GET", "/p/:id", ({ request }) => page(assets, "/order/", request)],
-    ["GET", "/pesanan", ({ request }) => page(assets, "/pesanan/", request)],
+    ["GET", "/p/:id", ({ request }) => page(assets, "/over/", request)],
+    ["GET", "/pesanan", ({ request }) => page(assets, "/over/", request)],
     ["GET", "/contoh", ({ request }) => page(assets, "/desk/", request)],
     [
       "GET",

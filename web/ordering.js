@@ -1,5 +1,6 @@
 // "Pesan": makes an order of what is in the bag. The browser makes the order's id, so that a second try after a lost
 // answer is the same order and not another one.
+import { orderPage } from "./over/paths.js";
 import { call } from "./shared/api.js";
 import { orders } from "./shared/phone.js";
 
@@ -16,6 +17,6 @@ export function createOrdering() {
     await call("/api/orders", { id, items });
     trying = null;
     orders.add(id);
-    return `/p/${id}`;
+    return orderPage(id);
   };
 }

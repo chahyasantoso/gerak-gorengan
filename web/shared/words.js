@@ -30,4 +30,13 @@ export const ACTIONS = [
 
 const clock = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 export const timeOf = (ms) => clock.format(ms).replace(":", ".");
+const day = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
+// "Hari ini", "Kemarin" or "24 Des".
+export function dayOf(ms, now = Date.now()) {
+  const name = day.format(ms);
+  if (name === day.format(now)) return "Hari ini";
+  return name === day.format(now - 86_400_000) ? "Kemarin" : name;
+}
+// A count stays on the line of its dish.
+export const namesOf = (items) => items.map(({ id, count }) => `${count}\u00a0${labelOf(id).toLowerCase()}`).join(", ");
 export const piecesOf = (items) => items.reduce((sum, { count }) => sum + count, 0);

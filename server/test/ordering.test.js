@@ -68,10 +68,16 @@ describe("the phone", () => {
       expect([orders.all(), bag.items()]).toEqual([[], {}]);
     }
   });
-  it("works without storage", () => {
+  it("remembers without storage too, as long as the page is open", () => {
+    const storage = localStorage;
     vi.stubGlobal("localStorage", undefined);
+    bag.keep(BAG);
     orders.add("K7P4CCCCCCCCCCCC");
-    expect(orders.all()).toEqual([]);
+    expect([orders.all(), bag.items()]).toEqual([["K7P4CCCCCCCCCCCC"], BAG]);
+    vi.stubGlobal("localStorage", storage);
+    orders.drop("K7P4CCCCCCCCCCCC");
+    bag.empty();
+    expect([orders.all(), bag.items()]).toEqual([[], {}]);
   });
   it("keeps the newest orders", () => {
     const ids = Array.from({ length: 25 }, (_, k) => `K7P4CCCCCCCCCC${"23456"[k % 5]}${"23456"[Math.floor(k / 5)]}`);

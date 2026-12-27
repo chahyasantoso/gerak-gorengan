@@ -27,6 +27,10 @@ export class Room extends DurableObject {
   webSocketMessage(socket) {
     socket.close(1008, "listen only");
   }
+  // The page left: answered, so that its seat is free at once.
+  webSocketClose(socket) {
+    socket.close();
+  }
 }
 
 export function createLive(rooms) {

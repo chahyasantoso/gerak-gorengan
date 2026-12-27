@@ -1,22 +1,275 @@
-/* The customer's own orders: lime ground, red word, the same cards as on the dashboard. */
-body {
+/* The customer's own orders: one calm lime ground and a red word, on it the orders as paper. */
+.page {
   background: var(--lime);
 }
 
-main {
-  padding: 10px var(--edge) 40px;
-}
-
 .word {
+  margin: 10px var(--edge) 0;
   color: var(--red);
 }
 
-.news {
-  margin: 14px 0;
+.news:not(:empty) {
+  margin: 14px var(--edge) 0;
+}
+
+/* The gorengan of the wheel go behind the header. */
+.top {
+  position: relative;
+  z-index: 1;
+}
+
+/* The wheel of receipts. It fills the screen under the word and reaches a little over it; the past orders' title shows below it. */
+.wheel {
+  --wide: min(76vw, max(350px, 22vw));
+  --room: 100px; /* above the receipts, for the gorengan behind them */
+  --over: 34px;
+  --peek: 0px;
+  position: relative;
+  display: grid;
+  min-height: calc(100vh - var(--above, 200px) + var(--over) - var(--peek));
+  min-height: calc(100svh - var(--above, 200px) + var(--over) - var(--peek));
+  margin-top: calc(var(--over) * -1);
+}
+
+.wheel:has(+ .past) {
+  --peek: 64px;
+}
+
+/* What is said there must stay readable. */
+.news:not(:empty) + .list .wheel {
+  margin-top: 0;
+}
+
+.roll {
+  margin-top: calc(var(--room) * -1);
+  container-type: inline-size;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.roll::-webkit-scrollbar {
+  display: none;
+}
+
+.is-held {
+  user-select: none;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+/* As wide as the screen, and it stays there while the track goes by. All lie on one spot, a little above the middle of what is free. */
+.stage {
+  position: sticky;
+  left: 0;
+  display: grid;
+  grid-template: 2fr auto 3fr / var(--wide);
+  justify-content: center;
+  align-items: start;
+  width: 100cqw;
+  padding: var(--room) 0 56px;
+  isolation: isolate;
+}
+
+.card,
+.pieces {
+  grid-area: 2 / 1;
+  transform-origin: 50% 200px;
+  will-change: transform;
+}
+
+.card {
+  display: grid;
+  filter: drop-shadow(0 6px 9px rgb(23 18 12 / 0.28));
+}
+
+.pieces {
+  position: relative;
+  aspect-ratio: 1 / 1.15;
+  pointer-events: none;
+}
+
+.pieces img {
+  position: absolute;
+  translate: -50% -50%;
+  filter: drop-shadow(0 9px 8px rgb(23 18 12 / 0.25));
+}
+
+/* A receipt, torn off at the bottom. */
+.paper {
+  --tooth: 18px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px calc(18px + var(--tooth) / 2);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100%;
+}
+
+.paper:focus-visible {
+  outline-offset: -8px;
+}
+
+.code {
+  font: 900 26px/1 var(--display);
+  font-variation-settings: "wdth" 84;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: start;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 2px dashed var(--ink);
+}
+
+/* Like a stamp, but level. */
+.state {
+  grid-row: span 2;
+  padding: 9px 9px 7px;
+  border: 3px solid var(--ink);
+  font: 900 clamp(15px, 4.3vw, 21px)/0.9 var(--display);
+  font-variation-settings: "wdth" 74;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.when {
+  white-space: nowrap;
+}
+
+[data-status="choosing"] .state {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+[data-status="frying"] .state {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+[data-status="ready"] .state {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.paper p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 5px;
+}
+
+.paper .sum {
+  margin: 9px 0 14px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.paper .pill {
+  line-height: 32px;
+}
+
+.retry {
+  margin: 24px var(--edge);
+}
+
+.past {
+  padding: 34px var(--edge) 40px;
+}
+
+.past h2 {
+  margin: 0 0 14px;
+  font: 900 26px/0.9 var(--display);
+  font-variation-settings: "wdth" 84;
+  text-transform: uppercase;
+}
+
+.past ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 16px;
+  background: var(--paper);
+  font-size: 16px;
+}
+
+.old {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 0 13px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.old .code {
+  margin-right: 10px;
+  font-size: 20px;
+}
+
+.off {
+  margin-left: 10px;
+  color: var(--red);
+}
+
+.slip .plain {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .roll {
+    cursor: grab;
+  }
+
+  .is-held,
+  .is-held * {
+    cursor: grabbing;
+  }
+
+  .old:hover .code,
+  .slip .plain:hover {
+    color: var(--red);
+  }
+
+  .paper:hover .pill {
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--paper);
+  }
 }
 
 .none {
-  max-width: 380px;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 0 var(--edge) 48px;
+  text-align: center;
+}
+
+.none .scene {
+  width: min(62vw, 280px);
+  margin-top: -12px;
 }
 
 .none p {
@@ -25,14 +278,21 @@ main {
   font-weight: 700;
 }
 
-a.pill {
-  line-height: 32px;
-}
+/* A wide window. */
+@media (min-width: 800px) {
+  .past ul {
+    grid-template-columns: 1fr 1fr;
+  }
 
-.past li {
-  grid-template-columns: 72px 1fr auto auto;
-}
+  .none {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    column-gap: 48px;
+    text-align: left;
+  }
 
-.past .plain {
-  padding-left: 8px;
+  .none .scene {
+    width: min(30vw, 46vh);
+  }
 }

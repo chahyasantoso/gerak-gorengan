@@ -1,5 +1,5 @@
 // Draws a QR code as one SVG path.
-import { encode } from "/vendor/uqr.js";
+import { encode } from "../vendor/uqr.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 

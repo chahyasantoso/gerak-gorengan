@@ -6,7 +6,9 @@ const BAG = "gorengan.bungkus";
 const ORDERS = "gorengan.pesanan";
 const MOST = 20; // orders, newest first
 
+const memory = {}; // some browsers allow no storage: then it is remembered only while the page is open
 function read(key) {
+  if (key in memory) return memory[key];
   try {
     return JSON.parse(localStorage.getItem(key));
   } catch {
@@ -16,7 +18,10 @@ function read(key) {
 function write(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {} // some browsers allow no storage: then it is remembered only while the page is open
+    delete memory[key];
+  } catch {
+    memory[key] = value;
+  }
 }
 
 // The bag is { pisang: 2, tahu: 1 }.

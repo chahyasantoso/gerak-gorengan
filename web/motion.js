@@ -360,7 +360,8 @@ export function motion({ engine, node, touch = false }) {
   engine.cross(raw, 120, (dir) => boil(lit && dir !== "forward"));
 
   return {
-    scroll: (v) => raw.set(v),
+    // `jump`: the scene stands there at once, where it would otherwise ease after the scroll.
+    scroll: (v, jump = false) => raw.set(v, { jump }),
     // Lights the stove: from now on the oil bubbles whenever the wok is on screen.
     light: () => {
       lit = !calm;

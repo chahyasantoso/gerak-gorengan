@@ -1,0 +1,15 @@
+/* An order page's own frame, in a sheet or alone in its document (mount.js). */
+:host {
+  display: block;
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+  min-height: inherit;
+}
+
+/* Room for the X. */
+.top {
+  padding-right: calc(var(--edge) + 62px);
+}

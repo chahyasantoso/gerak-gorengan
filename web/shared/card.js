@@ -1,11 +1,12 @@
 // One order in a list: a card while it runs, a line once it has ended. `order.id` is the id of its link.
 import { rupiah } from "../content.js";
+import { orderPage } from "../over/paths.js";
 import { make, picture } from "./dom.js";
 import { STATUS, labelOf, piecesOf, stageOf, timeOf } from "./words.js";
 
 function code(order, parent) {
   const link = make("a", "code", parent, order.code);
-  link.href = `/p/${order.id}`;
+  link.href = orderPage(order.id);
   link.ariaLabel = `Pesanan ${order.code}, buka halamannya`;
 }
 const money = ({ paid, owed }) => (owed ? `kembalikan ${rupiah(owed)}` : paid ? "lunas" : "belum dibayar");

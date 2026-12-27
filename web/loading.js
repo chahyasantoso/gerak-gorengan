@@ -8,10 +8,13 @@ const AGAIN = 1200; // before a file that failed is asked for once more
 
 const { mula } = window;
 
+// Counted from this file and not from the address of the page, which changes while an order lies over it.
+export const fileUrl = (path) => new URL(path, import.meta.url).href;
+
 // The pictures are AVIF. The same ones as WebP are there for the plain page in an old browser, and for a browser that
 // says it cannot show AVIF after all: from its first failure on, WebP is asked for.
 let kind = "avif";
-export const pictureUrl = (name) => `img/${name}.${kind}`;
+export const pictureUrl = (name) => fileUrl(`img/${name}.${kind}`);
 
 // A picture that is ready to be drawn. One that cannot be had is not waited for.
 export async function pictureReady(img) {
@@ -27,11 +30,10 @@ export async function pictureReady(img) {
   }
 }
 
-// Runs `jobs` (functions that return a promise) in order, six at a time.
+// Empties `jobs`: starts each ({ start }, which returns a promise) in order, six at a time. The order may change on the way.
 export async function inTurn(jobs) {
-  const left = [...jobs];
   const lane = async () => {
-    while (left.length) await left.shift()();
+    while (jobs.length) await jobs.shift().start();
   };
   await Promise.all(Array.from({ length: 6 }, lane));
 }
