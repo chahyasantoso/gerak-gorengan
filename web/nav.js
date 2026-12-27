@@ -6,7 +6,7 @@ import { SHOP, SOCIALS } from "./content.js";
 import { signOf } from "./hours.js";
 import { MENU } from "./menu.js";
 import { goBack, onBack, pushStep } from "./over/back.js";
-import { HOME, ORDERS_PAGE, isSheet } from "./over/paths.js";
+import { HOME, ORDERS_PAGE } from "./over/paths.js";
 import { button, make } from "./shared/dom.js";
 import { onRunning } from "./shared/running.js";
 import { stageOf, statusOf } from "./shared/words.js";
@@ -18,8 +18,8 @@ const LINKS = [
 ];
 const SCROLLS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
 
-// `goes` has what each address does, HOME too: the menu closes once the promise it returns is kept. An order page pushes the menu
-// away, and it closes under it; for a place on the story the menu goes back to the right. `on.cover(open)` is told when the menu lies over the page and when it is gone, `on.open()` when it is opened.
+// `goes` has what each address does, HOME too: it is called once the menu has left. `on.cover(open)` is told when the menu lies
+// over the page and when it goes, `on.open()` when it is opened, and `on.choose(address)` at once when something in it is chosen.
 export function createNav(parent, { goes, on }) {
   const nav = make("nav", "nav", parent);
   nav.ariaLabel = "Menu";
@@ -61,16 +61,16 @@ export function createNav(parent, { goes, on }) {
   // --- opening and closing
 
   let open = false;
-  let busy = false; // on the way back in the browser's history, or to another part of the page, which the menu still covers
+  let busy = false; // on the way back in the browser's history
 
-  function set(to) {
+  // While what was chosen is on its way, the page stays out of reach (`held`).
+  function set(to, held = to) {
     open = to;
     nav.classList.toggle("is-open", to);
-    nav.classList.remove("is-leaving", "is-under");
     parent.classList.toggle("has-menu", to); // the page makes room
     knob.ariaExpanded = String(to);
     name();
-    on.cover(to);
+    on.cover(held);
     if (!to && sheet.contains(document.activeElement)) knob.focus({ preventScroll: true });
   }
   let waits = false; // an order that is not paid yet
@@ -106,15 +106,16 @@ export function createNav(parent, { goes, on }) {
   // The page was left with the menu open, and is come back to.
   addEventListener("pageshow", ({ persisted }) => persisted && open && set(false));
 
+  // The menu leaves first, and only then comes what was chosen; what that needs is fetched meanwhile. Whoever opens the menu
+  // again before that has changed their mind.
   async function follow(href) {
-    if (busy) return;
-    nav.classList.add(isSheet(href) ? "is-under" : "is-leaving");
-    await leave();
-    on.cover(false); // so that the page can take the keyboard
-    busy = true;
-    await goes[href]();
-    busy = false;
-    set(false);
+    if (!open || busy) return;
+    on.choose(href);
+    set(false, true);
+    await Promise.all([leave(), ...sheet.getAnimations().map((move) => move.finished.catch(() => {}))]);
+    if (open) return;
+    on.cover(false);
+    goes[href]();
   }
 
   // --- while it is open the page stands still, and the keyboard stays here
@@ -144,6 +145,5 @@ export function createNav(parent, { goes, on }) {
     name();
   });
   set(false);
-  // `parts` are what an order page pushes away together with the story.
-  return { el: nav, parts: [knob, sheet], focus: () => knob.focus({ preventScroll: true }) };
+  return { el: nav, knob, focus: () => knob.focus({ preventScroll: true }) };
 }

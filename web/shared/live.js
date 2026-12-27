@@ -72,6 +72,7 @@ export function keepFresh(path, refresh, signal) {
   every(PING, ping, signal);
   every(1_000, askWhenDue, signal);
   document.addEventListener("visibilitychange", () => document.hidden || ask(), { signal });
+  addEventListener("online", ask, { signal });
   signal?.addEventListener("abort", () => {
     clearTimeout(retry);
     line.close();

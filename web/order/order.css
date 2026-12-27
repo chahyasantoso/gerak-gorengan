@@ -205,6 +205,13 @@
   padding: 14px var(--edge) 32px;
 }
 
+.news .pill {
+  margin-top: 16px;
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
 /* A wide window: the food left, the ticket right, both under the word. */
 @media (min-width: 800px) {
   main {

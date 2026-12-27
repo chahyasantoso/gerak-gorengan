@@ -98,6 +98,10 @@
   line-height: 32px;
 }
 
+.retry {
+  margin: 24px var(--edge);
+}
+
 .past {
   padding: 34px var(--edge) 40px;
 }

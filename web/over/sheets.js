@@ -1,10 +1,11 @@
 // The order pages over the page that is open: each slides in from the right over the whole window and pushes what is there out to
 // the left. Closing, both go back the same way. Styles: sheets.css.
 import { make } from "../shared/dom.js";
+import { makeFrame } from "./frame.js";
 
 const IN = 700; // ms
 const OUT = 460;
-const PATIENCE = 700; // ms that a sheet waits to have something to show
+const PATIENCE = 250; // ms that a sheet waits to have something to show; after that it comes and says what it waits for
 const EASE_IN = "cubic-bezier(0.3, 0, 0.1, 1)";
 const EASE_OUT = "cubic-bezier(0.6, 0, 0.7, 0.4)";
 
@@ -19,7 +20,8 @@ export function createSheets(parent, { calm, below = () => [], on }) {
   const room = make("div", "sheets", parent);
   const own = { title: document.title, tint: document.querySelector("meta[name=theme-color]").content }; // of the page itself
   let sheets = [];
-  let still = Promise.resolve(); // kept when the last move is over
+  let early = null; // a sheet that is made before it is asked for
+  let leaving = Promise.resolve(); // done once the last sheet that was closed is gone
 
   // What the browser shows of the page: that of the top sheet, or else of the page itself.
   function tell() {
@@ -51,11 +53,11 @@ export function createSheets(parent, { calm, below = () => [], on }) {
   function open(path) {
     const el = make("section", "sheet", room);
     const edge = make("div", "sheet-edge", el);
-    const host = make("div", "sheet-page", make("div", "sheet-room", el));
-    const sheet = { path, el, edge, says: { ...own }, view: null };
+    const frame = makeFrame(make("div", "sheet-room", el), on.leave);
+    const sheet = { path, el, edge, frame, says: { ...own }, view: null };
     sheet.ready = load().then(({ mount }) => {
-      if (!sheets.includes(sheet)) return;
-      sheet.view = mount(host, path, {
+      if (!sheets.includes(sheet) && sheet !== early) return;
+      sheet.view = mount(frame.host, path, {
         ...on,
         tell(says) {
           Object.assign(sheet.says, says);
@@ -66,23 +68,39 @@ export function createSheets(parent, { calm, below = () => [], on }) {
       });
       return sheet.view.ready;
     });
+    frame.until(sheet.ready);
+    return sheet;
+  }
+  function drop(sheet) {
+    sheet.view?.close();
+    sheet.el.remove();
+  }
+  // The sheet for `path`: the one that was prepared, or else a new one.
+  function take(path) {
+    const sheet = early?.path === path ? early : open(path);
+    if (sheet === early) early = null;
+    sheet.el.classList.remove("is-early");
     return sheet;
   }
 
-  async function enter(sheet, ms, pushed) {
-    sheet.el.classList.add("is-waiting");
-    await Promise.race([sheet.ready.catch(() => {}), wait(PATIENCE)]);
-    sheet.el.classList.remove("is-waiting");
+  // Comes in once whatever was still on its way out (`before`) is gone.
+  async function enter(sheet, ms, pushed, before) {
+    const { el, frame } = sheet;
+    el.classList.add("is-waiting");
+    frame.host.inert = true; // a second tap on what opened it must not press what comes under the finger
+    await Promise.all([before, Promise.race([sheet.ready.catch(() => {}), wait(PATIENCE)])]);
     if (!sheets.includes(sheet)) return;
+    el.classList.remove("is-waiting");
     await slide(sheet, true, ms, pushed);
+    frame.host.inert = false;
     if (sheet !== sheets.at(-1)) return;
-    sheet.view?.focus();
+    frame.focus();
     on.cover(true);
   }
   async function exit(sheet, ms, pushed) {
     sheet.view?.close();
     sheet.el.inert = true;
-    await slide(sheet, false, ms, pushed);
+    if (!sheet.el.classList.contains("is-waiting")) await slide(sheet, false, ms, pushed);
     sheet.el.remove();
   }
 
@@ -99,9 +117,15 @@ export function createSheets(parent, { calm, below = () => [], on }) {
       Object.assign(own, says);
       tell();
     },
-    still: () => still,
     // Fetches what the pages are made of, before one is asked for.
     warm: () => load().catch(() => {}),
+    // Makes the page at `path` out of sight, so that it is there when the way to it is free. Unless it is opened next, it goes.
+    prepare(path) {
+      if (early) drop(early);
+      early = open(path);
+      early.el.classList.add("is-early");
+      early.el.inert = true;
+    },
     // Puts these pages over the page, the last one on top. Resolves when all stands still.
     async set(paths, ms) {
       const old = sheets;
@@ -110,10 +134,12 @@ export function createSheets(parent, { calm, below = () => [], on }) {
       const fresh = paths.filter((path) => !kept.some((sheet) => sheet.path === path));
       sheets = kept;
       const added = fresh.map((path) => {
-        const sheet = open(path);
+        const sheet = take(path);
         sheets.push(sheet);
         return sheet;
       });
+      if (early) drop(early);
+      early = null;
       const top = sheets.at(-1);
       sheets.forEach((sheet) => (sheet.el.inert = sheet !== top));
       document.documentElement.classList.toggle("has-sheet", sheets.length > 0);
@@ -121,17 +147,16 @@ export function createSheets(parent, { calm, below = () => [], on }) {
       tell();
       if (top && !fresh.length && gone.length) {
         top.view?.refresh();
-        top.view?.focus();
+        top.frame.focus();
       }
       // Only what is on top is seen to move, and what was or will be in sight beside it.
       const beside = added.length ? old.at(-1) : top;
       const pushed = beside ? [beside.el] : below();
       const time = (sheet, own) => (calm ? 0 : sheet === (added.at(-1) ?? old.at(-1)) ? (ms ?? own) : 0);
-      still = Promise.all([
-        ...added.map((sheet) => enter(sheet, time(sheet, IN), pushed)),
-        ...gone.map((sheet) => exit(sheet, time(sheet, OUT), pushed)),
-      ]);
-      await still;
+      const before = leaving;
+      const left = Promise.all(gone.map((sheet) => exit(sheet, time(sheet, OUT), pushed)));
+      if (gone.length) leaving = left;
+      await Promise.all([left, ...added.map((sheet) => enter(sheet, time(sheet, IN), pushed, before))]);
     },
   };
 }

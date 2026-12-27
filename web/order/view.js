@@ -1,7 +1,7 @@
 // One order's page, /p/<id>. Whoever has the link sees the order; a seller who is logged in also gets buttons.
 import { reducedMotion } from "/vendor/gerak.browser.js";
 import { call, saidOf } from "../shared/api.js";
-import { make } from "../shared/dom.js";
+import { busy, button, make } from "../shared/dom.js";
 import { keepFresh, oneAtATime } from "../shared/live.js";
 import { BUNGKUS_PAGE } from "../over/paths.js";
 import { bag } from "../shared/phone.js";
@@ -82,6 +82,8 @@ export function orderView({ page, top, id, on, signal }) {
     page.dataset.status = "lost";
     gone = error.reason === "unknown";
     news.textContent = gone ? "Pesanan ini tidak ada. Linknya keliru, atau pesanannya sudah lama." : saidOf(error);
+    if (gone) return;
+    const retry = button("Coba lagi", "pill", news, () => busy(retry, refresh));
   }
 
   async function change(path, body) {

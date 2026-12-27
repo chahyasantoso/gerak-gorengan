@@ -30,11 +30,10 @@ export async function pictureReady(img) {
   }
 }
 
-// Runs `jobs` (functions that return a promise) in order, six at a time.
+// Empties `jobs`: starts each ({ start }, which returns a promise) in order, six at a time. The order may change on the way.
 export async function inTurn(jobs) {
-  const left = [...jobs];
   const lane = async () => {
-    while (left.length) await left.shift()();
+    while (jobs.length) await jobs.shift().start();
   };
   await Promise.all(Array.from({ length: 6 }, lane));
 }

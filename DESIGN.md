@@ -452,7 +452,11 @@ seller. Short sentences, everyday words.
 - **The menu's foot.** An ink block: BUKA in lime or TUTUP in pink, in the huge typeface, until when or from when, and the address. Below them
   Instagram and TikTok as plain underlined links: the user does not want them as stickers here.
 - **How the menu moves.** The sheet pushes the page to the left. Its leading edge is round on the way and flat at both ends. The words swing up one by one, each from
-  behind its own line. Pesanan, tapped here, pushes the menu away too. Closing is the same way back in about half the time. With reduced motion it is simply there.
+  behind its own line. Closing is the same way back in about half the time.
+  After a tap on a word the menu leaves first; only then the page that was chosen comes in, or the story runs to its place (the user's wish). With reduced motion it is simply there.
+- **Waiting.** An order page answers a tap within a quarter of a second, whatever the network does: it slides in with its ground and its X. What has not
+  come yet is said in one line in the middle, "Sebentar...", and only after 0.4 seconds, so that a quick page never flashes it. Without a signal it says
+  so, with one button, "Coba lagi". The X works all the while.
 - **X button.** An ink circle with a lime X, red on hover. 44 units to close the panel (80 on a phone), 46 px on Pesanan and the order page, where it stays in sight; 28 in the list (44 on
   a phone), where what a finger can hit is larger than what is seen.
 - **Review card.** Five ink stars, the quote, the name. Cards come up left and right of the cart in turn, on paper, yellow and

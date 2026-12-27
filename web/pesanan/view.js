@@ -3,7 +3,7 @@
 import { rupiah } from "../content.js";
 import { BUNGKUS_PAGE, HOME, orderPage } from "../over/paths.js";
 import { call, saidOf } from "../shared/api.js";
-import { button, make } from "../shared/dom.js";
+import { busy, button, make } from "../shared/dom.js";
 import { drawFood } from "../shared/food.js";
 import { every, oneAtATime } from "../shared/live.js";
 import { bag, orders } from "../shared/phone.js";
@@ -92,6 +92,9 @@ export function listView({ page, on, signal }) {
       make("ul", "", old).append(...past.map((order) => slipOf(order, again)));
     }
     if (!orders.all().length) list.append(emptyOf());
+    if (all.length < orders.all().length) {
+      const retry = button("Coba lagi", "pill retry", list, () => busy(retry, refresh));
+    }
   }
 
   const refresh = oneAtATime(async () => {
@@ -114,7 +117,10 @@ export function listView({ page, on, signal }) {
   });
 
   on.tell({ title: "Pesananmu. gorengan.", tint: "#c9f20a" });
-  every(ASK, () => !document.hidden && [...known.values()].some(isRunning) && refresh(), signal);
+  // Also when one of them could not be had yet.
+  const isDue = () => orders.all().some((id) => !known.has(id) || isRunning(known.get(id)));
+  every(ASK, () => !document.hidden && isDue() && refresh(), signal);
+  addEventListener("online", refresh, { signal });
   document.addEventListener("visibilitychange", () => document.hidden || refresh(), { signal });
   addEventListener("pageshow", ({ persisted }) => persisted && refresh(), { signal });
   return { ready: refresh(), refresh };

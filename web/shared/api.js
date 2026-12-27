@@ -6,12 +6,14 @@ export class ApiError extends Error {
   }
 }
 
+const PATIENCE = 15_000; // ms. A signal that is there but carries nothing is none.
+
 export async function call(path, body) {
   const how = body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
   let answer;
   try {
     // A login page in place of an answer is no answer: it is not followed.
-    answer = await fetch(path, { ...how, redirect: "manual" });
+    answer = await fetch(path, { ...how, redirect: "manual", signal: AbortSignal.timeout?.(PATIENCE) });
   } catch {
     throw new ApiError("offline");
   }

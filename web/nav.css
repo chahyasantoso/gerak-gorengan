@@ -90,10 +90,6 @@
   transform: none;
 }
 
-.nav.is-under {
-  z-index: 30; /* an order page (sheets.css) comes over it */
-}
-
 /* The page makes room, by as much and as fast as the sheet comes. */
 .stage {
   transition: translate 0.42s cubic-bezier(0.6, 0, 0.7, 0.4);
@@ -225,11 +221,6 @@
 .is-open .nav-sheet li a {
   transform: none;
   transition: transform 0.6s cubic-bezier(0.2, 1.25, 0.4, 1) calc(0.18s + var(--n, 0) * 0.08s);
-}
-
-.is-open.is-leaving .nav-sheet li a {
-  transform: translateY(112%) rotate(5deg);
-  transition: transform 0.2s cubic-bezier(0.5, 0, 1, 1);
 }
 
 .nav-sheet li:nth-child(2) {

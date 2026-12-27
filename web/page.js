@@ -61,14 +61,14 @@ function letters(word, text, name) {
 // other pictures come after them, in the order of the page.
 const OPENING = ["wok", "wok-front", "strainer", "strainer-front", "bag-back-lit", "bag-front-lit", ...ITEMS.flatMap(({ id }) => [id, `${id}-shadow`])];
 const first = []; // promises
-const later = []; // functions that start one
+const later = []; // { name, start } of each that waits for its turn; start() returns one
 function load(img, name, then = () => {}) {
   const start = () => {
     img.src = pictureUrl(name);
     return pictureReady(img).then(() => img.naturalWidth && then());
   };
   if (OPENING.includes(name)) first.push(start());
-  else later.push(start);
+  else later.push({ name, start });
 }
 function picture(src, parent, className, name, w, h, x = 0, y = 0) {
   const img = make("img", className, parent, name);
@@ -193,7 +193,7 @@ nagih.style.color = PRAISE.ink;
 make("span", "sr", nagih).textContent = "Bikin nagih";
 letters(nagih, PRAISE.word, "praise");
 // The ending's yellow, its word and the map come in behind the cart.
-const { word: mampirWord } = makeTown({ make, letters, parent: pile, onLoad: (img, src) => later.push(() => ((img.src = fileUrl(src)), pictureReady(img))) });
+const { word: mampirWord } = makeTown({ make, letters, parent: pile, onLoad: (img, src) => later.push({ name: src, start: () => ((img.src = fileUrl(src)), pictureReady(img)) }) });
 mark(pile, "mark-pile");
 // The cart's inside, behind the heaps, and its shadow on the floor.
 const [x0, y0, x1, y1] = CART.inside;
@@ -559,7 +559,7 @@ const over = createStack({
 });
 const sheets = createSheets(stage.parentElement, {
   calm: reducedMotion(),
-  below: () => [stage, ...(nav?.parts ?? [])],
+  below: () => (nav ? [stage, nav.knob] : [stage]),
   on: {
     leave: () => over.close(),
     go: over.go,
@@ -920,7 +920,10 @@ function lay(paths, ms) {
   const pages = paths.filter(isSheet);
   const bag = paths.includes(BUNGKUS_PAGE);
   if (paths.length) scrollTo({ top: scrollY, behavior: "instant" }); // a page on its way somewhere stops here
-  if (bag) refill(); // "Pesan lagi" may have put more in it
+  if (bag) {
+    refill(); // "Pesan lagi" may have put more in it
+    sheets.warm();
+  }
   // Bungkus is not seen to move while an order page covers it, or leaves it.
   const covered = pages.length > 0 || sheets.any();
   hold("sheet", pages.length > 0);
@@ -1039,7 +1042,7 @@ const fonts = [document.fonts.load('900 100px "Anybody"', everyLetter), document
 first.push(...fonts.map((font) => font.catch(() => {})));
 // A page that is loaded again, or come back to, may open anywhere, and the browser has most files already: it waits for all.
 const anew = performance.getEntriesByType("navigation")[0]?.type === "navigate" && !sent;
-const opened = allIn(anew ? first : [...first, ...later.map((start) => start())]);
+const opened = allIn(anew ? first : [...first, ...later.map(({ start }) => start())]);
 opened.then(() => (anew ? inTurn(later) : Promise.all(first))).then(readShapes);
 
 // The bakwan of the loading screen becomes the one in the wok, which is not shown until then.
@@ -1052,24 +1055,31 @@ function wokSpot() {
   const { w } = ITEMS.find((it) => it.id === "bakwan");
   return { x: box.left, y: box.top, rotate: parseFloat(fried.style.getPropertyValue("--turn")) || 0, width: w * a * unit };
 }
+// What a part of the story shows. Whoever goes there from the menu gets these pictures before all others that are still to come.
+const SHOWS = {
+  "/#ke-ambil": /^(heap|capit|tuas|tekan|meja)/,
+  "/#ke-mampir": /^(img|heap|cart|wheel)/,
+};
+function hurry(shows) {
+  later.sort((a, b) => shows.test(b.name) - shows.test(a.name));
+}
+function prepare(address) {
+  if (isSheet(address)) sheets.prepare(address);
+  else if (address in SHOWS) hurry(SHOWS[address]);
+}
 // The menu comes once the site is there.
 async function addNav() {
   const { createNav } = await import("./nav.js");
   nav = createNav(stage.parentElement, {
     goes: {
-      [HOME]: () => jump(0),
-      "/#ke-ambil": () => jump(PILED),
-      [ORDERS_PAGE]: () => over.open(ORDERS_PAGE).then(sheets.still),
-      "/#ke-mampir": () => jump(TOTAL),
+      [HOME]: () => go(0),
+      "/#ke-ambil": () => go(PILED),
+      [ORDERS_PAGE]: () => over.open(ORDERS_PAGE),
+      "/#ke-mampir": () => go(TOTAL),
     },
-    on: { cover: (on) => hold("menu", on), open: sheets.warm },
+    on: { cover: (on) => hold("menu", on), open: sheets.warm, choose: prepare },
   });
   tone();
-}
-const settled = () => new Promise((resolve) => setTimeout(resolve, slow || reducedMotion() ? 60 : 420)); // a wheel's scroll eases
-function jump(v) {
-  scrollTo({ top: topOf(v), behavior: "instant" });
-  return settled();
 }
 ready(
   opened.then(() => {

@@ -268,6 +268,11 @@ body {
   will-change: transform;
 }
 
+/* A picture that has not been asked for yet: some browsers draw a frame in its place. */
+img:not([src]) {
+  visibility: hidden;
+}
+
 /* The sections after the menu lie over it; only what can be touched takes the pointer. */
 .over {
   isolation: isolate;
@@ -619,11 +624,11 @@ body {
   top: calc(72 * var(--px) - 24px);
 }
 
-:is(.has-panel, .sheets:not(:empty)) ~ .nav:not(.is-open) {
+:is(.has-panel, .sheets:has(> :not(.is-early))) ~ .nav:not(.is-open) {
   pointer-events: none;
 }
 
-:is(.has-panel, .sheets:not(:empty)) ~ .nav:not(.is-open) .nav-knob {
+:is(.has-panel, .sheets:has(> :not(.is-early))) ~ .nav:not(.is-open) .nav-knob {
   visibility: hidden;
 }
 
