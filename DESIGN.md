@@ -506,10 +506,10 @@ Same colors, type, voice and shapes, with these differences:
 
 - When the status changes, the new ground rises from below with its round edge, the letters jump one after another, and the gorengan drop in.
   A new order drops onto the dashboard and makes PESANAN jump.
-- **Pesanan.** An order under way is a band from edge to edge in colors of its own: blue ground and yellow word while it waits, yellow and red while it fries, pink and
-  blue when it is ready. The status is the word and fills its line; the customer's gorengan lie in the wok or the bag beside code, time, pieces, total and one pill. On a wide window two
-  bands stand side by side, and one that is alone takes the whole width. Orders that have ended are rows under "YANG SUDAH LEWAT": a few of their pieces, code, pieces, day and total, and
-  "Pesan lagi" as an outlined pill. With no orders at all an empty bag and a way back.
+- **Pesanan.** One calm lime ground and one huge red word; the orders on it are paper. An order under way is a receipt, torn off in teeth at the bottom: code and time, its
+  pieces with their prices between dashed lines, total, one ink pill ("Bayar" or "Lihat"). The status is a stamp at the top right, but level, not tilted (the user's wish): red while it is not
+  paid, ink while it waits, blue while it fries, solid blue when it is ready. Up to three receipts stand side by side on a laptop. Orders that have ended are slips under "YANG SUDAH LEWAT",
+  two lines each, with "Pesan lagi" as underlined text and "Batal" in red. With no orders at all an empty bag and a way back.
 - **Cancelled:** the bag has fallen over and up to three of its pieces lie before it, so the page has the same layout as the others. An unknown order has the bag, empty.
 - On the dashboard an order is a paper card, square and straight, with a colored tag: yellow "Belum dibayar" and "Menunggu", red "Digoreng",
   lime "Siap diambil". Orders that have ended are lines, not cards.

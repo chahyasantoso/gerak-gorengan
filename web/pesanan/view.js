@@ -1,55 +1,51 @@
 // "Pesanan": the orders that were made on this phone. The phone knows which, the server knows how they stand.
-// Those under way are bands in the colors of their own page, with their gorengan; the others are rows below.
+// Each one under way is a paper receipt; the others are small slips below.
 import { rupiah } from "../content.js";
 import { BUNGKUS_PAGE, HOME, orderPage } from "../over/paths.js";
 import { call, saidOf } from "../shared/api.js";
-import { button, make, picture } from "../shared/dom.js";
-import { drawFood, handful } from "../shared/food.js";
+import { button, make } from "../shared/dom.js";
+import { drawFood } from "../shared/food.js";
 import { every, oneAtATime } from "../shared/live.js";
 import { bag, orders } from "../shared/phone.js";
 import { fitWord, setWord } from "../shared/word.js";
-import { STATUS, dayOf, isRunning, namesOf, stageOf, timeOf } from "../shared/words.js";
+import { STATUS, dayOf, isRunning, labelOf, namesOf, stageOf, timeOf } from "../shared/words.js";
 
 const ASK = 10_000; // ms from one question to the next, while an order is under way
-const PIECES = 3; // in the small picture of an old order
 
 const whenOf = ({ times }) => `${dayOf(times.waiting)}, ${timeOf(times.waiting)}`;
 const moneyOf = ({ paid, owed, total }) => (owed ? `${rupiah(owed)} akan dikembalikan` : paid ? `${rupiah(total)}, lunas` : rupiah(total));
 
-// Returns the band, and the word in it that has to fill its line.
-function bandOf(order) {
+function paperOf(order) {
   const stage = stageOf(order);
-  const band = make("a", "band");
-  band.href = orderPage(order.id);
-  band.dataset.status = stage;
-  drawFood(make("div", "", make("div", "sight", band)), stage === "frying" ? "pan" : "bag", order.items);
-  const says = make("div", "says", band);
-  const head = make("p", "head", says);
+  const paper = make("a", "paper");
+  paper.href = orderPage(order.id);
+  paper.dataset.status = stage;
+  const head = make("div", "head", paper);
   make("b", "code", head, order.code);
-  make("span", "", head, whenOf(order));
-  const word = make("h2", "state", says);
-  setWord(word, STATUS[stage]);
-  make("p", "", says, namesOf(order.items));
-  const foot = make("p", "foot", says);
-  make("b", "", foot, moneyOf(order));
-  make("span", "pill", foot, stage === "choosing" ? "Bayar" : "Lihat");
-  return { band, word };
+  make("b", "state", head, STATUS[stage]);
+  make("span", "when", head, whenOf(order));
+  const line = (className, name, amount) => {
+    const row = make("p", className, paper);
+    make("span", "", row, name);
+    make("span", "", row, rupiah(amount));
+  };
+  for (const { id, count, price } of order.items) line("", `${count} ${labelOf(id).toLowerCase()}`, count * price);
+  line("sum", order.paid ? "Total, lunas" : "Total", order.total);
+  make("span", "pill", paper, stage === "choosing" ? "Bayar" : "Lihat");
+  return paper;
 }
 
-function rowOf(order, again) {
-  const row = make("li", "row");
-  const link = make("a", "old", row);
+function slipOf(order, again) {
+  const slip = make("li", "slip");
+  const link = make("a", "old", slip);
   link.href = orderPage(order.id);
-  const food = make("span", "few", link);
-  handful(order.items).slice(0, PIECES).forEach((id, k) => picture(`${id}-${1 + k}`, "", food));
-  const says = make("span", "told", link);
-  const head = make("span", "head", says);
+  const head = make("span", "", link);
   make("b", "code", head, order.code);
-  if (order.status === "cancelled") make("span", "tag", head, STATUS.cancelled);
-  make("span", "", says, namesOf(order.items));
-  make("small", "", says, `${whenOf(order)} · ${moneyOf(order)}`);
-  button("Pesan lagi", "pill quiet", row, () => again(order)).ariaLabel = `Pesan lagi isi ${order.code}`;
-  return row;
+  make("span", "", head, whenOf(order));
+  if (order.status === "cancelled") make("b", "off", head, STATUS.cancelled);
+  make("span", "", link, `${namesOf(order.items)} · ${moneyOf(order)}`);
+  button("Pesan lagi", "plain", slip, () => again(order)).ariaLabel = `Pesan lagi isi ${order.code}`;
+  return slip;
 }
 
 function emptyOf() {
@@ -70,12 +66,8 @@ export function listView({ page, on, signal }) {
   const news = make("p", "news", main);
   news.role = "status";
   const list = make("div", "list", main);
-  let bands = [];
 
-  const fit = () => {
-    fitWord(word, innerWidth < 800 ? 130 : innerHeight * 0.24);
-    for (const { word } of bands) fitWord(word, innerWidth < 800 ? 96 : 110);
-  };
+  const fit = () => fitWord(word, innerWidth < 800 ? 130 : innerHeight * 0.24);
   addEventListener("resize", fit, { signal });
   document.fonts.load('900 20px "Anybody"').then(fit);
 
@@ -91,16 +83,15 @@ export function listView({ page, on, signal }) {
     if (now === shown) return; // so that nothing moves under a finger
     shown = now;
     list.replaceChildren();
+    const papers = all.filter(isRunning).map(paperOf);
     const past = all.filter((order) => !isRunning(order));
-    bands = all.filter(isRunning).map(bandOf);
-    if (bands.length) make("section", "bands", list).append(...bands.map(({ band }) => band));
+    if (papers.length) make("section", "papers", list).append(...papers);
     if (past.length) {
       const old = make("section", "past", list);
       make("h2", "", old, "Yang sudah lewat");
-      make("ul", "", old).append(...past.map((order) => rowOf(order, again)));
+      make("ul", "", old).append(...past.map((order) => slipOf(order, again)));
     }
     if (!orders.all().length) list.append(emptyOf());
-    fit();
   }
 
   const refresh = oneAtATime(async () => {

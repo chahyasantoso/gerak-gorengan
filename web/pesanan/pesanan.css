@@ -1,4 +1,4 @@
-/* The customer's own orders: lime ground, red word. An order under way is a band in the colors of its own page. */
+/* The customer's own orders: one calm lime ground and a red word, on it the orders as paper. */
 .page {
   background: var(--lime);
 }
@@ -12,109 +12,90 @@
   margin: 14px var(--edge) 0;
 }
 
-.bands {
-  margin-top: 18px;
-}
-
-/* On a phone: the code, the word, and below it the picture beside the rest. */
-.band {
+.papers {
   display: grid;
-  grid-template-columns: 38% 1fr;
-  column-gap: 18px;
-  padding: 18px var(--edge) 22px;
-  background: var(--blue);
-  color: var(--paper);
-  text-decoration: none;
-  overflow: clip;
+  gap: 20px;
+  padding: 24px var(--edge) 0;
 }
 
-.band[data-status="frying"] {
-  background: var(--yellow);
-  color: var(--ink);
-}
-
-.band[data-status="ready"] {
-  background: var(--pink);
-  color: var(--ink);
-}
-
-.head {
+/* A receipt, torn off at the bottom. */
+.paper {
+  --tooth: 18px;
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin: 0;
+  flex-direction: column;
+  padding: 20px 20px calc(18px + var(--tooth) / 2);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100%;
+}
+
+.paper:focus-visible {
+  outline-offset: -8px;
 }
 
 .code {
-  font: 900 30px/1 var(--display);
+  font: 900 26px/1 var(--display);
   font-variation-settings: "wdth" 84;
 }
 
-.band .head,
-.state {
-  grid-column: 1 / -1;
-}
-
-.band .head {
+.head {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: start;
   justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 2px dashed var(--ink);
 }
 
-.says {
-  display: contents;
-}
-
+/* Like a stamp, but level. */
 .state {
-  margin: 8px 0 12px;
-  font: 900 60px/0.82 var(--display);
+  grid-row: span 2;
+  padding: 9px 9px 7px;
+  border: 3px solid var(--ink);
+  font: 900 21px/0.9 var(--display);
+  font-variation-settings: "wdth" 74;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--yellow);
 }
 
-[data-status="frying"] .state {
+[data-status="choosing"] .state {
+  border-color: var(--red);
   color: var(--red);
 }
 
-[data-status="ready"] .state {
+[data-status="frying"] .state {
+  border-color: var(--blue);
   color: var(--blue);
 }
 
-.band p {
-  margin: 0;
+[data-status="ready"] .state {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--paper);
 }
 
-/* The food lies over the word's foot. */
-.sight {
-  grid-row: 3 / span 2;
-  align-self: center;
-  z-index: 1;
-  margin-top: -26px;
-}
-
-.band .foot {
+.paper p {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
+  margin: 0 0 5px;
 }
 
-.band .foot b {
+.paper .sum {
+  margin: 9px 0 14px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--ink);
   font-size: 20px;
+  font-weight: 700;
 }
 
-.pill {
-  min-height: 48px;
-  padding: 8px 24px;
-  line-height: 28px;
-}
-
-/* On blue the ink pill turns to paper. */
-.band:not([data-status="frying"], [data-status="ready"]) .pill {
-  border-color: var(--paper);
-  background: var(--paper);
-  color: var(--ink);
+/* Receipts side by side are equally long, with their buttons on one line. */
+.paper .pill {
+  margin-top: auto;
+  line-height: 32px;
 }
 
 .past {
@@ -122,100 +103,63 @@
 }
 
 .past h2 {
-  margin: 0 0 12px;
-  font: 900 34px/0.9 var(--display);
+  margin: 0 0 14px;
+  font: 900 26px/0.9 var(--display);
   font-variation-settings: "wdth" 84;
   text-transform: uppercase;
 }
 
 .past ul {
+  display: grid;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.row {
+.slip {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  border-top: 2px solid var(--ink);
+  gap: 14px;
+  padding-right: 16px;
+  background: var(--paper);
+  font-size: 16px;
 }
 
 .old {
   flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  display: grid;
+  gap: 3px;
   min-width: 0;
+  padding: 12px 0 13px 16px;
   color: inherit;
   text-decoration: none;
 }
 
-/* A few of its pieces, one over the other. */
-.few {
-  position: relative;
+.old .code {
+  margin-right: 10px;
+  font-size: 20px;
+}
+
+.off {
+  margin-left: 10px;
+  color: var(--red);
+}
+
+.slip .plain {
   flex: none;
-  width: 84px;
-  height: 72px;
-}
-
-.few img {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 52px;
-  height: 46px;
-  object-fit: contain;
-  rotate: -12deg;
-}
-
-.few img:nth-child(2) {
-  left: 32px;
-  top: 10px;
-  rotate: 14deg;
-}
-
-.few img:nth-child(3) {
-  left: 10px;
-  top: 28px;
-  rotate: 4deg;
-}
-
-.few img:only-child {
-  left: 8px;
-  top: 10px;
-  width: 66px;
-  height: 56px;
-}
-
-.told {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.row .code {
-  font-size: 24px;
-}
-
-.row .tag {
-  padding: 2px 8px 3px;
-  font-size: 14px;
-}
-
-.told small {
-  font-size: 15px;
-}
-
-.row .pill {
-  flex: none;
-  padding: 8px 16px;
 }
 
 @media (hover: hover) {
-  .old:hover .code {
+  .old:hover .code,
+  .slip .plain:hover {
     color: var(--red);
+  }
+
+  .paper:hover .pill {
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--paper);
   }
 }
 
@@ -238,58 +182,14 @@
   font-weight: 700;
 }
 
-/* A phone: the button of an old order gets its own line below it. */
-@media (max-width: 520px) {
-  .row {
-    flex-wrap: wrap;
-  }
-
-  .old {
-    flex-basis: 100%;
-  }
-
-  .row .pill {
-    margin-left: 98px;
-    min-height: 44px;
-    line-height: 24px;
-  }
-}
-
-/* A wide window: the bands stand side by side; one that is alone takes the whole width. */
+/* A wide window. */
 @media (min-width: 800px) {
-  .bands {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .band:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  .band {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    padding-block: 26px;
-  }
-
-  .sight {
-    flex: none;
-    width: 32%;
-    max-width: 250px;
-    margin: 0;
-  }
-
-  .says {
-    display: block;
-    flex: 1;
-    min-width: 0;
+  .papers {
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
   }
 
   .past ul {
-    display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: 40px;
   }
 
   .none {

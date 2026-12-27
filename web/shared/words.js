@@ -37,5 +37,6 @@ export function dayOf(ms, now = Date.now()) {
   if (name === day.format(now)) return "Hari ini";
   return name === day.format(now - 86_400_000) ? "Kemarin" : name;
 }
-export const namesOf = (items) => items.map(({ id, count }) => `${count} ${labelOf(id).toLowerCase()}`).join(", ");
+// A count stays on the line of its dish.
+export const namesOf = (items) => items.map(({ id, count }) => `${count}\u00a0${labelOf(id).toLowerCase()}`).join(", ");
 export const piecesOf = (items) => items.reduce((sum, { count }) => sum + count, 0);
