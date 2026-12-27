@@ -1,13 +1,13 @@
 /* The story's menu (nav.js). Real pixels. The page says where the stripes stand (`.nav` in styles.css) and gives `--nav-mark`, the size
    of the shop's name. Only transforms and opacity move, so that a phone does not have to draw anything again. */
 :root {
-  --nav-wide: min(100vw - 56px, 440px);
+  --nav-wide: min(100vw, 440px);
 }
 
 .nav {
   --nav-ink: #17120c;
   --nav-edge: clamp(20px, 5vw, 32px);
-  --nav-round: 90px; /* how far its leading edge bulges while it slides */
+  --nav-round: 46px;
   z-index: 50;
 }
 
@@ -90,21 +90,11 @@
   transform: none;
 }
 
-/* The page makes room, by as much and as fast as the sheet comes. */
-.stage {
-  transition: translate 0.42s cubic-bezier(0.6, 0, 0.7, 0.4);
-}
-
-.has-menu > .stage {
-  translate: calc(-1 * var(--nav-wide));
-  transition: translate 0.6s cubic-bezier(0.3, 0, 0.1, 1);
-}
-
-/* It is a little darker meanwhile. A tap on it closes the menu. */
+/* The page is darker meanwhile. A tap on it closes the menu. */
 .nav-rest {
   position: fixed;
   inset: 0;
-  background: rgba(23, 18, 12, 0.35);
+  background: rgba(23, 18, 12, 0.5);
   opacity: 0;
   pointer-events: none;
   touch-action: pinch-zoom;
@@ -116,63 +106,53 @@
   pointer-events: auto;
 }
 
+/* It hangs from the top, as wide as a phone; in a wider window it is a card under the stripes. */
 .nav-sheet {
   position: fixed;
   z-index: 1;
-  inset: 0 0 0 auto;
+  top: 0;
+  right: 0;
   width: var(--nav-wide);
-  display: flex;
-  flex-direction: column;
   visibility: hidden;
   color: var(--nav-ink);
   pointer-events: none;
   touch-action: pinch-zoom;
-  transform: translateX(100%);
-  transition: transform 0.42s cubic-bezier(0.6, 0, 0.7, 0.4), visibility 0s 0.42s;
+  transform: translateY(calc(-100% - 30px));
+  transition: transform 0.38s cubic-bezier(0.6, 0, 0.7, 0.4), visibility 0s 0.38s;
+}
+
+@media (min-width: 560px) {
+  .nav-sheet {
+    right: calc(var(--nav-beside, 0px) - 10px);
+  }
 }
 
 .is-open .nav-sheet {
-  visibility: visible;
   pointer-events: auto;
-  transform: none;
-  transition: transform 0.6s cubic-bezier(0.3, 0, 0.1, 1);
 }
 
-/* The yellow has a round edge, which swells on the way and is flat at both ends. The edge is a sheet of its own that is only squeezed. */
+:is(.is-open, .is-going) .nav-sheet {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.6s cubic-bezier(0.25, 1.3, 0.45, 1);
+}
+
+/* It falls a little too far and comes back: there is more yellow above it. */
 .nav-field {
   position: absolute;
-  inset: 0;
+  inset: -80px 0 0;
+  border-radius: 0 0 var(--nav-round) var(--nav-round);
   background: #ffd000;
 }
 
-.nav-field::before {
-  content: "";
-  position: absolute;
-  top: -8%;
-  bottom: -8%;
-  right: calc(100% - 1px);
-  width: var(--nav-round);
-  border-radius: 100% 0 0 100% / 50% 0 0 50%;
-  background: inherit;
-  transform: scaleX(0);
-  transform-origin: 100% 0;
-  animation: nav-swell 0.42s;
+/* What was chosen has taken over: nothing of the menu is to be seen, or to be seen moving. */
+.is-covered * {
+  transition: none !important;
 }
 
-.is-open .nav-field::before {
-  animation: nav-swell-in 0.6s;
-}
-
-@keyframes nav-swell {
-  45% {
-    transform: none;
-  }
-}
-
-@keyframes nav-swell-in {
-  45% {
-    transform: none;
-  }
+:is(.is-going, .is-covered) .nav-knob {
+  opacity: 0;
+  transition: opacity 0.12s;
 }
 
 .nav-mark {
@@ -188,13 +168,10 @@
 
 .nav-sheet ul {
   position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3.4vh;
-  margin: calc(var(--nav-y) + 20px) 0 40px;
-  padding: 0 var(--nav-edge);
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: calc(var(--nav-y) + 34px) var(--nav-edge) 26px;
   list-style: none;
 }
 
@@ -208,6 +185,8 @@
 
 /* Each word swings up from below its own line, one after another. Leaving, all go at once. */
 .nav-sheet li {
+  margin-left: calc(-1 * var(--nav-edge));
+  padding-left: var(--nav-edge);
   overflow: hidden;
   overflow: clip;
 }
@@ -218,7 +197,7 @@
   transition: transform 0.2s cubic-bezier(0.5, 0, 1, 1);
 }
 
-.is-open .nav-sheet li a {
+:is(.is-open, .is-going) .nav-sheet li a {
   transform: none;
   transition: transform 0.6s cubic-bezier(0.2, 1.25, 0.4, 1) calc(0.18s + var(--n, 0) * 0.08s);
 }
@@ -231,14 +210,41 @@
   --n: 2;
 }
 
-/* As wide as the sheet has room for the longest of them, and only as tall as three of them can be. */
+/* As large as the window has room for three of them. */
 .nav-sheet li span {
   display: block;
-  font: 900 min(var(--nav-wide) * 0.258, 19vh)/0.8 "Anybody", "Arial Black", sans-serif;
-  font-size: min(var(--nav-wide) * 0.258, 19svh);
+  font: 900 min(var(--nav-wide) * 0.226, 15.5vh)/0.8 "Anybody", "Arial Black", sans-serif;
+  font-size: min(var(--nav-wide) * 0.226, 15.5svh);
   font-variation-settings: "wdth" 62;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* A red marker behind the word under the pointer, and behind the one that was chosen. */
+.nav-sheet li span {
+  position: relative;
+  isolation: isolate;
+  padding: 0.09em 0.09em 0.03em 0;
+  transition: color 0.12s;
+}
+
+.nav-sheet li span::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 calc(-1 * var(--nav-edge));
+  background: #e5200f;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.22s cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+.nav-sheet li .is-chosen span {
+  color: #ffd000;
+}
+
+.nav-sheet li .is-chosen span::before {
+  transform: none;
 }
 
 .nav-sheet small {
@@ -251,10 +257,15 @@
   font: 700 16px/1.2 "Schibsted Grotesk", system-ui, sans-serif;
 }
 
-/* The foot is ink, like the street: the sign, the address and the accounts. */
+/* The foot is ink, like the street: the sign and the address, and beside them the accounts. */
 .nav-foot {
   position: relative;
-  padding: 20px var(--nav-edge) max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  padding: 18px var(--nav-edge) 24px;
+  border-radius: 0 0 var(--nav-round) var(--nav-round);
   background: var(--nav-ink);
   color: #fffdf4;
   font: 500 16px/1.35 "Schibsted Grotesk", system-ui, sans-serif;
@@ -281,9 +292,9 @@
 }
 
 .nav-social {
-  display: flex;
-  gap: 24px;
-  margin: 4px 0 -8px;
+  display: grid;
+  justify-items: end;
+  margin: -8px 0;
 }
 
 .nav-social a {
@@ -296,28 +307,74 @@
 /* A short, wide window. */
 @media (max-height: 640px) {
   .nav-sheet ul {
-    gap: 2.4vh;
-    margin-bottom: 34px;
+    gap: 10px;
+    padding: calc(var(--nav-y) + 28px) var(--nav-edge) 20px;
   }
 
   .nav-foot {
-    padding-top: 14px;
-    padding-bottom: 14px;
+    padding: 12px var(--nav-edge) 18px;
   }
 
   .nav-sign b {
-    font-size: min(42px, var(--nav-wide) * 0.14);
+    font-size: 42px;
+  }
+
+  .nav-social a {
+    line-height: 36px;
   }
 }
 
 @media (hover: hover) {
-  .nav-sheet > a:hover,
-  .nav-sheet li a:hover {
+  .nav-sheet > a:hover {
     color: #e5200f;
+  }
+
+  .nav-sheet li a:hover span {
+    color: #ffd000;
+  }
+
+  .nav-sheet li a:hover span::before {
+    transform: none;
   }
 
   .nav-social a:hover {
     color: #c9f20a;
+  }
+}
+
+/* The color that takes over once something is chosen (wipe.js): over the order pages, under the menu that it pushes out. */
+.wipe {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.wipe-drop {
+  position: absolute;
+  left: -30%;
+  top: 0;
+  width: 160%;
+  height: calc(100% + 60vh);
+  border-radius: 50% / 30vh;
+  will-change: translate;
+}
+
+.wipe p {
+  position: absolute;
+  inset: 50% 24px auto;
+  margin: -15px 0 0;
+  color: #17120c;
+  font: 900 30px/1 "Anybody", "Arial Black", sans-serif;
+  font-variation-settings: "wdth" 84;
+  text-align: center;
+  animation: wipe-wait 0.25s 0.4s backwards;
+}
+
+@keyframes wipe-wait {
+  from {
+    opacity: 0;
   }
 }
 
@@ -327,7 +384,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage,
   .nav,
   .nav *,
   .nav *::before,

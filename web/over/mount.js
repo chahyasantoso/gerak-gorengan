@@ -14,7 +14,8 @@ function style(root, href) {
   return new Promise((resolve, reject) => Object.assign(link, { onload: resolve, onerror: () => reject(new Error(href)) }));
 }
 
-// `on.go(path)` is a link, `on.tell({ title, tint })` what the browser shows of the page. Returns `{ ready, refresh, close }`;
+// `on.go(path)` is a link, `on.tell({ title, tint })` what the browser shows of the page. `on.arrived`, if any, is a promise: the page
+// was put there unseen, and is seen from then on. Returns `{ ready, refresh, close }`;
 // `ready` resolves when the page can be seen, and fails when what it is made of does not come.
 export function mount(host, path, on) {
   const id = orderIn(path);

@@ -382,8 +382,12 @@ The scroll drives the story and springs give it weight. Every frame must also lo
 - **The open sign sways** by itself, a few degrees, slowly and unevenly, as in a light wind. It hangs still with reduced motion, out of sight and under Bungkus.
 - **Into the bag:** a piece flies in an arc and the bag squashes. **Out of the bag:** it jumps up and is gone; it does not fly
   anywhere. A tap on its row makes it jump out, come close and drop back in.
-- **What comes, pushes.** The menu, Pesanan, the order page and Bungkus slide in from the right and push the page that is there out to the left, edge
-  to edge and at the same speed (the user's wish, 2026-12-26). Going, they pull it back. Nothing slides over a page that stands still.
+- **What comes, pushes.** Pesanan, the order page and Bungkus slide in from the right and push the page that is there out to the left, edge
+  to edge and at the same speed (the user's wish, 2026-12-26). Going, they pull it back. Only the menu
+  hangs over a page that stands still.
+- **From the menu, a color carries the visitor.** The color of the place that was chosen rises from below with a round edge, as the red drop does at
+  the end of the loading screen, and pushes the menu out at the top. Behind it the place changes. Then the color goes on up, or it stays as the
+  ground of Pesanan, whose word and receipts come up from below. The user asked for the site's own transition here (2026-12-27).
 - **Bungkus as a panel** also leaves by a push of the finger.
 - **On a phone**, one swipe moves one gorengan in the menu. A swipe always scrolls; a finger that rests picks up. Reviews
   scroll like an ordinary page.
@@ -445,15 +449,16 @@ seller. Short sentences, everyday words.
 - **Menu button.** Three stripes at the top right of the story, with no ground of their own. They take the color of the
   text on the field behind them, ink or paper. They turn into the X that closes the menu. A small red dot with a paper edge stands beside them
   while an order is not paid yet. Bungkus, Pesanan and the order page have no menu, only the X button.
-- **Menu.** A yellow sheet at the right, as high as the window and at most 440 px wide. On a phone a strip of the page, 56 px, stays in sight at its left, darker; a tap there
-  closes it. Three ink words, as wide as the sheet allows: AMBIL, PESANAN, MAMPIR. The
+- **Menu.** A yellow sheet that hangs from the top, only as tall as what is in it, with round corners below. On a phone it is as wide as the screen; on a
+  wider window it is a card of at most 440 px at the right. The page behind stands still and gets darker; a tap there closes it. Three ink words, as
+  wide as the sheet allows: AMBIL, PESANAN, MAMPIR. The word under the cursor, and the one that was tapped, gets a red marker from the left edge. The
   shop's name stays at the top left and leads to the start, so there is no link for that. Only PESANAN can have a status, a small
   red label under it ("K7P4 belum dibayar"), and only while an order is under way.
-- **The menu's foot.** An ink block: BUKA in lime or TUTUP in pink, in the huge typeface, until when or from when, and the address. Below them
+- **The menu's foot.** An ink block: BUKA in lime or TUTUP in pink, in the huge typeface, until when or from when, and the address. At its right
   Instagram and TikTok as plain underlined links: the user does not want them as stickers here.
-- **How the menu moves.** The sheet pushes the page to the left. Its leading edge is round on the way and flat at both ends. The words swing up one by one, each from
-  behind its own line. Closing is the same way back in about half the time.
-  After a tap on a word the menu leaves first; only then the page that was chosen comes in, or the story runs to its place (the user's wish). With reduced motion it is simply there.
+- **How the menu moves.** It drops from the top, a little too far, and settles. The words swing up one by one, each from behind its own line. Closing is
+  the same way back in about half the time. After a tap on a word its marker shows for a moment, then the color comes (see Motion). Where the
+  visitor is already, the menu only closes. With reduced motion everything is simply there.
 - **Waiting.** An order page answers a tap within a quarter of a second, whatever the network does: it slides in with its ground and its X. What has not
   come yet is said in one line in the middle, "Sebentar...", and only after 0.4 seconds, so that a quick page never flashes it. Without a signal it says
   so, with one button, "Coba lagi". The X works all the while.

@@ -1,7 +1,7 @@
 // "Pesanan": the orders that were made on this phone. The phone knows which, the server knows how they stand.
 // Each one under way is a paper receipt; the others are small slips below.
 import { rupiah } from "../content.js";
-import { BUNGKUS_PAGE, HOME, orderPage } from "../over/paths.js";
+import { BUNGKUS_PAGE, HOME, ORDERS_GROUND, orderPage } from "../over/paths.js";
 import { call, saidOf } from "../shared/api.js";
 import { busy, button, make } from "../shared/dom.js";
 import { drawFood } from "../shared/food.js";
@@ -11,6 +11,13 @@ import { fitWord, setWord } from "../shared/word.js";
 import { STATUS, dayOf, isRunning, labelOf, namesOf, stageOf, timeOf } from "../shared/words.js";
 
 const ASK = 10_000; // ms from one question to the next, while an order is under way
+
+// One after another, from below: a little too far, and back.
+function comeUp(els, { from, ms, apart }) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const easing = "cubic-bezier(0.2, 1.2, 0.4, 1)";
+  [...els].forEach((el, k) => el.animate({ translate: [from, "0 0"] }, { duration: ms, delay: apart * k, easing, fill: "backwards" }));
+}
 
 const whenOf = ({ times }) => `${dayOf(times.waiting)}, ${timeOf(times.waiting)}`;
 const moneyOf = ({ paid, owed, total }) => (owed ? `${rupiah(owed)} akan dikembalikan` : paid ? `${rupiah(total)}, lunas` : rupiah(total));
@@ -62,7 +69,7 @@ export function listView({ page, on, signal }) {
   const known = new Map(); // by id, as the server last told it
   const main = make("main", "", page);
   const word = make("h1", "word", main);
-  setWord(word, "PESANAN");
+  const letters = setWord(word, "PESANAN");
   const news = make("p", "news", main);
   news.role = "status";
   const list = make("div", "list", main);
@@ -74,6 +81,14 @@ export function listView({ page, on, signal }) {
   function again(order) {
     bag.add(order.items);
     on.go(BUNGKUS_PAGE);
+  }
+
+  // A page that was uncovered brings its orders up, once: at that moment, or when they are there.
+  let seen = false;
+  function bringUp() {
+    if (!seen || !list.childElementCount) return;
+    seen = false;
+    comeUp(list.querySelectorAll(".paper, .past, .none"), { from: "0 60vh", ms: 620, apart: 90 });
   }
 
   let shown = null;
@@ -92,6 +107,7 @@ export function listView({ page, on, signal }) {
       make("ul", "", old).append(...past.map((order) => slipOf(order, again)));
     }
     if (!orders.all().length) list.append(emptyOf());
+    bringUp();
     if (all.length < orders.all().length) {
       const retry = button("Coba lagi", "pill retry", list, () => busy(retry, refresh));
     }
@@ -116,7 +132,13 @@ export function listView({ page, on, signal }) {
     news.textContent = said;
   });
 
-  on.tell({ title: "Pesananmu. gorengan.", tint: "#c9f20a" });
+  on.tell({ title: "Pesananmu. gorengan.", tint: ORDERS_GROUND });
+  on.arrived?.then(() => {
+    comeUp(letters, { from: "0 115%", ms: 520, apart: 35 });
+    word.animate({ clipPath: ["inset(-10% -5% -2%)", "inset(-10% -5% -2%)"] }, 520 + 35 * letters.length);
+    seen = true;
+    bringUp();
+  });
   // Also when one of them could not be had yet.
   const isDue = () => orders.all().some((id) => !known.has(id) || isRunning(known.get(id)));
   every(ASK, () => !document.hidden && isDue() && refresh(), signal);

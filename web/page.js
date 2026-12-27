@@ -24,7 +24,7 @@ import { motion } from "./motion.js";
 import { createOrdering } from "./ordering.js";
 import { createPanel } from "./panel.js";
 import { followLinks } from "./over/links.js";
-import { BUNGKUS_PAGE, HOME, ORDERS_PAGE, isSheet } from "./over/paths.js";
+import { BUNGKUS_PAGE, HOME, ORDERS_GROUND, isSheet } from "./over/paths.js";
 import { createSheets } from "./over/sheets.js";
 import { createStack } from "./over/stack.js";
 import { saidOf } from "./shared/api.js";
@@ -34,6 +34,7 @@ import { askRunning, onRunning } from "./shared/running.js";
 import { QUICK_REST, REST, isPull } from "./touch.js";
 import { advance } from "./type.js";
 import { makeTicket } from "./unpaid.js";
+import { wipe } from "./wipe.js";
 
 const track = document.getElementById("track");
 const stage = document.getElementById("stage");
@@ -61,14 +62,21 @@ function letters(word, text, name) {
 // other pictures come after them, in the order of the page.
 const OPENING = ["wok", "wok-front", "strainer", "strainer-front", "bag-back-lit", "bag-front-lit", ...ITEMS.flatMap(({ id }) => [id, `${id}-shadow`])];
 const first = []; // promises
-const later = []; // { name, start } of each that waits for its turn; start() returns one
+const later = []; // { name, start, there } of each that waits for its turn; start() begins it, and `there` resolves once it is in
+const all = []; // the same, but nothing is taken off this list
 function load(img, name, then = () => {}) {
   const start = () => {
     img.src = pictureUrl(name);
     return pictureReady(img).then(() => img.naturalWidth && then());
   };
   if (OPENING.includes(name)) first.push(start());
-  else later.push({ name, start });
+  else waits(name, start);
+}
+function waits(name, begin) {
+  const job = { name };
+  job.there = new Promise((resolve) => (job.start = () => begin().then(resolve)));
+  later.push(job);
+  all.push(job);
 }
 function picture(src, parent, className, name, w, h, x = 0, y = 0) {
   const img = make("img", className, parent, name);
@@ -193,7 +201,7 @@ nagih.style.color = PRAISE.ink;
 make("span", "sr", nagih).textContent = "Bikin nagih";
 letters(nagih, PRAISE.word, "praise");
 // The ending's yellow, its word and the map come in behind the cart.
-const { word: mampirWord } = makeTown({ make, letters, parent: pile, onLoad: (img, src) => later.push({ name: src, start: () => ((img.src = fileUrl(src)), pictureReady(img)) }) });
+const { word: mampirWord } = makeTown({ make, letters, parent: pile, onLoad: (img, src) => waits(src, () => ((img.src = fileUrl(src)), pictureReady(img))) });
 mark(pile, "mark-pile");
 // The cart's inside, behind the heaps, and its shadow on the floor.
 const [x0, y0, x1, y1] = CART.inside;
@@ -546,6 +554,7 @@ if (reducedMotion()) input.calm(true);
 input.room(height, side, below);
 followBar();
 
+let cut = false; // the next scroll happens behind a color: the scene need not ease after it
 const scroll = scrollValue(engine, { section: track, span: "pin" });
 let scrolledAt = -Infinity;
 addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true });
@@ -574,7 +583,7 @@ let crane = null; // the claw machine at work (useCrane)
 scroll.onChange(() => {
   // Its own share counts from the height seen now, so it would jump a little when a phone's bar comes or goes.
   const v = placeOf(Math.min(1, Math.max(0, scrollY / range)) * lengthOf(slow), slow);
-  input.scroll(v);
+  input.scroll(v, cut);
   now = v;
   tendMarket();
   stage.classList.toggle("at-pile", v > PILE + 40);
@@ -915,6 +924,7 @@ function takeOut(i) {
   // The list is written anew: the keyboard stays on the same line, or on what is left.
   (rows.querySelector(`[data-kind="${i}"]`) ?? rows.querySelector(".out") ?? order).focus({ preventScroll: true });
 }
+let laid = Promise.resolve(); // done once what lies over the story stands still
 // Puts on the screen what lies over the story.
 function lay(paths, ms) {
   const pages = paths.filter(isSheet);
@@ -928,7 +938,7 @@ function lay(paths, ms) {
   const covered = pages.length > 0 || sheets.any();
   hold("sheet", pages.length > 0);
   if (bag !== panel.isOpen()) panel.set(bag, covered ? 0 : ms);
-  const laid = sheets.set(pages, ms);
+  laid = sheets.set(pages, ms);
   askRunning();
   // The keyboard goes on from the X of Bungkus or from the menu's stripes, once these are in sight again.
   if (covered && !pages.length) laid.then(() => over.top() === null ? nav?.focus() : over.top() === BUNGKUS_PAGE && shut.focus({ preventScroll: true }));
@@ -1055,30 +1065,59 @@ function wokSpot() {
   const { w } = ITEMS.find((it) => it.id === "bakwan");
   return { x: box.left, y: box.top, rotate: parseFloat(fried.style.getPropertyValue("--turn")) || 0, width: w * a * unit };
 }
-// What a part of the story shows. Whoever goes there from the menu gets these pictures before all others that are still to come.
-const SHOWS = {
-  "/#ke-ambil": /^(heap|capit|tuas|tekan|meja)/,
-  "/#ke-mampir": /^(img|heap|cart|wheel)/,
+// Where the menu leads in the story: `at` its place, on its `ground`. The visitor comes in a little before it (`from`), so that the
+// scene ends its own way. `shows`: its pictures, which then come before all others.
+const PLACES = {
+  [HOME]: { at: 0, from: 0, ground: TITLE.field, shows: /^$/ },
+  "/#ke-ambil": { at: PILED, from: PILE + 90, ground: PINK, shows: /^(heap|capit|tuas|tekan|meja)/ },
+  "/#ke-mampir": { at: TOTAL, from: WIPED + 6, ground: VISIT.field, shows: /^(img|heap|cart|wheel)/ },
 };
-function hurry(shows) {
-  later.sort((a, b) => shows.test(b.name) - shows.test(a.name));
+const LONGEST = 5000; // ms that its pictures are waited for
+// Two frames on: what was changed has been drawn.
+const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Fetches what is behind something in the menu. False: the visitor is there already.
+function choose(address) {
+  const place = PLACES[address];
+  if (!place) sheets.prepare(address);
+  else if (Math.abs(now - place.at) < 12) return false;
+  else later.sort((a, b) => place.shows.test(b.name) - place.shows.test(a.name));
+  return true;
 }
-function prepare(address) {
-  if (isSheet(address)) sheets.prepare(address);
-  else if (address in SHOWS) hurry(SHOWS[address]);
+function pictures({ shows }) {
+  const wanted = all.filter(({ name }) => shows.test(name)).map(({ there }) => there);
+  return Promise.race([Promise.all(wanted), wait(LONGEST)]);
+}
+async function arrive({ at, from }) {
+  cut = true;
+  scrollTo({ top: topOf(from), behavior: "instant" });
+  await frames();
+  cut = false;
+  if (at) go(at);
+  else input.enter();
+}
+function travel(address, { push, gone }) {
+  const place = PLACES[address];
+  return wipe(stage.parentElement, {
+    color: place?.ground ?? ORDERS_GROUND,
+    push,
+    calm: reducedMotion(),
+    behind: async () => {
+      if (place) await pictures(place);
+      await gone();
+      if (place) return void (await arrive(place));
+      over.open(address, 0);
+      await laid;
+      sheets.arrive();
+      return true;
+    },
+  });
 }
 // The menu comes once the site is there.
 async function addNav() {
   const { createNav } = await import("./nav.js");
-  nav = createNav(stage.parentElement, {
-    goes: {
-      [HOME]: () => go(0),
-      "/#ke-ambil": () => go(PILED),
-      [ORDERS_PAGE]: () => over.open(ORDERS_PAGE),
-      "/#ke-mampir": () => go(TOTAL),
-    },
-    on: { cover: (on) => hold("menu", on), open: sheets.warm, choose: prepare },
-  });
+  nav = createNav(stage.parentElement, { travel, on: { cover: (on) => hold("menu", on), open: sheets.warm, choose } });
   tone();
 }
 ready(

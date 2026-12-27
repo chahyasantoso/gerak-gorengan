@@ -1,5 +1,5 @@
-// The story's menu: three stripes at the top right that turn into an X, and a yellow sheet with huge words that comes from the
-// right and pushes the page to the left.
+// The story's menu: three stripes at the top right that turn into an X, and a yellow sheet with huge words that drops in from the
+// top. The page under it stands still. When a word is chosen, a round color pushes the menu out and takes over (wipe.js).
 // What moves is in nav.css, as transitions: they run beside the page's own work, and turn round halfway when somebody
 // changes their mind. Bungkus and the order pages have no menu, only an X.
 import { SHOP, SOCIALS } from "./content.js";
@@ -18,9 +18,11 @@ const LINKS = [
 ];
 const SCROLLS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
 
-// `goes` has what each address does, HOME too: it is called once the menu has left. `on.cover(open)` is told when the menu lies
-// over the page and when it goes, `on.open()` when it is opened, and `on.choose(address)` at once when something in it is chosen.
-export function createNav(parent, { goes, on }) {
+// `on.cover(open)` is told when the menu lies over the page and when it goes, `on.open()` when it is opened. `on.choose(address)`
+// is asked at once when something in it is chosen, and says false when the visitor is there already. Otherwise
+// `travel(address, { push, gone })` brings them there: `push` is the sheet, `gone()` is called once it is out of sight and
+// resolves when the browser's history is ready for the next step.
+export function createNav(parent, { travel, on }) {
   const nav = make("nav", "nav", parent);
   nav.ariaLabel = "Menu";
   const knob = button("", "nav-knob", nav, () => (open ? shut() : show()));
@@ -39,7 +41,7 @@ export function createNav(parent, { goes, on }) {
     el.addEventListener("click", (e) => {
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      follow(href);
+      follow(el, href);
     });
     return el;
   };
@@ -51,10 +53,11 @@ export function createNav(parent, { goes, on }) {
 
   // The foot: whether the shop is open, where it stands, and its accounts.
   const foot = make("div", "nav-foot", sheet);
-  const sign = make("p", "nav-sign", foot);
+  const shop = make("div", "", foot);
+  const sign = make("p", "nav-sign", shop);
   const state = make("b", "", sign);
   const until = make("span", "", sign);
-  make("p", "", foot, SHOP.address);
+  make("p", "", shop, SHOP.address);
   const social = make("div", "nav-social", foot);
   for (const { name, url } of SOCIALS) Object.assign(make("a", "", social, name), { href: url, target: "_blank", rel: "noopener" });
 
@@ -62,12 +65,11 @@ export function createNav(parent, { goes, on }) {
 
   let open = false;
   let busy = false; // on the way back in the browser's history
+  let going = false; // to what was chosen
 
-  // While what was chosen is on its way, the page stays out of reach (`held`).
   function set(to, held = to) {
     open = to;
     nav.classList.toggle("is-open", to);
-    parent.classList.toggle("has-menu", to); // the page makes room
     knob.ariaExpanded = String(to);
     name();
     on.cover(held);
@@ -77,10 +79,11 @@ export function createNav(parent, { goes, on }) {
   const name = () => (knob.ariaLabel = open ? "Tutup menu" : waits ? "Menu. Ada pesanan yang belum dibayar" : "Menu");
 
   function show() {
-    if (busy) return;
-    // The shop's name lines up with the stripes, wherever the page is scrolled to.
-    const { top, height } = knob.getBoundingClientRect();
+    if (busy || going) return;
+    // The shop's name lines up with the stripes and the sheet ends beside them, wherever the page has them.
+    const { top, height, right } = knob.getBoundingClientRect();
     nav.style.setProperty("--nav-y", `${top + height / 2}px`);
+    nav.style.setProperty("--nav-beside", `${document.documentElement.clientWidth - right}px`);
     const is = signOf(MENU.shop.hours);
     foot.classList.toggle("is-shut", !is.open);
     state.textContent = is.word;
@@ -106,16 +109,28 @@ export function createNav(parent, { goes, on }) {
   // The page was left with the menu open, and is come back to.
   addEventListener("pageshow", ({ persisted }) => persisted && open && set(false));
 
-  // The menu leaves first, and only then comes what was chosen; what that needs is fetched meanwhile. Whoever opens the menu
-  // again before that has changed their mind.
-  async function follow(href) {
+  // Until the visitor is there, the menu does not open again and the page stays out of reach.
+  async function follow(link, href) {
     if (!open || busy) return;
-    on.choose(href);
+    if (!on.choose(href)) return shut();
+    going = true;
+    link.classList.add("is-chosen");
+    nav.classList.add("is-going");
     set(false, true);
-    await Promise.all([leave(), ...sheet.getAnimations().map((move) => move.finished.catch(() => {}))]);
-    if (open) return;
-    on.cover(false);
-    goes[href]();
+    // Its step stays in the history until then, so that going back meanwhile does not leave the site.
+    const gone = () => {
+      nav.classList.replace("is-going", "is-covered");
+      link.classList.remove("is-chosen");
+      sheet.getAnimations().forEach((move) => move.cancel());
+      return leave();
+    };
+    try {
+      await travel(href, { push: sheet, gone });
+    } finally {
+      nav.classList.remove("is-covered");
+      going = false;
+      on.cover(false);
+    }
   }
 
   // --- while it is open the page stands still, and the keyboard stays here

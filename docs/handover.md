@@ -118,11 +118,11 @@ Asked for by the user on 2026-12-24 ("like the KFC app"), without WhatsApp for n
     A view gets a `signal` that ends its timers, listeners and live line when the page closes.
   - `frame.js` is what a page has around it before it is there: ground, X, "Sebentar...", and "Coba lagi" when its files do not come. That loads the page
     anew, because a browser may remember that a script failed. What fails later (the orders themselves) is told by the view, which also asks again by itself.
-  - **Slow networks and hasty taps** (2026-12-27, the user's wish). The menu tells `prepare` in `page.js` at once what was chosen: an order page is
-    made out of sight while the menu leaves (`is-early`), and for Ambil or Mampir the pictures of that place are fetched first. A sheet waits at most
-    250 ms (`PATIENCE`), then comes with what it has. Second taps are dropped, a sheet that has not landed takes no taps but on its X, back or X
-    halfway turns it round, one that opens waits for one that closes, and opening the menu again calls the choice off. A question to the server is
-    given up after 15 seconds (`api.js`).
+  - **Slow networks and hasty taps** (2026-12-27, the user's wish). The menu tells `choose` in `page.js` at once what was tapped: an order page is
+    made out of sight (`prepare` in `sheets.js`, `is-early`), and for Ambil or Mampir the pictures of that place are fetched first and waited for behind the
+    color, at most 5 seconds. A sheet that slides in waits at most 250 ms (`PATIENCE`), then comes with what it has. After the first tap in the menu all others
+    are dropped until the visitor is there. A sheet that has not landed takes no taps but on its X, back or X halfway turns it round, and one that opens
+    waits for one that closes. A question to the server is given up after 15 seconds (`api.js`).
   - By its own link, or loaded again, an order page stands alone in `over/index.html` (`alone.js`), without the weight of the story. Its X goes back to where the
     visitor came from, or else to the story: only then is the loading screen seen.
 - **Pictures' addresses** on the story are counted from `loading.js` (`fileUrl`), because the page's own address changes while an order lies over it.
@@ -135,10 +135,13 @@ Asked for by the user on 2026-12-24 ("like the KFC app"), without WhatsApp for n
   "Terima". Until one of them is chosen the order is not certain: the dashboard keeps it in a closed list, "Belum pasti", without a
   sound, and it is cancelled after an hour. One that the seller does not answer is cancelled after three hours.
 - **The customer can cancel** until the order is accepted or paid (`possible` in `server/src/rules/order.js`, the one place with these rules).
-- **The menu** (`web/nav.js`, `nav.css`; since 2026-12-26 a sheet from the right, at most 440 px wide, as the user asked) is on the story only: Ambil,
+- **The menu** (`web/nav.js`, `nav.css`; since 2026-12-27 a sheet that hangs from the top, after thunder-buns.com, which the user gave as an example) is on the story only: Ambil,
   Pesanan, Mampir. Only Pesanan shows a status (`statusOf` in `shared/words.js`), and only while an order is under way: the user wants none at the other links.
   - It moves with CSS transitions of `transform` and `opacity` only. They can turn round halfway and run beside the page's own work.
-  - Opening it adds an entry to the browser's history, so that "back" closes it. A link takes that entry out again. The menu has left before what was tapped begins (`follow`).
+  - Opening it adds an entry to the browser's history, so that "back" closes it. A link takes that entry out again.
+  - After a tap (`follow`) `travel` in `page.js` takes over: `web/wipe.js` lets the color rise, which pushes the menu out, and changes what lies behind it.
+    `PLACES` says where each link leads and on which color. The scene jumps there without easing (`cut`) to a little before the place, and goes the last bit
+    by itself. The menu's step in the history goes only once all is covered, so that "back" meanwhile does not leave the site.
   - Its foot has the sign (`signOf` in `hours.js`), the address and the accounts as plain links.
   - Ambil and Mampir have an address, `/#ke-ambil` and `/#ke-mampir`, for a new tab. `page.js` goes there before it shows, and takes the end off the address.
   - The stripes' color follows the field behind them (`underMenu` in `page.js`). A new field needs nothing, unless its text color does not suit the stripes.

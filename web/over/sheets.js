@@ -55,6 +55,7 @@ export function createSheets(parent, { calm, below = () => [], on }) {
     const edge = make("div", "sheet-edge", el);
     const frame = makeFrame(make("div", "sheet-room", el), on.leave);
     const sheet = { path, el, edge, frame, says: { ...own }, view: null };
+    const arrived = new Promise((resolve) => (sheet.arrive = resolve));
     sheet.ready = load().then(({ mount }) => {
       if (!sheets.includes(sheet) && sheet !== early) return;
       sheet.view = mount(frame.host, path, {
@@ -65,6 +66,7 @@ export function createSheets(parent, { calm, below = () => [], on }) {
           if (says.tint) el.style.setProperty("--tint", says.tint);
           if (sheet === sheets.at(-1)) tell();
         },
+        arrived,
       });
       return sheet.view.ready;
     });
@@ -126,6 +128,8 @@ export function createSheets(parent, { calm, below = () => [], on }) {
       early.el.classList.add("is-early");
       early.el.inert = true;
     },
+    // The top one did not slide in but was uncovered: what is in it may come up now.
+    arrive: () => sheets.at(-1)?.arrive(),
     // Puts these pages over the page, the last one on top. Resolves when all stands still.
     async set(paths, ms) {
       const old = sheets;
