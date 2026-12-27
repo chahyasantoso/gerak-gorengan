@@ -1,5 +1,5 @@
 // "Pesanan": the orders that were made on this phone. The phone knows which, the server knows how they stand.
-// Each one under way is a paper receipt; the others are small slips below.
+// Those under way are paper receipts on a wheel (wheel.js); the others are small slips below.
 import { rupiah } from "../content.js";
 import { BUNGKUS_PAGE, HOME, ORDERS_GROUND, orderPage } from "../over/paths.js";
 import { call, saidOf } from "../shared/api.js";
@@ -9,6 +9,7 @@ import { every, oneAtATime } from "../shared/live.js";
 import { bag, orders } from "../shared/phone.js";
 import { fitWord, setWord } from "../shared/word.js";
 import { STATUS, dayOf, isRunning, labelOf, namesOf, stageOf, timeOf } from "../shared/words.js";
+import { makeWheel } from "./wheel.js";
 
 const ASK = 10_000; // ms from one question to the next, while an order is under way
 
@@ -55,6 +56,9 @@ function slipOf(order, again) {
   return slip;
 }
 
+// Newest first, but with three or more the newest has one on each side of it.
+const fromLeft = ([newest, second, ...rest]) => (rest.length ? [second, newest, ...rest] : [newest, second].filter(Boolean));
+
 function emptyOf() {
   const box = make("section", "none");
   drawFood(make("div", "", box), "bag", []);
@@ -74,7 +78,10 @@ export function listView({ page, on, signal }) {
   news.role = "status";
   const list = make("div", "list", main);
 
-  const fit = () => fitWord(word, innerWidth < 800 ? 130 : innerHeight * 0.24);
+  const fit = () => {
+    fitWord(word, innerWidth < 800 ? 130 : innerHeight * 0.24);
+    main.style.setProperty("--above", `${word.offsetTop + word.offsetHeight}px`); // the wheel fills what is left of the screen
+  };
   addEventListener("resize", fit, { signal });
   document.fonts.load('900 20px "Anybody"').then(fit);
 
@@ -88,7 +95,18 @@ export function listView({ page, on, signal }) {
   function bringUp() {
     if (!seen || !list.childElementCount) return;
     seen = false;
-    comeUp(list.querySelectorAll(".paper, .past, .none"), { from: "0 60vh", ms: 620, apart: 90 });
+    comeUp([...(wheel?.parts() ?? []), ...list.querySelectorAll(".past, .none")], { from: "0 80vh", ms: 620, apart: 60 });
+  }
+
+  // The wheel starts at an order that waits to be paid, or else at the newest. Drawn anew, it keeps the one in the middle there.
+  let wheel = null;
+  let turned = []; // the orders on it
+  function turn(running) {
+    const held = turned[wheel?.at()]?.id;
+    const first = running.find(({ id }) => id === held) ?? running.find((order) => stageOf(order) === "choosing") ?? running[0];
+    turned = fromLeft(running);
+    const cards = turned.map((order) => ({ items: order.items, paper: paperOf(order) }));
+    wheel = makeWheel(list, cards, turned.indexOf(first));
   }
 
   let shown = null;
@@ -98,9 +116,10 @@ export function listView({ page, on, signal }) {
     if (now === shown) return; // so that nothing moves under a finger
     shown = now;
     list.replaceChildren();
-    const papers = all.filter(isRunning).map(paperOf);
+    const running = all.filter(isRunning);
     const past = all.filter((order) => !isRunning(order));
-    if (papers.length) make("section", "papers", list).append(...papers);
+    if (running.length) turn(running);
+    else wheel = null;
     if (past.length) {
       const old = make("section", "past", list);
       make("h2", "", old, "Yang sudah lewat");

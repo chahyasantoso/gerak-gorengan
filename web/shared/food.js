@@ -10,7 +10,7 @@ const PLACES = {
 };
 
 // One of each kind first, then more of what there is most of.
-function handful(items) {
+export function handful(items) {
   const rounds = Math.max(0, ...items.map(({ count }) => count));
   return Array.from({ length: rounds }, (_, k) => items.filter(({ count }) => count > k).map(({ id }) => id)).flat();
 }

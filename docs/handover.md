@@ -158,7 +158,7 @@ Built on 2026-12-24 at the user's wish. Online at https://gorengan.chahya-santos
 database and one Durable Object class for live updates. The user's standing rules for it: security first, readable code, KISS,
 SOLID, DRY, clean architecture.
 
-- **Its pages:** one order is `/p/<id>` (`web/order/`), the phone's orders are `/pesanan` (`web/pesanan/`); both come in `web/over/index.html`. The dashboard is `/contoh`, the open demo with sample orders, and `/dapur`, the seller's own (`web/desk/`). What the
+- **Its pages:** one order is `/p/<id>` (`web/order/`), the phone's orders are `/pesanan` (`web/pesanan/`, with the wheel of receipts in `wheel.js`: a native sideways scroller, whose receipts are placed on an arc for how far it is scrolled); both come in `web/over/index.html`. The dashboard is `/contoh`, the open demo with sample orders, and `/dapur`, the seller's own (`web/desk/`). What the
   pages share is in `web/shared/`.
 - **Layers in `server/src/`,** each knows only those before it: `rules/` (what an order may do; no web, no database), `actions/` (what the
   system does), `connections/` (database, payment, live updates, login), `web/` (addresses, guards, headers). `index.js` puts

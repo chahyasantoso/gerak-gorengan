@@ -12,10 +12,91 @@
   margin: 14px var(--edge) 0;
 }
 
-.papers {
+/* The gorengan of the wheel go behind the header. */
+.top {
+  position: relative;
+  z-index: 1;
+}
+
+/* The wheel of receipts. It fills the screen under the word and reaches a little over it; the past orders' title shows below it. */
+.wheel {
+  --wide: min(76vw, max(350px, 22vw));
+  --room: 100px; /* above the receipts, for the gorengan behind them */
+  --over: 34px;
+  --peek: 0px;
+  position: relative;
   display: grid;
-  gap: 20px;
-  padding: 24px var(--edge) 0;
+  min-height: calc(100vh - var(--above, 200px) + var(--over) - var(--peek));
+  min-height: calc(100svh - var(--above, 200px) + var(--over) - var(--peek));
+  margin-top: calc(var(--over) * -1);
+}
+
+.wheel:has(+ .past) {
+  --peek: 64px;
+}
+
+/* What is said there must stay readable. */
+.news:not(:empty) + .list .wheel {
+  margin-top: 0;
+}
+
+.roll {
+  margin-top: calc(var(--room) * -1);
+  container-type: inline-size;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.roll::-webkit-scrollbar {
+  display: none;
+}
+
+.is-held {
+  user-select: none;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+/* As wide as the screen, and it stays there while the track goes by. All lie on one spot, a little above the middle of what is free. */
+.stage {
+  position: sticky;
+  left: 0;
+  display: grid;
+  grid-template: 2fr auto 3fr / var(--wide);
+  justify-content: center;
+  align-items: start;
+  width: 100cqw;
+  padding: var(--room) 0 56px;
+  isolation: isolate;
+}
+
+.card,
+.pieces {
+  grid-area: 2 / 1;
+  transform-origin: 50% 200px;
+  will-change: transform;
+}
+
+.card {
+  display: grid;
+  filter: drop-shadow(0 6px 9px rgb(23 18 12 / 0.28));
+}
+
+.pieces {
+  position: relative;
+  aspect-ratio: 1 / 1.15;
+  pointer-events: none;
+}
+
+.pieces img {
+  position: absolute;
+  translate: -50% -50%;
+  filter: drop-shadow(0 9px 8px rgb(23 18 12 / 0.25));
 }
 
 /* A receipt, torn off at the bottom. */
@@ -55,9 +136,13 @@
   grid-row: span 2;
   padding: 9px 9px 7px;
   border: 3px solid var(--ink);
-  font: 900 21px/0.9 var(--display);
+  font: 900 clamp(15px, 4.3vw, 21px)/0.9 var(--display);
   font-variation-settings: "wdth" 74;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.when {
   white-space: nowrap;
 }
 
@@ -92,9 +177,7 @@
   font-weight: 700;
 }
 
-/* Receipts side by side are equally long, with their buttons on one line. */
 .paper .pill {
-  margin-top: auto;
   line-height: 32px;
 }
 
@@ -155,6 +238,15 @@
 }
 
 @media (hover: hover) {
+  .roll {
+    cursor: grab;
+  }
+
+  .is-held,
+  .is-held * {
+    cursor: grabbing;
+  }
+
   .old:hover .code,
   .slip .plain:hover {
     color: var(--red);
@@ -188,10 +280,6 @@
 
 /* A wide window. */
 @media (min-width: 800px) {
-  .papers {
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-  }
-
   .past ul {
     grid-template-columns: 1fr 1fr;
   }

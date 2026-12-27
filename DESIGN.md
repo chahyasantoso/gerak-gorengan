@@ -517,7 +517,10 @@ Same colors, type, voice and shapes, with these differences:
   A new order drops onto the dashboard and makes PESANAN jump.
 - **Pesanan.** One calm lime ground and one huge red word; the orders on it are paper. An order under way is a receipt, torn off in teeth at the bottom: code and time, its
   pieces with their prices between dashed lines, total, one ink pill ("Bayar" or "Lihat"). The status is a stamp at the top right, but level, not tilted (the user's wish): red while it is not
-  paid, ink while it waits, blue while it fries, solid blue when it is ready. Up to three receipts stand side by side on a laptop. Orders that have ended are slips under "YANG SUDAH LEWAT",
+  paid, ink while it waits, blue while it fries, solid blue when it is ready. The receipts are the page's
+  centerpiece, as the wok is the opening's: they stand on a big wheel, the one in the middle level and in front, one on each side close behind it, tilted and a tenth smaller, and they may reach over the
+  word. Each has up to four of its own gorengan spread behind it; these turn a little further than the receipts. The wheel follows a finger, a mouse or the scroll wheel freely and rests wherever it is let
+  go: no steps, no dots, no arrows (the user wants it not to be a carousel, 2026-12-27). A tap brings a receipt at the side to the middle; the one in the middle opens. Orders that have ended are slips under "YANG SUDAH LEWAT",
   two lines each, with "Pesan lagi" as underlined text and "Batal" in red. With no orders at all an empty bag and a way back.
 - **Cancelled:** the bag has fallen over and up to three of its pieces lie before it, so the page has the same layout as the others. An unknown order has the bag, empty.
 - On the dashboard an order is a paper card, square and straight, with a colored tag: yellow "Belum dibayar" and "Menunggu", red "Digoreng",
